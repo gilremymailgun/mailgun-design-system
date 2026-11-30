@@ -348,30 +348,30 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           ) : undefined
         }
       >
-        <FormField label="Filter by" htmlFor="watchType">
-          <Select
-            id="watchType"
-            value={c.watchType}
-            options={WATCH_IDS.map((k) => ({ value: k, label: WATCH[k].label }))}
-            onChange={(v) => updateConfig({ watchType: v as WatchId, watch: [] })}
-          />
-        </FormField>
-        <FormField
-          label={w.plural.charAt(0).toUpperCase() + w.plural.slice(1)}
-          htmlFor="watchValues"
-          help={c.watch.length > 0 ? `${c.watch.length} selected (max ${MAX_WATCH})` : undefined}
-        >
-          <MultiSelect
-            key={c.watchType}
-            id="watchValues"
-            values={c.watch}
-            options={w.items}
-            allLabel={`All ${w.plural}`}
-            placeholder={`Pick ${w.plural}`}
-            max={MAX_WATCH}
-            onChange={(watch) => updateConfig({ watch })}
-          />
-        </FormField>
+        <div className="al-field-group">
+          <FormField label="Source" htmlFor="watchType">
+            <Select
+              id="watchType"
+              value={c.watchType}
+              options={WATCH_IDS.map((k) => ({ value: k, label: WATCH[k].label }))}
+              onChange={(v) => updateConfig({ watchType: v as WatchId, watch: [] })}
+            />
+          </FormField>
+          <div className="al-field">
+            <MultiSelect
+              key={c.watchType}
+              id="watchValues"
+              label={w.label}
+              values={c.watch}
+              options={w.items}
+              allLabel={`All ${w.plural}`}
+              placeholder={`Pick ${w.plural}`}
+              max={MAX_WATCH}
+              onChange={(watch) => updateConfig({ watch })}
+            />
+            {c.watch.length > 0 && <p className="al-help">{`${c.watch.length} selected (max ${MAX_WATCH})`}</p>}
+          </div>
+        </div>
       </CardSection>
     );
   };

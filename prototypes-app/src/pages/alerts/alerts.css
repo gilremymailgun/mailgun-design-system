@@ -201,3 +201,5 @@
 .al-summary { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
 .al-summary__title { margin: 0; font-size: 14px; font-weight: 700; }
 .al-summary__text { margin: 0; font-size: 14px; line-height: 20px; color: #272f36; }
+
+.al-field-group { display: flex; flex-direction: column; gap: 8px; }

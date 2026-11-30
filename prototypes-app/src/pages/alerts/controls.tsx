@@ -202,6 +202,8 @@ export const Select = ({ id, value, options, onChange, placeholder = 'Choose', d
 
 interface MultiSelectProps {
   id: string;
+  /** Accessible name; the field has no visible label. */
+  label: string;
   /** Selected items. Empty means "All", which is the default. */
   values: string[];
   options: string[];
@@ -213,7 +215,7 @@ interface MultiSelectProps {
   onChange: (values: string[]) => void;
 }
 
-export const MultiSelect = ({ id, values, options, allLabel, placeholder, max, onChange }: MultiSelectProps) => {
+export const MultiSelect = ({ id, label, values, options, allLabel, placeholder, max, onChange }: MultiSelectProps) => {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -247,6 +249,7 @@ export const MultiSelect = ({ id, values, options, allLabel, placeholder, max, o
         id={id}
         className={`al-input al-multi${open ? ' is-open' : ''}`}
         role="combobox"
+        aria-label={label}
         tabIndex={0}
         aria-haspopup="listbox"
         aria-expanded={open}
