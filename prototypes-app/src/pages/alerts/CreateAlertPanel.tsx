@@ -219,12 +219,12 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             />
           </FormField>
           <div className="al-row">
-            <FormField label="is above" htmlFor="value" error={shown('value')} className="al-w-130">
+            <FormField label="Is above" htmlFor="value" error={shown('value')} className="al-w-130">
               <div data-field="value">
                 <PercentInput id="value" value={c.value} error={shown('value') !== ''} onChange={(v) => updateConfig({ value: v })} onBlur={() => touch('value')} />
               </div>
             </FormField>
-            <FormField label="in the last" htmlFor="period">
+            <FormField label="In the last" htmlFor="period">
               <Toggle
                 className="al-period"
                 options={(Object.keys(PERIODS) as PeriodId[]).map((k) => ({ value: k, label: PERIODS[k] }))}
@@ -372,7 +372,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const selectedSet = channelSets.find((s) => s.id === draft.channelId);
 
   const renderChannels = () => (
-    <CardSection title="Channel settings" description="Where notifications are sent.">
+    <CardSection title="Channel" description="Where notifications are sent.">
       <Select
         id="channel"
         value={draft.channelId}
@@ -437,7 +437,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       <strong>custom destinations</strong>
     ) : (
       <>
-        the <strong>{selectedSet?.name ?? 'Default'}</strong> Channel settings
+        the <strong>{selectedSet?.name ?? 'Default'}</strong> Channel
       </>
     );
 

@@ -5,14 +5,14 @@ import { DEFAULT_CHANNEL, SLACK_CHANNELS, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
 import { CardSection, FormField, MultiSelect, TextInput } from './controls';
 
-/* Manage Channel settings in a side panel: a list of settings, then an edit / create form. */
+/* Manage Channel settings in a side panel: a list of channels, then an edit / create form. */
 
 interface Props {
   sets: ChannelSet[];
   alerts: Alert[];
   onChange: (sets: ChannelSet[]) => void;
   onClose: () => void;
-  /** Opens an alert that uses a setting; the host closes this panel. */
+  /** Opens an alert that uses a channel; the host closes this panel. */
   onOpenAlert: (alert: Alert) => void;
 }
 
@@ -41,8 +41,8 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
               <h1>Channel settings</h1>
             </header>
             <div className="al-panel__body">
-              <p className="al-help al-help--lead">Set where alerts are sent. Reuse the Default setting across alerts, or create custom ones.</p>
-              <CardSection title="Settings">
+              <p className="al-help al-help--lead">Set where alerts are sent. Reuse the Default channel across alerts, or create custom ones.</p>
+              <CardSection title="Channels">
                 {sets.map((s) => (
                   <div className="al-pick-row" key={s.id}>
                     <div className="al-pick-row__text">
@@ -65,7 +65,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
                   Cancel
                 </Button>
                 <Button hierarchy="primary" onClick={() => setView({ kind: 'form', id: null })}>
-                  New channel setting
+                  New channel
                 </Button>
               </div>
             </footer>
@@ -119,7 +119,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
   const [submitted, setSubmitted] = useState(false);
 
   const isDefault = existing?.id === DEFAULT_CHANNEL;
-  const nameErr = name.trim() === '' ? 'Name this setting.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
+  const nameErr = name.trim() === '' ? 'Name this channel.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
   const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one destination.' : '';
 
   const addEmail = () => {
@@ -148,7 +148,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
   return (
     <>
       <header className="al-panel__head">
-        <h1>{existing ? existing.name : 'New channel setting'}</h1>
+        <h1>{existing ? existing.name : 'New channel'}</h1>
       </header>
       <div className="al-panel__body">
         <button type="button" className="al-link al-link--bold al-back" onClick={onBack}>
@@ -157,7 +157,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
         <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
           <TextInput id="cs-name" value={name} disabled={isDefault} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
         </FormField>
-        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another setting.</p>}
+        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another channel.</p>}
 
         <CardSection title="Email">
           <ChipList items={emails} onRemove={(v) => setEmails(emails.filter((x) => x !== v))} />
@@ -207,7 +207,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
             <p className="al-summary__title">Used by</p>
             <p className="al-summary__text">
               {usedBy.length === 0
-                ? 'No alerts use this setting yet.'
+                ? 'No alerts use this channel yet.'
                 : usedBy.map((a, i) => (
                     <span key={a.id}>
                       {i > 0 && ', '}
@@ -223,7 +223,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
       <footer className="al-panel__foot">
         {onDelete && (
           <Button hierarchy="tertiary" onClick={onDelete}>
-            Delete setting
+            Delete channel
           </Button>
         )}
         <div className="al-panel__actions">
