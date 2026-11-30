@@ -163,7 +163,7 @@ export const AlertsPage = () => {
                   manage where alerts are sent in your <button type="button" className="al-link" onClick={() => setChannelsOpen(true)}>Channel settings</button>.
                 </p>
                 <div className="al-suggest">
-                  <p className="al-label">Suggested alerts</p>
+                  <p className="al-label">Recommended alerts</p>
                   <div className="al-pills">
                     {STARTER_ALERTS.filter((p) => !alerts.some((a) => a.typeId === p.typeId && (p.typeId !== 'rate' || a.config.metric === p.config.metric))).map((p) => (
                       <Button hierarchy="secondary-neutral" size="small" iconPosition="leading" icon={<span aria-hidden="true">+</span>} key={p.name} onClick={() => setPanel({ mode: 'create', preset: p })}>
