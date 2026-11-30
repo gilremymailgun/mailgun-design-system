@@ -196,3 +196,8 @@
 .al-multi__option.is-disabled { color: #9ea9b0; cursor: not-allowed; }
 .al-check { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #9ea9b0; border-radius: 2px; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; }
 .al-check.is-on { background: #1454a8; border-color: #1454a8; }
+
+/* "Used by" summary in the Channel settings form */
+.al-summary { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
+.al-summary__title { margin: 0; font-size: 14px; font-weight: 700; }
+.al-summary__text { margin: 0; font-size: 14px; line-height: 20px; color: #272f36; }

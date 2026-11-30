@@ -12,6 +12,8 @@ interface Props {
   alerts: Alert[];
   onChange: (sets: ChannelSet[]) => void;
   onClose: () => void;
+  /** Opens an alert that uses a setting; the host closes this panel. */
+  onOpenAlert: (alert: Alert) => void;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,7 +21,7 @@ const URL_RE = /^https?:\/\/\S+$/i;
 
 type View = { kind: 'list' } | { kind: 'form'; id: string | null };
 
-export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props) => {
+export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAlert }: Props) => {
   const [view, setView] = useState<View>({ kind: 'list' });
 
   useEffect(() => {
@@ -74,6 +76,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
             existing={view.id ? sets.find((s) => s.id === view.id) : undefined}
             taken={sets.filter((s) => s.id !== view.id).map((s) => s.name.toLowerCase())}
             usedBy={view.id ? usedBy(view.id) : []}
+            onOpenAlert={onOpenAlert}
             onBack={() => setView({ kind: 'list' })}
             onSave={(set) => {
               onChange(view.id ? sets.map((s) => (s.id === set.id ? set : s)) : [...sets, set]);
@@ -98,12 +101,13 @@ interface FormProps {
   existing?: ChannelSet;
   taken: string[];
   usedBy: Alert[];
+  onOpenAlert: (alert: Alert) => void;
   onBack: () => void;
   onSave: (set: ChannelSet) => void;
   onDelete?: () => void;
 }
 
-const ChannelForm = ({ existing, taken, usedBy, onBack, onSave, onDelete }: FormProps) => {
+const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onDelete }: FormProps) => {
   const [name, setName] = useState(existing?.name ?? '');
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
@@ -200,7 +204,18 @@ const ChannelForm = ({ existing, taken, usedBy, onBack, onSave, onDelete }: Form
         {existing && (
           <div className="al-summary">
             <p className="al-summary__title">Used by</p>
-            <p className="al-summary__text">{usedBy.length === 0 ? 'No alerts use this setting yet.' : usedBy.map((a) => a.name).join(', ')}</p>
+            <p className="al-summary__text">
+              {usedBy.length === 0
+                ? 'No alerts use this setting yet.'
+                : usedBy.map((a, i) => (
+                    <span key={a.id}>
+                      {i > 0 && ', '}
+                      <button type="button" className="al-link" onClick={() => onOpenAlert(a)}>
+                        {a.name}
+                      </button>
+                    </span>
+                  ))}
+            </p>
           </div>
         )}
       </div>
