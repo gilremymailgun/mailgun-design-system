@@ -104,16 +104,6 @@
 .al-pick-row__desc { margin: 0; font-size: 12px; line-height: 16px; color: #626c73; }
 
 /* ---- List page ---- */
-.al-toolbar { display: flex; padding: 16px 0; }
-.al-toolbar__search { max-width: 320px; }
-.al-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.al-table th { text-align: left; font-size: 12px; font-weight: 700; color: #626c73; padding: 8px 12px; border-bottom: 1px solid #dce2e5; }
-.al-table td { padding: 12px; border-bottom: 1px solid #dce2e5; vertical-align: middle; }
-.al-table__name { display: block; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #1454a8; cursor: pointer; text-align: left; }
-.al-table__name:hover { text-decoration: underline; }
-.al-table__sub { display: block; font-size: 12px; color: #626c73; }
-.al-table__narrow { width: 64px; }
-.al-table__actions { width: 140px; white-space: nowrap; text-align: right; }
 .al-empty { padding: 64px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .al-empty__title { margin: 0; font-size: 16px; font-weight: 700; }
 .al-empty__text { margin: 0 0 8px; color: #626c73; font-size: 14px; }
@@ -141,3 +131,37 @@
 .al-add { flex: none; min-width: 64px; }
 .al-cancel.mg-button { background: #e9edf0; border-color: transparent; color: #272f36; }
 .al-cancel.mg-button:hover:not(:disabled) { background: #dce2e5; }
+
+/* ---- Table (Figma "Table component") ---- */
+.tbl { background: #fff; border: 1px solid #dce2e5; font-family: 'DM_Sans', 'DM Sans', sans-serif; color: #272f36; margin-top: 16px; }
+.tbl__tools { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px; }
+.tbl__titlerow { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.tbl__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.16px; }
+.tbl__desc { margin: 8px 0 0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; }
+.tbl__filters { display: flex; gap: 8px; align-items: center; }
+.tbl__search { display: flex; align-items: center; gap: 8px; width: 254px; height: 38px; box-sizing: border-box; padding: 0 16px; border: 1px solid #9ea9b0; border-radius: 4px; background: #fff; }
+.tbl__search:focus-within { border-color: #1454a8; box-shadow: 0 0 0 1px #1454a8; }
+.tbl__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #272f36; }
+.tbl__search input::placeholder { color: #626c73; }
+.tbl__scroll { overflow-x: auto; border-top: 1px solid #dce2e5; }
+.tbl__table { width: 100%; border-collapse: collapse; font-size: 14px; letter-spacing: -0.14px; }
+.tbl__th { text-align: left; font-weight: 700; font-size: 14px; line-height: 24px; padding: 8px 24px; border-bottom: 1px solid #dce2e5; white-space: nowrap; min-width: 140px; }
+.tbl__th--actions { width: 84px; min-width: 0; }
+.tbl__th.is-end, .tbl__td.is-end { text-align: right; }
+.tbl__sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
+.tbl__sort:hover { color: #1454a8; }
+.tbl__td { padding: 16px 24px; border-bottom: 1px solid #dce2e5; vertical-align: middle; line-height: 22px; }
+.tbl__table tbody tr:last-child .tbl__td { border-bottom: 0; }
+.tbl__td.is-primary { line-height: 24px; }
+.tbl__td--actions { padding: 12px 24px; text-align: right; }
+.tbl__link { display: block; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; line-height: 24px; color: #0d68d1; cursor: pointer; text-align: left; }
+.tbl__link:hover { text-decoration: underline; }
+.tbl__sub { display: block; font-size: 12px; line-height: 16px; color: #626c73; }
+.tbl__menu { position: relative; display: inline-block; }
+.tbl__kebab { display: inline-flex; padding: 10px; border: 0; border-radius: 4px; background: none; color: #1454a8; cursor: pointer; }
+.tbl__kebab:hover, .tbl__kebab[aria-expanded='true'] { background: #e0f1ff; }
+.tbl__menu-list { left: auto; right: 0; min-width: 120px; text-align: left; }
+.tbl__empty { padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-top: 1px solid #dce2e5; }
+.tbl__footer { padding: 12px 24px; border-top: 1px solid #dce2e5; }
+.tbl__td { white-space: nowrap; }
+.tbl__td.is-primary { white-space: normal; min-width: 200px; }
