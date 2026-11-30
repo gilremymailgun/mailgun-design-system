@@ -22,7 +22,7 @@ import { useSessionState } from './useSessionState';
 import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import './alerts.css';
 
-/* Badge colors for the Type column, one per alert group. Palette taken from the Inspect chip designs in Figma. */
+/* Badge colors for the Category column, one per alert group. Palette taken from the Inspect chip designs in Figma. */
 const GROUP_COLOR: Record<string, string> = {
   Sending: 'ocean',
   Usage: 'honey',
@@ -156,12 +156,12 @@ export const AlertsPage = () => {
               ),
             },
             {
-              id: 'type',
-              header: 'Type',
-              sortValue: (a) => typeById(a.typeId).name.toLowerCase(),
+              id: 'category',
+              header: 'Category',
+              sortValue: (a) => typeById(a.typeId).group.toLowerCase(),
               cell: (a) => {
-                const t = typeById(a.typeId);
-                return <Badge className={`al-badge al-badge--${GROUP_COLOR[t.group] ?? 'neutral'}`}>{t.name}</Badge>;
+                const group = typeById(a.typeId).group;
+                return <Badge className={`al-badge al-badge--${GROUP_COLOR[group] ?? 'neutral'}`}>{group}</Badge>;
               },
             },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => conditionShort(a.typeId, a.config) },
