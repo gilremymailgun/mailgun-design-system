@@ -207,7 +207,7 @@ interface MultiSelectProps {
   /** Selected items. Empty means "All", which is the default. */
   values: string[];
   options: string[];
-  /** Label of the "All" option and of the tag shown while nothing is picked, e.g. "All IP addresses". */
+  /** Plain text shown while nothing is picked, and the row that returns to it, e.g. "All IP addresses". */
   allLabel: string;
   /** Shown after the pills once specific values are picked, to invite adding more. */
   placeholder?: string;
@@ -217,29 +217,70 @@ interface MultiSelectProps {
 
 export const MultiSelect = ({ id, label, values, options, allLabel, placeholder, max, onChange }: MultiSelectProps) => {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const listId = useId();
+  const noun = allLabel.replace(/^All /, '');
+
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    setQuery('');
+    if (refocus) fieldRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) close(false);
     };
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
-  const toggle = (item: string) => onChange(values.includes(item) ? values.filter((v) => v !== item) : [...values, item]);
-  const full = values.length >= max;
+  useEffect(() => {
+    if (open) searchRef.current?.focus();
+  }, [open]);
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const q = query.trim().toLowerCase();
+  const rows = options.filter((o) => !values.includes(o) && o.toLowerCase().includes(q));
+  const full = values.length >= max;
+  const hasValues = values.length > 0;
+  const activeIndex = Math.min(active, Math.max(rows.length - 1, 0));
+
+  const pick = (item: string) => {
+    if (full) return;
+    onChange([...values, item]);
+    setQuery('');
+    setActive(0);
+  };
+  const remove = (item: string) => onChange(values.filter((v) => v !== item));
+
+  const onFieldKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
       e.preventDefault();
       setOpen(true);
-    } else if (e.key === 'Escape' && open) {
+    }
+  };
+
+  const onSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive(Math.min(rows.length - 1, activeIndex + 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive(Math.max(0, activeIndex - 1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (rows[activeIndex]) pick(rows[activeIndex]);
+    } else if (e.key === 'Backspace' && query === '' && hasValues) {
+      remove(values[values.length - 1]);
+    } else if (e.key === 'Escape') {
       e.stopPropagation();
-      setOpen(false);
+      close(true);
     }
   };
 
@@ -247,6 +288,7 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
     <div className="al-select" ref={wrapRef}>
       <div
         id={id}
+        ref={fieldRef}
         className={`al-input al-multi${open ? ' is-open' : ''}`}
         role="combobox"
         aria-label={label}
@@ -254,56 +296,84 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        onClick={(e) => !(e.target as HTMLElement).closest('.mg-tag__remove') && setOpen((o) => !o)}
-        onKeyDown={onKeyDown}
+        onClick={(e) => !(e.target as HTMLElement).closest('.mg-tag__remove') && (open ? close(false) : setOpen(true))}
+        onKeyDown={onFieldKeyDown}
       >
         <div className="al-multi__tags">
-          {values.length === 0 ? (
-            <Tag>{allLabel}</Tag>
-          ) : (
+          {hasValues ? (
             values.map((v) => (
-              <Tag key={v} onRemove={() => toggle(v)}>
+              <Tag key={v} onRemove={() => remove(v)}>
                 {v}
               </Tag>
             ))
+          ) : (
+            <span className="al-multi__all">{allLabel}</span>
           )}
-          {values.length > 0 && placeholder && <span className="al-multi__placeholder">{placeholder}</span>}
+          {hasValues && placeholder && <span className="al-multi__placeholder">{placeholder}</span>}
         </div>
         <span className="al-multi__chevron">
           <Icon name="navigate/chevron-down-gen2" />
         </span>
       </div>
       {open && (
-        <ul className="al-select__menu" role="listbox" id={listId} aria-multiselectable="true">
-          <li
-            role="option"
-            aria-selected={values.length === 0}
-            className="al-select__option al-multi__option"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => onChange([])}
-          >
-            <span className={`al-check${values.length === 0 ? ' is-on' : ''}`} aria-hidden="true">{values.length === 0 && <Icon name="navigate/check-small-gen2" />}</span>
-            <span>{allLabel}</span>
-          </li>
-          {options.map((o) => {
-            const on = values.includes(o);
-            const blocked = !on && full;
-            return (
+        <div className="al-select__menu al-multi__menu">
+          <div className="al-multi__search">
+            <input
+              ref={searchRef}
+              type="text"
+              className="al-multi__search-input"
+              value={query}
+              placeholder={`Search ${noun}`}
+              aria-label={`Search ${noun}`}
+              autoComplete="off"
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActive(0);
+              }}
+              onKeyDown={onSearchKeyDown}
+            />
+          </div>
+          <ul className="al-multi__list" role="listbox" id={listId} aria-multiselectable="true">
+            {hasValues && q === '' && (
+              <li
+                role="option"
+                aria-selected={false}
+                className="al-select__option al-multi__option al-multi__option--all"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onChange([])}
+              >
+                {allLabel}
+              </li>
+            )}
+            {rows.map((o, i) => (
               <li
                 key={o}
                 role="option"
-                aria-selected={on}
-                aria-disabled={blocked}
-                className={`al-select__option al-multi__option${blocked ? ' is-disabled' : ''}`}
+                aria-selected={false}
+                aria-disabled={full}
+                className={`al-select__option al-multi__option${i === activeIndex ? ' is-active' : ''}${full ? ' is-disabled' : ''}`}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => !blocked && toggle(o)}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(o)}
               >
-                <span className={`al-check${on ? ' is-on' : ''}`} aria-hidden="true">{on && <Icon name="navigate/check-small-gen2" />}</span>
-                <span>{o}</span>
+                {o}
               </li>
-            );
-          })}
-        </ul>
+            ))}
+            {rows.length === 0 && (
+              <li className="al-multi__empty" role="presentation">
+                {q === '' ? `No more ${noun}` : `No ${noun} match “${query.trim()}”`}
+              </li>
+            )}
+          </ul>
+          <div className="al-multi__foot">
+            <span>{hasValues ? `${values.length} selected (max ${max})` : `Showing ${allLabel.toLowerCase()}`}</span>
+            {hasValues && (
+              <button type="button" className="al-link" onClick={() => onChange([])}>
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );
