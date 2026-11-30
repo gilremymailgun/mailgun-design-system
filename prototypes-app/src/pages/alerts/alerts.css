@@ -173,3 +173,9 @@
 .al-filters { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
 .al-filters .al-field, .al-filters .al-select { width: 100%; }
 .al-filters > .al-label { margin: 0 0 -8px; }
+
+/* ---- Channel settings panel ---- */
+.al-overlay--top { z-index: 110; background: rgba(39, 47, 54, 0.25); }
+.al-addrow { display: flex; gap: 8px; align-items: flex-start; }
+.al-addrow .al-input { flex: 1; }
+.al-back { align-self: flex-start; }

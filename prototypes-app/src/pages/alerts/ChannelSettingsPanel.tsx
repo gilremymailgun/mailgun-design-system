@@ -1,0 +1,246 @@
+import { useEffect, useState } from 'react';
+import { Button } from '@ds/components/Button/Button';
+import { Tag } from '@ds/components/Tag/Tag';
+import { Icon } from '@ds/icons/Icon';
+import { DEFAULT_CHANNEL, SLACK_CHANNELS, destinationCount } from './data';
+import type { Alert, ChannelSet } from './data';
+import { CardSection, FormField, Select, TextInput } from './controls';
+
+/* Manage Channel settings in a side panel: a list of sets, then an edit / create form. */
+
+interface Props {
+  sets: ChannelSet[];
+  alerts: Alert[];
+  onChange: (sets: ChannelSet[]) => void;
+  onClose: () => void;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const URL_RE = /^https?:\/\/\S+$/i;
+
+type View = { kind: 'list' } | { kind: 'form'; id: string | null };
+
+export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props) => {
+  const [view, setView] = useState<View>({ kind: 'list' });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const usedBy = (id: string) => alerts.filter((a) => a.channelId === id);
+
+  return (
+    <div className="al-overlay al-overlay--top" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Channel settings">
+        {view.kind === 'list' ? (
+          <>
+            <header className="al-panel__head">
+              <h1>Channel settings</h1>
+              <button type="button" className="al-iconbtn" aria-label="Close" onClick={onClose}>
+                <Icon name="navigate/close-large-gen2" size={20} />
+              </button>
+            </header>
+            <div className="al-panel__body">
+              <p className="al-help al-help--lead">Choose where alerts are sent. Reuse a set across alerts, or keep the Default.</p>
+              <CardSection title="Sets">
+                {sets.map((s) => (
+                  <div className="al-pick-row" key={s.id}>
+                    <div className="al-pick-row__text">
+                      <p className="al-pick-row__name">{s.name}</p>
+                      <p className="al-pick-row__desc">
+                        {destinationCount(s)} {destinationCount(s) === 1 ? 'destination' : 'destinations'}, used by {usedBy(s.id).length}{' '}
+                        {usedBy(s.id).length === 1 ? 'alert' : 'alerts'}
+                      </p>
+                    </div>
+                    <Button hierarchy="secondary-dark" size="small" className="al-add" onClick={() => setView({ kind: 'form', id: s.id })}>
+                      Edit<span className="al-sr"> {s.name}</span>
+                    </Button>
+                  </div>
+                ))}
+              </CardSection>
+            </div>
+            <footer className="al-panel__foot">
+              <div className="al-panel__actions">
+                <Button hierarchy="secondary-neutral" className="al-cancel" onClick={onClose}>
+                  Close
+                </Button>
+                <Button hierarchy="primary" onClick={() => setView({ kind: 'form', id: null })}>
+                  New channel settings
+                </Button>
+              </div>
+            </footer>
+          </>
+        ) : (
+          <ChannelForm
+            key={view.id ?? 'new'}
+            existing={view.id ? sets.find((s) => s.id === view.id) : undefined}
+            taken={sets.filter((s) => s.id !== view.id).map((s) => s.name.toLowerCase())}
+            usedBy={view.id ? usedBy(view.id) : []}
+            onBack={() => setView({ kind: 'list' })}
+            onClose={onClose}
+            onSave={(set) => {
+              onChange(view.id ? sets.map((s) => (s.id === set.id ? set : s)) : [...sets, set]);
+              setView({ kind: 'list' });
+            }}
+            onDelete={
+              view.id && view.id !== DEFAULT_CHANNEL && usedBy(view.id).length === 0
+                ? () => {
+                    onChange(sets.filter((s) => s.id !== view.id));
+                    setView({ kind: 'list' });
+                  }
+                : undefined
+            }
+          />
+        )}
+      </aside>
+    </div>
+  );
+};
+
+interface FormProps {
+  existing?: ChannelSet;
+  taken: string[];
+  usedBy: Alert[];
+  onBack: () => void;
+  onClose: () => void;
+  onSave: (set: ChannelSet) => void;
+  onDelete?: () => void;
+}
+
+const ChannelForm = ({ existing, taken, usedBy, onBack, onClose, onSave, onDelete }: FormProps) => {
+  const [name, setName] = useState(existing?.name ?? '');
+  const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
+  const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
+  const [webhooks, setWebhooks] = useState<string[]>(existing?.webhooks ?? []);
+  const [emailIn, setEmailIn] = useState('');
+  const [hookIn, setHookIn] = useState('');
+  const [emailErr, setEmailErr] = useState('');
+  const [hookErr, setHookErr] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const isDefault = existing?.id === DEFAULT_CHANNEL;
+  const nameErr = name.trim() === '' ? 'Name this set.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
+  const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one destination.' : '';
+
+  const addEmail = () => {
+    const v = emailIn.trim();
+    if (v === '') return;
+    if (!EMAIL_RE.test(v)) return setEmailErr('Enter a valid email address.');
+    if (!emails.includes(v)) setEmails([...emails, v]);
+    setEmailIn('');
+    setEmailErr('');
+  };
+  const addHook = () => {
+    const v = hookIn.trim();
+    if (v === '') return;
+    if (!URL_RE.test(v)) return setHookErr('Enter a URL that starts with https://.');
+    if (!webhooks.includes(v)) setWebhooks([...webhooks, v]);
+    setHookIn('');
+    setHookErr('');
+  };
+
+  const save = () => {
+    setSubmitted(true);
+    if (nameErr || emptyErr) return;
+    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks });
+  };
+
+  return (
+    <>
+      <header className="al-panel__head">
+        <h1>{existing ? existing.name : 'New channel settings'}</h1>
+        <button type="button" className="al-iconbtn" aria-label="Close" onClick={onClose}>
+          <Icon name="navigate/close-large-gen2" size={20} />
+        </button>
+      </header>
+      <div className="al-panel__body">
+        <button type="button" className="al-link al-link--bold al-back" onClick={onBack}>
+          Back to Channel settings
+        </button>
+        <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
+          <TextInput id="cs-name" value={name} disabled={isDefault} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
+        </FormField>
+        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another set.</p>}
+
+        <CardSection title="Email">
+          <ChipList items={emails} onRemove={(v) => setEmails(emails.filter((x) => x !== v))} />
+          <FormField label="Add email address" htmlFor="cs-email" error={emailErr}>
+            <div className="al-addrow">
+              <TextInput id="cs-email" value={emailIn} error={emailErr !== ''} placeholder="name@company.com" onChange={(v) => { setEmailIn(v); setEmailErr(''); }} />
+              <Button hierarchy="secondary-dark" className="al-add" onClick={addEmail}>
+                Add
+              </Button>
+            </div>
+          </FormField>
+        </CardSection>
+
+        <CardSection title="Slack">
+          <ChipList items={slack} onRemove={(v) => setSlack(slack.filter((x) => x !== v))} />
+          <FormField label="Add Slack channel" htmlFor="cs-slack">
+            <Select
+              id="cs-slack"
+              value=""
+              placeholder="Choose a channel"
+              options={SLACK_CHANNELS.filter((c) => !slack.includes(c)).map((c) => ({ value: c, label: c }))}
+              onChange={(v) => setSlack([...slack, v])}
+            />
+          </FormField>
+        </CardSection>
+
+        <CardSection title="Webhook">
+          <ChipList items={webhooks} onRemove={(v) => setWebhooks(webhooks.filter((x) => x !== v))} />
+          <FormField label="Add webhook URL" htmlFor="cs-hook" error={hookErr}>
+            <div className="al-addrow">
+              <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
+              <Button hierarchy="secondary-dark" className="al-add" onClick={addHook}>
+                Add
+              </Button>
+            </div>
+          </FormField>
+        </CardSection>
+        {submitted && emptyErr && (
+          <p className="al-error" role="alert">
+            {emptyErr}
+          </p>
+        )}
+
+        {existing && (
+          <div className="al-summary">
+            <p className="al-summary__title">Used by</p>
+            <p className="al-summary__text">{usedBy.length === 0 ? 'No alerts use this set yet.' : usedBy.map((a) => a.name).join(', ')}</p>
+          </div>
+        )}
+      </div>
+      <footer className="al-panel__foot">
+        {onDelete && (
+          <button type="button" className="al-link al-link--muted" onClick={onDelete}>
+            Delete set
+          </button>
+        )}
+        <div className="al-panel__actions">
+          <Button hierarchy="secondary-neutral" className="al-cancel" onClick={onBack}>
+            Cancel
+          </Button>
+          <Button hierarchy="primary" onClick={save}>
+            {existing ? 'Save changes' : 'Create'}
+          </Button>
+        </div>
+      </footer>
+    </>
+  );
+};
+
+const ChipList = ({ items, onRemove }: { items: string[]; onRemove: (v: string) => void }) =>
+  items.length === 0 ? (
+    <p className="al-help">None yet.</p>
+  ) : (
+    <div className="al-chips">
+      {items.map((v) => (
+        <Tag key={v} onRemove={() => onRemove(v)}>
+          {v}
+        </Tag>
+      ))}
+    </div>
+  );
