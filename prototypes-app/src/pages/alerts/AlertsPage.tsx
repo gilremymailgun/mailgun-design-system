@@ -124,7 +124,6 @@ export const AlertsPage = () => {
             },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => conditionShort(a.typeId, a.config) },
             { id: 'ch', header: 'Channel', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
-            { id: 'upd', header: 'Updated', cell: (a) => a.updated },
             { id: 'on', header: 'On', width: 72, cell: (a) => <Switch checked={a.enabled} onChange={(v) => toggle(a.id, v)} label={`${a.name} on`} hideLabel /> },
           ]}
           rowActions={(a) => [
