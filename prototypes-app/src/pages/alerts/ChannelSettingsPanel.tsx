@@ -39,7 +39,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
               <h1>Channel settings</h1>
             </header>
             <div className="al-panel__body">
-              <p className="al-help al-help--lead">Choose where alerts are sent. Reuse a setting across alerts, or keep the Default.</p>
+              <p className="al-help al-help--lead">Set where alerts are sent. Reuse the Default setting across alerts, or create custom ones.</p>
               <CardSection title="Settings">
                 {sets.map((s) => (
                   <div className="al-pick-row" key={s.id}>
