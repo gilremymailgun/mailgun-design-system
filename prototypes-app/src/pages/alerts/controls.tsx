@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Icon } from '@ds/icons/Icon';
+import { Tag } from '@ds/components/Tag/Tag';
 
 /* Form controls the design system does not have yet (select with menu, radio group, switch,
    percent input). They follow the Figma input and radio specs and use design tokens, so they can
@@ -191,6 +192,111 @@ export const Select = ({ id, value, options, onChange, placeholder = 'Choose', d
               {o.value === value && <Icon name="navigate/check-small-gen2" />}
             </li>
           ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+/* ---------------- Multi select ---------------- */
+
+interface MultiSelectProps {
+  id: string;
+  /** Selected items. Empty means "All", which is the default. */
+  values: string[];
+  options: string[];
+  /** Label of the "All" option and of the tag shown while nothing is picked, e.g. "All IP addresses". */
+  allLabel: string;
+  max: number;
+  onChange: (values: string[]) => void;
+}
+
+export const MultiSelect = ({ id, values, options, allLabel, max, onChange }: MultiSelectProps) => {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  const toggle = (item: string) => onChange(values.includes(item) ? values.filter((v) => v !== item) : [...values, item]);
+  const full = values.length >= max;
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      setOpen(true);
+    } else if (e.key === 'Escape' && open) {
+      e.stopPropagation();
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="al-select" ref={wrapRef}>
+      <div
+        id={id}
+        className={`al-input al-multi${open ? ' is-open' : ''}`}
+        role="combobox"
+        tabIndex={0}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={(e) => !(e.target as HTMLElement).closest('.mg-tag__remove') && setOpen((o) => !o)}
+        onKeyDown={onKeyDown}
+      >
+        <div className="al-multi__tags">
+          {values.length === 0 ? (
+            <Tag>{allLabel}</Tag>
+          ) : (
+            values.map((v) => (
+              <Tag key={v} onRemove={() => toggle(v)}>
+                {v}
+              </Tag>
+            ))
+          )}
+        </div>
+        <span className="al-multi__chevron">
+          <Icon name="navigate/chevron-down-gen2" />
+        </span>
+      </div>
+      {open && (
+        <ul className="al-select__menu" role="listbox" id={listId} aria-multiselectable="true">
+          <li
+            role="option"
+            aria-selected={values.length === 0}
+            className="al-select__option al-multi__option"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onChange([])}
+          >
+            <span className={`al-check${values.length === 0 ? ' is-on' : ''}`} aria-hidden="true">{values.length === 0 && <Icon name="navigate/check-small-gen2" />}</span>
+            <span>{allLabel}</span>
+          </li>
+          {options.map((o) => {
+            const on = values.includes(o);
+            const blocked = !on && full;
+            return (
+              <li
+                key={o}
+                role="option"
+                aria-selected={on}
+                aria-disabled={blocked}
+                className={`al-select__option al-multi__option${blocked ? ' is-disabled' : ''}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => !blocked && toggle(o)}
+              >
+                <span className={`al-check${on ? ' is-on' : ''}`} aria-hidden="true">{on && <Icon name="navigate/check-small-gen2" />}</span>
+                <span>{o}</span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

@@ -23,7 +23,7 @@ import {
   typeById,
 } from './data';
 import type { Alert, AlertConfig, ChannelSet, EventMode, Preset, MetricId, PeriodId, TypeId, WatchId } from './data';
-import { CardSection, FormField, PercentInput, RadioGroup, Select, Switch, TextInput } from './controls';
+import { CardSection, FormField, MultiSelect, PercentInput, RadioGroup, Select, Switch, TextInput } from './controls';
 
 /* Create / edit alert in a side panel. Step 1 picks a type (create only), step 2 is the form. */
 
@@ -347,40 +347,31 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         }
       >
         <p className="al-help al-help--lead">
-          Choose what this alert looks at. Add up to {MAX_WATCH} of one type, or leave it empty to include all.
+          Choose what this alert looks at. Leave All selected to include everything, or pick up to {MAX_WATCH}.
         </p>
-        <div className="al-row al-row--filter">
+        <FormField label="Filter by" htmlFor="watchType">
           <Select
             id="watchType"
-            className="al-w-170"
             value={c.watchType}
             options={WATCH_IDS.map((k) => ({ value: k, label: WATCH[k].label }))}
             onChange={(v) => updateConfig({ watchType: v as WatchId, watch: [] })}
           />
-          <WatchPicker
+        </FormField>
+        <FormField
+          label={w.plural.charAt(0).toUpperCase() + w.plural.slice(1)}
+          htmlFor="watchValues"
+          help={c.watch.length > 0 ? `${c.watch.length} of ${MAX_WATCH} selected` : undefined}
+        >
+          <MultiSelect
             key={c.watchType}
-            items={w.items}
-            selected={c.watch}
+            id="watchValues"
+            values={c.watch}
+            options={w.items}
+            allLabel={`All ${w.plural}`}
             max={MAX_WATCH}
-            onAdd={(item) => updateConfig({ watch: [...c.watch, item] })}
+            onChange={(watch) => updateConfig({ watch })}
           />
-        </div>
-        {c.watch.length > 0 ? (
-          <div className="al-chips">
-            {c.watch.map((item) => (
-              <Tag key={item} onRemove={() => updateConfig({ watch: c.watch.filter((x) => x !== item) })}>
-                {item}
-              </Tag>
-            ))}
-          </div>
-        ) : (
-          <div className="al-chips">
-            <Tag>All {w.plural}</Tag>
-          </div>
-        )}
-        <p className="al-help">
-          {c.watch.length === 0 ? `Applies to ${w.all}` : `${c.watch.length} of ${MAX_WATCH} selected`}
-        </p>
+        </FormField>
       </CardSection>
     );
   };
@@ -522,58 +513,6 @@ const DestRow = ({ label, values }: { label: string; values: string[] }) =>
       <dd>{values.join(', ')}</dd>
     </div>
   );
-
-interface WatchPickerProps {
-  items: string[];
-  selected: string[];
-  max: number;
-  onAdd: (item: string) => void;
-}
-
-const WatchPicker = ({ items, selected, max, onAdd }: WatchPickerProps) => {
-  const [q, setQ] = useState('');
-  const [open, setOpen] = useState(false);
-  const options = items.filter((i) => !selected.includes(i) && i.toLowerCase().includes(q.trim().toLowerCase()));
-  const full = selected.length >= max;
-  return (
-    <div className="al-watch">
-      <input
-        className="al-input"
-        type="text"
-        autoComplete="off"
-        placeholder="Search"
-        aria-label="Search"
-        value={q}
-        disabled={full}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-      />
-      {open && options.length > 0 && (
-        <ul className="al-select__menu" role="listbox" aria-label="Suggestions">
-          {options.map((o) => (
-            <li
-              key={o}
-              role="option"
-              aria-selected={false}
-              className="al-select__option"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                onAdd(o);
-                setQ('');
-              }}
-            >
-              {o}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-};
 
 interface EmailChipsProps {
   emails: string[];
