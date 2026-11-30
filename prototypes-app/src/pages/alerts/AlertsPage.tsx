@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
+import { Badge } from '@ds/components/Badge/Badge';
 import { Button } from '@ds/components/Button/Button';
 import { Pagination } from '@ds/components/Pagination/Pagination';
 import type { PageSize } from '@ds/components/Pagination/Pagination';
@@ -20,6 +21,15 @@ import { Table } from './Table';
 import { useSessionState } from './useSessionState';
 import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import './alerts.css';
+
+/* Badge colors for the Type column, one per alert group. Palette taken from the Inspect chip designs in Figma. */
+const GROUP_COLOR: Record<string, string> = {
+  Sending: 'ocean',
+  Usage: 'honey',
+  Reputation: 'pumpkin',
+  'Placement and validation': 'neutral',
+  Insights: 'raspberry',
+};
 
 /* Alerts section: the Alerts list (with create / edit panel) and Channel settings. */
 
@@ -142,9 +152,17 @@ export const AlertsPage = () => {
                   <button type="button" className="tbl__link" onClick={() => setPanel({ mode: 'edit', alert: a })}>
                     {a.name}
                   </button>
-                  <span className="tbl__sub">{typeById(a.typeId).name}</span>
                 </>
               ),
+            },
+            {
+              id: 'type',
+              header: 'Type',
+              sortValue: (a) => typeById(a.typeId).name.toLowerCase(),
+              cell: (a) => {
+                const t = typeById(a.typeId);
+                return <Badge className={`al-badge al-badge--${GROUP_COLOR[t.group] ?? 'neutral'}`}>{t.name}</Badge>;
+              },
             },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => conditionShort(a.typeId, a.config) },
             { id: 'ch', header: 'Channel', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
