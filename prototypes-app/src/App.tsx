@@ -5,6 +5,7 @@ import { GetStartedGuide } from './pages/GetStartedGuide';
 import { GetStartedPage } from './pages/GetStartedPage';
 import { Dashboard } from './pages/Dashboard';
 import { EmailHealthScorePage } from './pages/EmailHealthScorePage';
+import { AlertsPage, ChannelSettingsPage } from './pages/alerts/AlertsPage';
 import { CustomizableDashboardPage } from './pages/CustomizableDashboardPage';
 
 // Hash routes keep the prototype refresh-safe under GitHub Pages subpaths.
@@ -37,6 +38,10 @@ export const App = () => {
       return <CustomizableDashboardPage />;
     case '/email-health-score':
       return <EmailHealthScorePage />;
+    case '/alerts':
+      return <AlertsPage />;
+    case '/alerts/channel-settings':
+      return <ChannelSettingsPage />;
     default:
       return <Home />;
   }

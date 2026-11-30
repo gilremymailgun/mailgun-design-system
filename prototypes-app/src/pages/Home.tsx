@@ -34,6 +34,11 @@ const prototypes: PrototypeLink[] = [
     description: 'Account score, domains to fix first, biggest movers, daily scores and a sortable domain table.',
   },
   {
+    href: '/alerts',
+    title: 'Alerts',
+    description: 'Unified alerts: list, create and edit alerts in a side panel, and manage Channel settings.',
+  },
+  {
     href: '/customizable-dashboard',
     title: 'Dashboard: customize',
     description: 'Customizable dashboard: add, remove and arrange widgets from the widget library, then save your changes.',

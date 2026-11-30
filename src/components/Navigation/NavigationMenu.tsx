@@ -18,6 +18,7 @@ export type SectionId =
   | 'send'
   | 'inspect'
   | 'optimize'
+  | 'alerts'
   | 'validate'
   | 'sms'
   | 'integrations';
@@ -50,6 +51,7 @@ export type ActiveId =
   | 'optimize:bl-ips'
   | 'optimize:ip-reports'
   | 'optimize:seed-lists'
+  | 'alerts'
   | 'validate'
   | 'sms'
   | 'integrations';
@@ -272,6 +274,17 @@ export const NavigationMenu = ({
               </div>
             )}
           </>
+        )}
+
+        {/* Alerts (opt-in: not in the default section list) */}
+        {show('alerts') && (
+          <NavItem
+            label="Alerts"
+            icon={<NavIcon name="alerts" />}
+            isActive={activeId === 'alerts'}
+            collapsed={collapsed}
+            onClick={() => handleActivate('alerts')}
+          />
         )}
 
         {/* Validate */}
