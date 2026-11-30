@@ -35,7 +35,7 @@ type Panel = { mode: 'create'; preset?: Preset } | { mode: 'edit'; alert: Alert 
 
 export const AlertsPage = () => {
   const [alerts, setAlerts] = useSessionState<Alert[]>('mg-alerts-prototype:alerts', []);
-  const [sets, setSets] = useSessionState<ChannelSet[]>('mg-alerts-prototype:channel-sets:v2', CHANNEL_SETS);
+  const [sets, setSets] = useSessionState<ChannelSet[]>('mg-alerts-prototype:channel-sets:v3', CHANNEL_SETS);
   const [channelsOpen, setChannelsOpen] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | TypeId>('all');
   const [query, setQuery] = useState('');

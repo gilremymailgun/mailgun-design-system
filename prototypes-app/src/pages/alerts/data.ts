@@ -126,9 +126,6 @@ export const ACCOUNT_EMAIL = 'john.doe@acme.com';
 
 export const CHANNEL_SETS: ChannelSet[] = [
   { id: DEFAULT_CHANNEL, name: 'Default', emails: [ACCOUNT_EMAIL], slack: [], webhooks: [] },
-  { id: 'deliv', name: 'Deliverability team', emails: ['deliv@acme.com', 'maya@acme.com'], slack: ['#deliverability'], webhooks: [] },
-  { id: 'oncall', name: 'On-call', emails: ['oncall@acme.com', 'sre@acme.com'], slack: ['#oncall'], webhooks: ['https://hooks.acme.com/mailgun'] },
-  { id: 'owners', name: 'Subaccount owners', emails: ['a@acme.com', 'b@acme.com', 'c@acme.com', 'd@acme.com'], slack: [], webhooks: [] },
 ];
 
 export const channelName = (sets: ChannelSet[], id: string): string =>
