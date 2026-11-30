@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
-import { DEFAULT_CHANNEL, SLACK_CHANNELS, destinationCount } from './data';
+import { DEFAULT_CHANNEL, SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
-import { CardSection, FormField, MultiSelect, TextInput } from './controls';
+import { CardSection, FormField, MultiSelect, OverflowMenu, TextInput } from './controls';
+import { useSlackConnection } from './useSlackConnection';
+import { Icon } from '@ds/icons/Icon';
 
 /* Manage Channel settings in a side panel: a list of channels, then an edit / create form. */
 
@@ -117,10 +119,25 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
   const [emailErr, setEmailErr] = useState('');
   const [hookErr, setHookErr] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [slackOn, setSlackOn] = useSlackConnection();
+  const [signingKey, setSigningKey] = useState<string>(existing?.signingKey ?? '');
+  const [revealKey, setRevealKey] = useState(false);
+  const [confirmRegen, setConfirmRegen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const isDefault = existing?.id === DEFAULT_CHANNEL;
   const nameErr = name.trim() === '' ? 'Name this channel.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
   const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one destination.' : '';
+
+  const copyKey = async () => {
+    try {
+      await navigator.clipboard.writeText(signingKey);
+    } catch {
+      /* clipboard unavailable: still show the confirmation so the flow is testable */
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
 
   const addEmail = () => {
     const v = emailIn.trim();
@@ -135,6 +152,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
     if (v === '') return;
     if (!URL_RE.test(v)) return setHookErr('Enter a URL that starts with https://.');
     if (!webhooks.includes(v)) setWebhooks([...webhooks, v]);
+    if (signingKey === '') setSigningKey(newKey());
     setHookIn('');
     setHookErr('');
   };
@@ -142,7 +160,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
   const save = () => {
     setSubmitted(true);
     if (nameErr || emptyErr) return;
-    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks });
+    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined });
   };
 
   return (
@@ -171,18 +189,48 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
           </FormField>
         </CardSection>
 
-        <CardSection title="Slack">
-          <MultiSelect
-            id="cs-slack"
-            label="Slack channels"
-            values={slack}
-            options={SLACK_CHANNELS}
-            noun="Slack channels"
-            emptyText="Pick Slack channels"
-            placeholder="Pick Slack channels"
-            max={SLACK_CHANNELS.length}
-            onChange={setSlack}
-          />
+        <CardSection
+          title="Slack"
+          description={
+            slackOn ? (
+              <>
+                Slack has been connected to <strong>{SLACK_WORKSPACE}</strong>.
+              </>
+            ) : (
+              'Connect Slack to send notifications to your channels.'
+            )
+          }
+          action={slackOn ? <OverflowMenu label="Slack options" items={[{ label: 'Disconnect', danger: true, onSelect: () => setSlackOn(false) }]} /> : undefined}
+        >
+          {slackOn ? (
+            <>
+              <MultiSelect
+                id="cs-slack"
+                label="Slack channels"
+                values={slack}
+                options={SLACK_CHANNELS}
+                noun="Slack channels"
+                emptyText="Choose a channel"
+                placeholder="Choose a channel"
+                max={SLACK_CHANNELS.length}
+                onChange={setSlack}
+              />
+              <p className="al-help al-help--body">If the Slack channel you’re looking for isn’t on the list, you can subscribe to it using this Slack command:</p>
+              <p className="al-command">{SLACK_COMMAND}</p>
+            </>
+          ) : (
+            <>
+              {slack.length > 0 && (
+                <>
+                  <ChipList items={slack} onRemove={(v) => setSlack(slack.filter((x) => x !== v))} />
+                  <p className="al-help">Notifications to these channels are paused until Slack is connected again.</p>
+                </>
+              )}
+              <Button hierarchy="secondary" size="small" className="al-start" onClick={() => setSlackOn(true)}>
+                Connect Slack
+              </Button>
+            </>
+          )}
         </CardSection>
 
         <CardSection title="Webhook">
@@ -195,6 +243,49 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
               </Button>
             </div>
           </FormField>
+          {webhooks.length > 0 && signingKey !== '' && (
+            <div className="al-key">
+              <p className="al-label">HTTP webhook signing key (optional)</p>
+              <div className="al-key__row">
+                <code className="al-key__value">{revealKey ? signingKey : `**********${signingKey.slice(-5)}`}</code>
+                <div className="al-key__actions">
+                  <button type="button" className="al-keybtn" aria-label="Copy signing key" title="Copy" onClick={copyKey}>
+                    <Icon name="ui/copy-gen2" />
+                  </button>
+                  <button type="button" className="al-keybtn" aria-label={revealKey ? 'Hide signing key' : 'Show signing key'} aria-pressed={revealKey} title={revealKey ? 'Hide' : 'Show'} onClick={() => setRevealKey(!revealKey)}>
+                    <EyeIcon off={revealKey} />
+                  </button>
+                  <button type="button" className="al-keybtn" aria-label="Regenerate signing key" title="Regenerate" onClick={() => setConfirmRegen(true)}>
+                    <Icon name="arrows/restart-gen1" />
+                  </button>
+                </div>
+              </div>
+              <p className="al-help" role="status">
+                {copied ? 'Copied to clipboard.' : 'This key is used to sign all HTTP payloads that we send to your webhook receivers.'}
+              </p>
+              {confirmRegen && (
+                <div className="al-key__confirm" role="alert">
+                  <p className="al-help al-help--body">Regenerate the key? The current key stops working, so update your webhook receivers with the new one.</p>
+                  <div className="al-key__confirm-actions">
+                    <Button
+                      hierarchy="secondary-dark"
+                      size="small"
+                      onClick={() => {
+                        setSigningKey(newKey());
+                        setRevealKey(true);
+                        setConfirmRegen(false);
+                      }}
+                    >
+                      Regenerate
+                    </Button>
+                    <Button hierarchy="tertiary" size="small" onClick={() => setConfirmRegen(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </CardSection>
         {submitted && emptyErr && (
           <p className="al-error" role="alert">
@@ -251,3 +342,19 @@ const ChipList = ({ items, onRemove }: { items: string[]; onRemove: (v: string) 
       ))}
     </div>
   );
+
+/* ---------------- Webhook signing key helpers ---------------- */
+
+const newKey = (): string => {
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+const EyeIcon = ({ off }: { off: boolean }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8 12.2 12.5 8 12.5 1.5 8 1.5 8z" />
+    <circle cx="8" cy="8" r="2" />
+    {off && <path d="M2.5 2.5l11 11" />}
+  </svg>
+);

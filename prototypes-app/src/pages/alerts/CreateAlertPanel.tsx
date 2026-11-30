@@ -18,6 +18,7 @@ import {
   PM_REC,
   SINGLE_TYPES,
   SLACK_CHANNELS,
+  SLACK_COMMAND,
   WATCH,
   WATCH_IDS,
   conditionSentence,
@@ -25,6 +26,7 @@ import {
   typeById,
 } from './data';
 import type { Alert, AlertConfig, ChannelSet, EventMode, Preset, MetricId, PeriodId, TypeId, WatchId } from './data';
+import { useSlackConnection } from './useSlackConnection';
 import { CardSection, FormField, MultiSelect, PercentInput, RadioGroup, Select, Switch, TextInput } from './controls';
 
 /* Create / edit alert in a side panel. Step 1 picks a type (create only), step 2 is the form. */
@@ -108,6 +110,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined), ...preset, config: { ...preset.config, watch: [...preset.config.watch], limits: [...preset.config.limits] } } : draftFrom(initial)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [slackOn] = useSlackConnection();
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -188,7 +191,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                   disabled={added}
                   onClick={() => pickType(t.id)}
                 >
-                  {added ? 'Added' : 'Add'}
+                  {added ? 'Created' : 'Create'}
                   <span className="al-sr"> {t.name}</span>
                 </Button>
               </div>
@@ -398,17 +401,31 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <div className="al-custom" data-field="custom">
           <EmailChips emails={draft.custom.emails} onChange={(emails) => update({ custom: { ...draft.custom, emails } })} />
           <FormField label="Slack channels" htmlFor="slack">
-            <MultiSelect
-              id="slack"
-              label="Slack channels"
-              values={draft.custom.slack}
-              options={SLACK_CHANNELS}
-              noun="Slack channels"
-              emptyText="Pick Slack channels"
-              placeholder="Pick Slack channels"
-              max={SLACK_CHANNELS.length}
-              onChange={(slack) => update({ custom: { ...draft.custom, slack } })}
-            />
+            {slackOn ? (
+              <>
+                <MultiSelect
+                  id="slack"
+                  label="Slack channels"
+                  values={draft.custom.slack}
+                  options={SLACK_CHANNELS}
+                  noun="Slack channels"
+                  emptyText="Pick Slack channels"
+                  placeholder="Pick Slack channels"
+                  max={SLACK_CHANNELS.length}
+                  onChange={(slack) => update({ custom: { ...draft.custom, slack } })}
+                />
+                <p className="al-help">
+                  Channel not listed? Subscribe to it in Slack with <strong>{SLACK_COMMAND}</strong>
+                </p>
+              </>
+            ) : (
+              <p className="al-help">
+                Slack isn’t connected.{' '}
+                <button type="button" className="al-link" onClick={onOpenChannelSettings}>
+                  Connect it in Channel settings
+                </button>
+              </p>
+            )}
           </FormField>
           <FormField label="Webhook URL" htmlFor="webhook" error={shown('webhook')}>
             <div data-field="webhook">
