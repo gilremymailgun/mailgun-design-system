@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Banner } from '@ds/components/Banner/Banner';
 import { Tag } from '@ds/components/Tag/Tag';
+import { Toggle } from '@ds/components/Toggle/Toggle';
 import { Icon } from '@ds/icons/Icon';
 import {
   ALERT_TYPES,
@@ -223,11 +224,11 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                 <PercentInput id="value" value={c.value} error={shown('value') !== ''} onChange={(v) => updateConfig({ value: v })} onBlur={() => touch('value')} />
               </div>
             </FormField>
-            <FormField label="Over a period of" htmlFor="period" className="al-w-170">
-              <Select
-                id="period"
-                value={c.period}
+            <FormField label="Over a period of" htmlFor="period">
+              <Toggle
+                className="al-period"
                 options={(Object.keys(PERIODS) as PeriodId[]).map((k) => ({ value: k, label: PERIODS[k] }))}
+                value={c.period}
                 onChange={(v) => updateConfig({ period: v as PeriodId })}
               />
             </FormField>
