@@ -1,22 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
 import { Button } from '@ds/components/Button/Button';
 import { Pagination } from '@ds/components/Pagination/Pagination';
 import type { PageSize } from '@ds/components/Pagination/Pagination';
-import { Tabs } from '@ds/components/Tabs/Tabs';
 import { Toast } from '@ds/components/Toast/Toast';
 import type { SectionId } from '@ds/components/Navigation/NavigationMenu';
 import {
   ALERT_TYPES,
   CHANNEL_SETS,
-  GROUPS,
   SAMPLE_ALERTS,
   channelName,
   conditionShort,
   destinationCount,
   typeById,
 } from './data';
-import type { Alert, ChannelSet, GroupId } from './data';
+import type { Alert, ChannelSet, TypeId } from './data';
 import { CreateAlertPanel } from './CreateAlertPanel';
 import { FormField, RadioGroup, Select, Switch } from './controls';
 import { Table } from './Table';
@@ -40,7 +38,7 @@ type Panel = { mode: 'create' } | { mode: 'edit'; alert: Alert } | null;
 export const AlertsPage = () => {
   const [alerts, setAlerts] = useState<Alert[]>(SAMPLE_ALERTS);
   const [sets] = useState<ChannelSet[]>(CHANNEL_SETS);
-  const [tab, setTab] = useState<'all' | GroupId>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | TypeId>('all');
   const [query, setQuery] = useState('');
   const [panel, setPanel] = useState<Panel>(null);
   const [toast, setToast] = useState('');
@@ -49,16 +47,8 @@ export const AlertsPage = () => {
   const [channelFilter, setChannelFilter] = useState('all');
   const [pageSize, setPageSize] = useState<PageSize>(10);
 
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: alerts.length };
-    GROUPS.forEach((g) => {
-      c[g] = alerts.filter((a) => typeById(a.typeId).group === g).length;
-    });
-    return c;
-  }, [alerts]);
-
   const rows = alerts.filter((a) => {
-    if (tab !== 'all' && typeById(a.typeId).group !== tab) return false;
+    if (typeFilter !== 'all' && a.typeId !== typeFilter) return false;
     if (status !== 'all' && a.enabled !== (status === 'on')) return false;
     if (channelFilter !== 'all' && a.channelId !== channelFilter) return false;
     const q = query.trim().toLowerCase();
@@ -94,23 +84,22 @@ export const AlertsPage = () => {
       }}
     >
       <div className="al-page">
-        <Tabs
-          activeId={tab}
-          onChange={(id) => { setTab(id as 'all' | GroupId); setPage(1); }}
-          showSupportingText
-          tabs={[
-            { id: 'all', label: 'All', supportingText: String(counts.all) },
-            ...GROUPS.map((g) => ({ id: g, label: g, supportingText: String(counts[g]) })),
-          ]}
-        />
         <Table
           rows={rows.slice((page - 1) * pageSize, page * pageSize)}
           rowKey={(a) => a.id}
           rowLabel={(a) => a.name}
           filters={{
-            active: (status !== 'all' ? 1 : 0) + (channelFilter !== 'all' ? 1 : 0),
+            active: (typeFilter !== 'all' ? 1 : 0) + (status !== 'all' ? 1 : 0) + (channelFilter !== 'all' ? 1 : 0),
             panel: (
               <div className="al-filters">
+                <FormField label="Alert type" htmlFor="f-type">
+                  <Select
+                    id="f-type"
+                    value={typeFilter}
+                    options={[{ value: 'all', label: 'All types' }, ...ALERT_TYPES.map((t) => ({ value: t.id, label: t.name }))]}
+                    onChange={(v) => { setTypeFilter(v as 'all' | TypeId); setPage(1); }}
+                  />
+                </FormField>
                 <p className="al-label">Status</p>
                 <RadioGroup
                   name="f-status"
@@ -127,7 +116,7 @@ export const AlertsPage = () => {
                     onChange={(v) => { setChannelFilter(v); setPage(1); }}
                   />
                 </FormField>
-                <button type="button" className="al-link" onClick={() => { setStatus('all'); setChannelFilter('all'); setPage(1); }}>
+                <button type="button" className="al-link" onClick={() => { setTypeFilter('all'); setStatus('all'); setChannelFilter('all'); setPage(1); }}>
                   Clear filters
                 </button>
               </div>
