@@ -1,7 +1,7 @@
 /* Alerts prototype. Form controls follow the Figma input (40px, 4px radius) and radio specs.
    These are candidates to promote into src/components. */
 
-.al-page { padding: 0 var(--sys-spacing-xl, 32px) 32px; font-family: 'DM Sans', sans-serif; color: #272f36; }
+.al-page { padding: 0 0 32px; font-family: 'DM Sans', sans-serif; color: #272f36; }
 .al-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---- Fields ---- */
