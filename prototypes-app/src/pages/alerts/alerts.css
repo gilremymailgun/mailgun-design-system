@@ -214,3 +214,6 @@
 
 .al-field-group { display: flex; flex-direction: column; gap: 8px; }
 .al-multi__meta .al-link { font-size: 12px; }
+
+/* Period segmented control: match the 40px height of the inputs next to it. */
+.al-period .mg-toggle__item { height: 40px; }
