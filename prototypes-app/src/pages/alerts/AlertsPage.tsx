@@ -18,7 +18,7 @@ import {
 } from './data';
 import type { Alert, ChannelSet, GroupId } from './data';
 import { CreateAlertPanel } from './CreateAlertPanel';
-import { Switch } from './controls';
+import { FormField, RadioGroup, Select, Switch } from './controls';
 import { Table } from './Table';
 import './alerts.css';
 
@@ -45,6 +45,8 @@ export const AlertsPage = () => {
   const [panel, setPanel] = useState<Panel>(null);
   const [toast, setToast] = useState('');
   const [page, setPage] = useState(1);
+  const [status, setStatus] = useState<'all' | 'on' | 'off'>('all');
+  const [channelFilter, setChannelFilter] = useState('all');
   const [pageSize, setPageSize] = useState<PageSize>(10);
 
   const counts = useMemo(() => {
@@ -57,6 +59,8 @@ export const AlertsPage = () => {
 
   const rows = alerts.filter((a) => {
     if (tab !== 'all' && typeById(a.typeId).group !== tab) return false;
+    if (status !== 'all' && a.enabled !== (status === 'on')) return false;
+    if (channelFilter !== 'all' && a.channelId !== channelFilter) return false;
     const q = query.trim().toLowerCase();
     return q === '' || `${a.name} ${typeById(a.typeId).name}`.toLowerCase().includes(q);
   });
@@ -87,10 +91,6 @@ export const AlertsPage = () => {
       pageHeaderProps={{
         title: 'Alerts',
         description: 'Get notified when sending, usage, reputation or placement needs your attention.',
-        secondaryButtonLabel: 'Channel settings',
-        onSecondaryClick: () => go('/alerts/channel-settings'),
-        primaryButtonLabel: 'Create alert',
-        onPrimaryClick: () => setPanel({ mode: 'create' }),
       }}
     >
       <div className="al-page">
@@ -107,6 +107,42 @@ export const AlertsPage = () => {
           rows={rows.slice((page - 1) * pageSize, page * pageSize)}
           rowKey={(a) => a.id}
           rowLabel={(a) => a.name}
+          filters={{
+            active: (status !== 'all' ? 1 : 0) + (channelFilter !== 'all' ? 1 : 0),
+            panel: (
+              <div className="al-filters">
+                <p className="al-label">Status</p>
+                <RadioGroup
+                  name="f-status"
+                  label="Status"
+                  value={status}
+                  options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]}
+                  onChange={(v) => { setStatus(v as 'all' | 'on' | 'off'); setPage(1); }}
+                />
+                <FormField label="Channel" htmlFor="f-channel">
+                  <Select
+                    id="f-channel"
+                    value={channelFilter}
+                    options={[{ value: 'all', label: 'All channels' }, ...sets.map((c) => ({ value: c.id, label: c.name }))]}
+                    onChange={(v) => { setChannelFilter(v); setPage(1); }}
+                  />
+                </FormField>
+                <button type="button" className="al-link" onClick={() => { setStatus('all'); setChannelFilter('all'); setPage(1); }}>
+                  Clear filters
+                </button>
+              </div>
+            ),
+          }}
+          toolbarActions={
+            <>
+              <Button hierarchy="secondary" onClick={() => go('/alerts/channel-settings')}>
+                Channel settings
+              </Button>
+              <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
+                Create alert
+              </Button>
+            </>
+          }
           search={{ value: query, placeholder: 'Search alerts', onChange: (v) => { setQuery(v); setPage(1); } }}
           columns={[
             {
