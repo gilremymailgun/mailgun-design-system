@@ -22,7 +22,7 @@ import {
   defaultConfig,
   typeById,
 } from './data';
-import type { Alert, AlertConfig, ChannelSet, EventMode, MetricId, PeriodId, TypeId, WatchId } from './data';
+import type { Alert, AlertConfig, ChannelSet, EventMode, Preset, MetricId, PeriodId, TypeId, WatchId } from './data';
 import { CardSection, FormField, PercentInput, RadioGroup, Select, Switch, TextInput } from './controls';
 
 /* Create / edit alert in a side panel. Step 1 picks a type (create only), step 2 is the form. */
@@ -44,6 +44,8 @@ interface Draft {
 
 export interface CreateAlertPanelProps {
   mode: 'create' | 'edit';
+  /** Start a new alert from a suggestion (opens on the form). */
+  preset?: Preset;
   /** The alert being edited. */
   initial?: Alert;
   /** Types that already have an alert (single-instance types show as "Added"). */
@@ -99,9 +101,9 @@ const draftFrom = (a: Alert | undefined): Draft => ({
   enabled: a?.enabled ?? true,
 });
 
-export const CreateAlertPanel = ({ mode, initial, takenTypes, channelSets, onClose, onSave, onOpenChannelSettings }: CreateAlertPanelProps) => {
-  const [step, setStep] = useState<'pick' | 'form'>(mode === 'edit' ? 'form' : 'pick');
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(initial));
+export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSets, onClose, onSave, onOpenChannelSettings }: CreateAlertPanelProps) => {
+  const [step, setStep] = useState<'pick' | 'form'>(mode === 'edit' || preset ? 'form' : 'pick');
+  const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined), ...preset, config: { ...preset.config, watch: [...preset.config.watch], limits: [...preset.config.limits] } } : draftFrom(initial)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
