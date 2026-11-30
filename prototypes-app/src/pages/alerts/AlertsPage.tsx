@@ -158,7 +158,7 @@ export const AlertsPage = () => {
           empty={
             alerts.length === 0 ? (
               <div className="al-empty">
-                <h2 className="al-empty__title">Get notified when something needs attention</h2>
+                <h2 className="al-empty__title">You don’t have any alerts yet</h2>
                 <p className="al-empty__text">Notifications go to your Default Channel settings ({ACCOUNT_EMAIL}).</p>
                 <div className="al-suggest">
                   <p className="al-label">Suggested alerts</p>
