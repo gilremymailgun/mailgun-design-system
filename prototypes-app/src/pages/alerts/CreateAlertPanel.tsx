@@ -368,6 +368,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             values={c.watch}
             options={w.items}
             allLabel={`All ${w.plural}`}
+            placeholder={`Pick ${w.plural}`}
             max={MAX_WATCH}
             onChange={(watch) => updateConfig({ watch })}
           />
