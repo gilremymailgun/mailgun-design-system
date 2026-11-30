@@ -207,7 +207,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     if (draft.typeId === 'rate') {
       const m = METRICS[c.metric];
       return (
-        <CardSection title="Condition" description="When this alert triggers.">
+        <CardSection title="Condition" description="Trigger alert when this happens">
           <FormField label="Metric" htmlFor="metric">
             <Select
               id="metric"
@@ -218,7 +218,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             />
           </FormField>
           <div className="al-row">
-            <FormField label="Alert when above" htmlFor="value" error={shown('value')} className="al-w-130">
+            <FormField label="Is above" htmlFor="value" error={shown('value')} className="al-w-130">
               <div data-field="value">
                 <PercentInput id="value" value={c.value} error={shown('value') !== ''} onChange={(v) => updateConfig({ value: v })} onBlur={() => touch('value')} />
               </div>
@@ -250,7 +250,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     if (draft.typeId === 'pmdom' || draft.typeId === 'pmfbl') {
       const rec = PM_REC[draft.typeId];
       return (
-        <CardSection title="Condition" description="When this alert triggers.">
+        <CardSection title="Condition" description="Trigger alert when this happens">
           <FormField label="Alert when spam rate is at or above" htmlFor="pmValue" error={shown('pm')} className="al-w-130">
             <div data-field="pm">
               <PercentInput id="pmValue" value={c.pmValue} error={shown('pm') !== ''} onChange={(v) => updateConfig({ pmValue: v })} onBlur={() => touch('pm')} />
@@ -268,7 +268,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     }
     if (draft.typeId === 'domain' || draft.typeId === 'ip') {
       return (
-        <CardSection title="Condition" description="When this alert triggers.">
+        <CardSection title="Condition" description="Trigger alert when this happens">
           <RadioGroup
             name="event"
             label="Notify when"
@@ -282,7 +282,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     if (draft.typeId === 'limit') {
       const setLimit = (i: number, v: string) => updateConfig({ limits: c.limits.map((x, j) => (j === i ? v : x)) });
       return (
-        <CardSection title="Condition" description="When this alert triggers.">
+        <CardSection title="Condition" description="Trigger alert when this happens">
           <p className="al-help al-help--lead">Alert when a subaccount&apos;s usage reaches these shares of its monthly limit.</p>
           <div className="al-limits" data-field="limits">
             {c.limits.map((v, i) => (
@@ -326,7 +326,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       );
     }
     return (
-      <CardSection title="Condition" description="When this alert triggers.">
+      <CardSection title="Condition" description="Trigger alert when this happens">
         <p className="al-help al-help--lead">{t.desc}</p>
       </CardSection>
     );
