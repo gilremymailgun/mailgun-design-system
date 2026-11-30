@@ -160,7 +160,7 @@ export const AlertsPage = () => {
                 <h2 className="al-empty__title">You don’t have any alerts yet</h2>
                 <p className="al-empty__text">
                   Start by <button type="button" className="al-link" onClick={() => setPanel({ mode: 'create' })}>creating an alert</button> or{' '}
-                  <button type="button" className="al-link" onClick={() => setChannelsOpen(true)}>manage where alerts are sent</button>.
+                  manage where alerts are sent in your <button type="button" className="al-link" onClick={() => setChannelsOpen(true)}>Channel settings</button>.
                 </p>
                 <div className="al-suggest">
                   <p className="al-label">Suggested alerts</p>
