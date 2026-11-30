@@ -3,7 +3,7 @@ import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
 import { DEFAULT_CHANNEL, SLACK_CHANNELS, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
-import { CardSection, FormField, Select, TextInput } from './controls';
+import { CardSection, FormField, MultiSelect, TextInput } from './controls';
 
 /* Manage Channel settings in a side panel: a list of settings, then an edit / create form. */
 
@@ -172,16 +172,17 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
         </CardSection>
 
         <CardSection title="Slack">
-          <ChipList items={slack} onRemove={(v) => setSlack(slack.filter((x) => x !== v))} />
-          <FormField label="Add Slack channel" htmlFor="cs-slack">
-            <Select
-              id="cs-slack"
-              value=""
-              placeholder="Choose a channel"
-              options={SLACK_CHANNELS.filter((c) => !slack.includes(c)).map((c) => ({ value: c, label: c }))}
-              onChange={(v) => setSlack([...slack, v])}
-            />
-          </FormField>
+          <MultiSelect
+            id="cs-slack"
+            label="Slack channels"
+            values={slack}
+            options={SLACK_CHANNELS}
+            noun="Slack channels"
+            emptyText="Pick Slack channels"
+            placeholder="Pick Slack channels"
+            max={SLACK_CHANNELS.length}
+            onChange={setSlack}
+          />
         </CardSection>
 
         <CardSection title="Webhook">
