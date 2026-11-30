@@ -63,7 +63,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
             </div>
             <footer className="al-panel__foot">
               <div className="al-panel__actions">
-                <Button hierarchy="secondary-neutral" className="al-cancel" onClick={onClose}>
+                <Button hierarchy="secondary" onClick={onClose}>
                   Close
                 </Button>
                 <Button hierarchy="primary" onClick={() => setView({ kind: 'form', id: null })}>
@@ -215,12 +215,12 @@ const ChannelForm = ({ existing, taken, usedBy, onBack, onClose, onSave, onDelet
       </div>
       <footer className="al-panel__foot">
         {onDelete && (
-          <button type="button" className="al-link al-link--muted" onClick={onDelete}>
+          <Button hierarchy="tertiary" onClick={onDelete}>
             Delete set
-          </button>
+          </Button>
         )}
         <div className="al-panel__actions">
-          <Button hierarchy="secondary-neutral" className="al-cancel" onClick={onBack}>
+          <Button hierarchy="secondary" onClick={onBack}>
             Cancel
           </Button>
           <Button hierarchy="primary" onClick={save}>
