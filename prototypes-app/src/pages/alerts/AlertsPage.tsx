@@ -8,7 +8,6 @@ import { accountMenuWithAlerts } from './accountMenu';
 import {
   ALERT_TYPES,
   CHANNEL_SETS,
-  SAMPLE_ALERTS,
   channelName,
   conditionShort,
   typeById,
@@ -17,6 +16,7 @@ import type { Alert, ChannelSet, TypeId } from './data';
 import { CreateAlertPanel } from './CreateAlertPanel';
 import { FormField, RadioGroup, Select, Switch } from './controls';
 import { Table } from './Table';
+import { useSessionState } from './useSessionState';
 import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import './alerts.css';
 
@@ -32,8 +32,8 @@ const navProps = { defaultActive: 'none' as const };
 type Panel = { mode: 'create' } | { mode: 'edit'; alert: Alert } | null;
 
 export const AlertsPage = () => {
-  const [alerts, setAlerts] = useState<Alert[]>(SAMPLE_ALERTS);
-  const [sets, setSets] = useState<ChannelSet[]>(CHANNEL_SETS);
+  const [alerts, setAlerts] = useSessionState<Alert[]>('mg-alerts-prototype:alerts', []);
+  const [sets, setSets] = useSessionState<ChannelSet[]>('mg-alerts-prototype:channel-sets', CHANNEL_SETS);
   const [channelsOpen, setChannelsOpen] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | TypeId>('all');
   const [query, setQuery] = useState('');
@@ -165,6 +165,7 @@ export const AlertsPage = () => {
             </>
           }
           footer={
+            rows.length === 0 ? undefined : (
             <Pagination
               variant="complete"
               currentPage={page}
@@ -173,6 +174,7 @@ export const AlertsPage = () => {
               onPageChange={setPage}
               onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
             />
+            )
           }
         />
       </div>
