@@ -44,7 +44,14 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
             </header>
             <div className="al-panel__body">
               <p className="al-help al-help--lead">Set where alerts are sent. Reuse the Default channel across alerts, or create custom ones.</p>
-              <CardSection title="Channels">
+              <CardSection
+                title="Channels"
+                action={
+                  <Button hierarchy="secondary-dark" size="small" onClick={() => setView({ kind: 'form', id: null })}>
+                    New channel
+                  </Button>
+                }
+              >
                 {sets.map((s) => (
                   <div className="al-pick-row" key={s.id}>
                     <div className="al-pick-row__text">
@@ -66,8 +73,8 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
                 <Button hierarchy="secondary" onClick={onClose}>
                   Cancel
                 </Button>
-                <Button hierarchy="primary" onClick={() => setView({ kind: 'form', id: null })}>
-                  New channel
+                <Button hierarchy="primary" onClick={onClose}>
+                  Done
                 </Button>
               </div>
             </footer>
