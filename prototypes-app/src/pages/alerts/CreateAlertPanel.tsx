@@ -347,9 +347,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           ) : undefined
         }
       >
-        <p className="al-help al-help--lead">
-          Choose what this alert looks at. Leave All selected to include everything, or pick up to {MAX_WATCH}.
-        </p>
+        <p className="al-help al-help--lead">Choose which sources this alert monitors.</p>
         <FormField label="Filter by" htmlFor="watchType">
           <Select
             id="watchType"
