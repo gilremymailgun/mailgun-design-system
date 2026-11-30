@@ -164,10 +164,9 @@ export const AlertsPage = () => {
                   <p className="al-label">Suggested alerts</p>
                   <div className="al-pills">
                     {STARTER_ALERTS.filter((p) => !alerts.some((a) => a.typeId === p.typeId && (p.typeId !== 'rate' || a.config.metric === p.config.metric))).map((p) => (
-                      <button type="button" className="al-pill" key={p.name} title={conditionShort(p.typeId, p.config)} onClick={() => setPanel({ mode: 'create', preset: p })}>
-                        <span className="al-pill__plus" aria-hidden="true">+</span>
+                      <Button hierarchy="tertiary" size="small" iconPosition="leading" icon={<span aria-hidden="true">+</span>} key={p.name} onClick={() => setPanel({ mode: 'create', preset: p })}>
                         {p.name}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
