@@ -253,8 +253,8 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
   const pick = (item: string) => {
     if (full) return;
     onChange([...values, item]);
-    setQuery('');
     setActive(0);
+    close(true);
   };
   const remove = (item: string) => onChange(values.filter((v) => v !== item));
 
@@ -341,7 +341,10 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
                 aria-selected={false}
                 className="al-select__option al-multi__option al-multi__option--all"
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => onChange([])}
+                onClick={() => {
+                  onChange([]);
+                  close(true);
+                }}
               >
                 {allLabel}
               </li>
