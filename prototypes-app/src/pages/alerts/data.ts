@@ -115,10 +115,15 @@ export interface ChannelSet {
   emails: string[];
   slack: string[];
   webhooks: string[];
+  /** Signs HTTP payloads sent to this channel's webhooks. Created with the first webhook. */
+  signingKey?: string;
 }
 
 export const DEFAULT_CHANNEL = 'default';
 export const CUSTOM_CHANNEL = 'custom';
+/** Slack is connected once per account; the prototype starts connected. */
+export const SLACK_WORKSPACE = 'Acme workspace';
+export const SLACK_COMMAND = '/mailgun-alerts subscribe [event]';
 export const SLACK_CHANNELS = ['#alerts', '#deliverability', '#oncall', '#email-ops', '#general'];
 
 /** The signed-in account's email; the Default set starts with only this address. */

@@ -442,7 +442,7 @@ export const Switch = ({ checked, onChange, label, hideLabel }: SwitchProps) => 
 interface CardSectionProps {
   title: string;
   /** One-line lead under the title, shown at the top of the card body. */
-  description?: string;
+  description?: ReactNode;
   /** Right-aligned header action, e.g. a tertiary "Clear" button. */
   action?: ReactNode;
   children: ReactNode;
@@ -460,3 +460,59 @@ export const CardSection = ({ title, description, action, children }: CardSectio
     </div>
   </section>
 );
+
+/* ---------------- Overflow ("more") menu ---------------- */
+
+interface OverflowMenuProps {
+  label: string;
+  items: Array<{ label: string; danger?: boolean; onSelect: () => void }>;
+}
+
+export const OverflowMenu = ({ label, items }: OverflowMenuProps) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+  return (
+    <div className="al-ovf" ref={ref}>
+      <button type="button" className="al-ovf__btn" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Icon name="navigate/more-actions-gen2" />
+      </button>
+      {open && (
+        <ul className="al-ovf__menu" role="menu">
+          {items.map((it) => (
+            <li key={it.label} role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className={`al-ovf__item${it.danger ? ' is-danger' : ''}`}
+                onClick={() => {
+                  setOpen(false);
+                  it.onSelect();
+                }}
+              >
+                {it.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};

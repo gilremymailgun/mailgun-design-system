@@ -217,3 +217,29 @@
 
 /* Period segmented control: match the 40px height of the inputs next to it. */
 .al-period .mg-toggle__item { height: 40px; }
+
+/* ---- Overflow menu (card header) ---- */
+.al-ovf { position: relative; }
+.al-ovf__btn { display: inline-flex; padding: 6px; border: 1px solid transparent; border-radius: 4px; background: none; color: #1454a8; cursor: pointer; }
+.al-ovf__btn:hover, .al-ovf__btn[aria-expanded="true"] { background: #eef3fa; }
+.al-ovf__btn:focus-visible { outline: 2px solid #1454a8; }
+.al-ovf__menu { position: absolute; z-index: 30; top: calc(100% + 4px); right: 0; margin: 0; padding: 4px 0; list-style: none; min-width: 160px; background: #fff; border: 1px solid #dce2e5; border-radius: 4px; box-shadow: 0 4px 12px rgba(39, 47, 54, 0.16); }
+.al-ovf__item { display: block; width: 100%; padding: 8px 16px; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; color: #272f36; cursor: pointer; }
+.al-ovf__item:hover { background: #eef3fa; }
+.al-ovf__item.is-danger { color: #b42318; }
+
+/* ---- Slack card ---- */
+.al-help--body { color: #272f36; line-height: 22px; font-size: 14px; }
+.al-command { margin: 0; font-size: 14px; line-height: 22px; font-weight: 700; color: #272f36; }
+.al-start { align-self: flex-start; }
+
+/* ---- Webhook signing key ---- */
+.al-key { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.al-key__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.al-key__value { font-family: inherit; font-size: 14px; line-height: 22px; color: #272f36; overflow-wrap: anywhere; min-width: 0; }
+.al-key__actions { display: flex; gap: 4px; flex: none; }
+.al-keybtn { display: inline-flex; padding: 6px; border: 0; border-radius: 4px; background: none; color: #272f36; cursor: pointer; }
+.al-keybtn:hover { background: #eef3fa; }
+.al-keybtn:focus-visible { outline: 2px solid #1454a8; }
+.al-key__confirm { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #dce2e5; border-radius: 4px; background: #f7f9fa; }
+.al-key__confirm-actions { display: flex; gap: 8px; }
