@@ -1,0 +1,209 @@
+/* Sample data and helpers for the Alerts prototype. All values are fictional. */
+
+export type GroupId = 'Sending' | 'Usage' | 'Reputation' | 'Placement and validation' | 'Insights';
+export type TypeId =
+  | 'rate'
+  | 'limit'
+  | 'domain'
+  | 'ip'
+  | 'content'
+  | 'pmdom'
+  | 'pmfbl'
+  | 'seed'
+  | 'bulk'
+  | 'preview'
+  | 'insight';
+
+export interface AlertType {
+  id: TypeId;
+  name: string;
+  desc: string;
+  group: GroupId;
+  /** Fallback condition text for event-only types. */
+  when?: string;
+}
+
+export const GROUPS: GroupId[] = ['Sending', 'Usage', 'Reputation', 'Placement and validation', 'Insights'];
+
+export const ALERT_TYPES: AlertType[] = [
+  { id: 'rate', group: 'Sending', name: 'Sending rate', desc: 'Complaint, delivery, bounce or temporary fail rate threshold hit.' },
+  { id: 'limit', group: 'Usage', name: 'Subaccount Feature Limit Alert', desc: 'Usage limit' },
+  { id: 'domain', group: 'Reputation', name: 'Domain blocklist', desc: 'A monitored domain is listed or delisted.' },
+  { id: 'ip', group: 'Reputation', name: 'IP blocklist', desc: 'A monitored IP is listed or delisted.' },
+  { id: 'content', group: 'Reputation', name: 'Content blocklist', desc: 'Threat detected', when: 'a threat is detected in your content' },
+  { id: 'pmdom', group: 'Reputation', name: 'Google postmaster: Domain spam rate', desc: 'Threshold hit' },
+  { id: 'pmfbl', group: 'Reputation', name: 'Google postmaster: FBL spam rate', desc: 'Threshold hit' },
+  { id: 'seed', group: 'Placement and validation', name: 'Inbox placement: Seed list', desc: 'Changes to seed list', when: 'placement results change for a seed list' },
+  { id: 'bulk', group: 'Placement and validation', name: 'Validations: Bulk job', desc: 'Job completion', when: 'a bulk validation job completes' },
+  { id: 'preview', group: 'Placement and validation', name: 'Validations: Preview', desc: 'Preview completion', when: 'an email preview completes' },
+  { id: 'insight', group: 'Insights', name: 'AI insight', desc: 'Critical insight created', when: 'a critical insight is created' },
+];
+
+export const typeById = (id: TypeId): AlertType => ALERT_TYPES.find((t) => t.id === id) ?? ALERT_TYPES[0];
+
+/* ---------------- Sending rate ---------------- */
+
+export type MetricId = 'complaint' | 'delivery' | 'hard' | 'temp';
+export const METRICS: Record<MetricId, { label: string; def: string; rec: string | null }> = {
+  complaint: { label: 'Complaint rate', def: '0.06', rec: '0.06' },
+  delivery: { label: 'Delivery rate', def: '', rec: null },
+  hard: { label: 'Hard bounce rate', def: '2', rec: '2' },
+  temp: { label: 'Temporary fail rate', def: '5', rec: '5' },
+};
+export const METRIC_IDS = Object.keys(METRICS) as MetricId[];
+
+export type PeriodId = '1h' | '24h';
+export const PERIODS: Record<PeriodId, string> = { '1h': '1 hour', '24h': '24 hours' };
+
+export type WatchId = 'domain' | 'ip' | 'pool' | 'provider' | 'sub';
+export const WATCH: Record<WatchId, { label: string; plural: string; all: string; items: string[] }> = {
+  domain: { label: 'Sending domain', plural: 'sending domains', all: 'all sending domains', items: ['mail.acme.com', 'news.acme.com', 'promo.acme.com', 'billing.acme.com', 'support.acme.com'] },
+  ip: { label: 'IP address', plural: 'IP addresses', all: 'all IP addresses', items: ['198.51.100.10', '198.51.100.11', '198.51.100.12', '203.0.113.7', '203.0.113.8'] },
+  pool: { label: 'IP pool', plural: 'IP pools', all: 'all IP pools', items: ['transactional', 'marketing', 'dedicated-eu'] },
+  provider: { label: 'Mailbox provider', plural: 'mailbox providers', all: 'all mailbox providers', items: ['Gmail', 'Outlook', 'Yahoo', 'iCloud', 'AOL'] },
+  sub: { label: 'Subaccount', plural: 'subaccounts', all: 'all subaccounts', items: ['Marketing', 'Support', 'Billing EU'] },
+};
+export const WATCH_IDS = Object.keys(WATCH) as WatchId[];
+export const MAX_WATCH = 10;
+
+export type EventMode = 'both' | 'listed' | 'delisted';
+export const EVENT_LABEL: Record<EventMode, string> = { both: 'Listed and delisted', listed: 'Listed only', delisted: 'Delisted only' };
+
+/** Recommended Postmaster spam rate thresholds, in percent. */
+export const PM_REC: Record<'pmdom' | 'pmfbl', string> = { pmdom: '0.3', pmfbl: '3' };
+export const LIMIT_REC = ['50', '75'];
+
+/* ---------------- Alert model ---------------- */
+
+export interface AlertConfig {
+  metric: MetricId;
+  value: string;
+  period: PeriodId;
+  watchType: WatchId;
+  watch: string[];
+  event: EventMode;
+  pmValue: string;
+  limits: string[];
+}
+
+export interface Alert {
+  id: string;
+  name: string;
+  typeId: TypeId;
+  channelId: string;
+  enabled: boolean;
+  updated: string;
+  config: AlertConfig;
+}
+
+export const defaultConfig = (typeId: TypeId = 'rate'): AlertConfig => ({
+  metric: 'complaint',
+  value: METRICS.complaint.def,
+  period: '1h',
+  watchType: 'domain',
+  watch: [],
+  event: 'both',
+  pmValue: typeId === 'pmdom' ? PM_REC.pmdom : PM_REC.pmfbl,
+  limits: [...LIMIT_REC],
+});
+
+/* ---------------- Channel settings ---------------- */
+
+export interface ChannelSet {
+  id: string;
+  name: string;
+  emails: string[];
+  slack: string[];
+  webhooks: string[];
+}
+
+export const DEFAULT_CHANNEL = 'default';
+export const CUSTOM_CHANNEL = 'custom';
+export const SLACK_CHANNELS = ['#alerts', '#deliverability', '#oncall', '#email-ops', '#general'];
+
+export const CHANNEL_SETS: ChannelSet[] = [
+  { id: DEFAULT_CHANNEL, name: 'Default', emails: ['ops@acme.com', 'maya@acme.com', 'lee@acme.com'], slack: ['#alerts'], webhooks: [] },
+  { id: 'deliv', name: 'Deliverability team', emails: ['deliv@acme.com', 'maya@acme.com'], slack: ['#deliverability'], webhooks: [] },
+  { id: 'oncall', name: 'On-call', emails: ['oncall@acme.com', 'sre@acme.com'], slack: ['#oncall'], webhooks: ['https://hooks.acme.com/mailgun'] },
+  { id: 'owners', name: 'Subaccount owners', emails: ['a@acme.com', 'b@acme.com', 'c@acme.com', 'd@acme.com'], slack: [], webhooks: [] },
+];
+
+export const channelName = (sets: ChannelSet[], id: string): string =>
+  id === CUSTOM_CHANNEL ? 'Custom' : sets.find((c) => c.id === id)?.name ?? 'Default';
+
+export const destinationCount = (c: ChannelSet): number => c.emails.length + c.slack.length + c.webhooks.length;
+
+/* ---------------- Text helpers ---------------- */
+
+const lower = (s: string) => s.toLowerCase();
+
+export const scopeText = (cfg: AlertConfig): string => {
+  const w = WATCH[cfg.watchType];
+  return cfg.watch.length ? `${cfg.watch.length} ${cfg.watch.length === 1 ? lower(w.label) : w.plural}` : w.all;
+};
+
+const joinOr = (parts: string[]): string =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} or ${parts[parts.length - 1]}`;
+
+export const limitValues = (cfg: AlertConfig): number[] =>
+  cfg.limits
+    .filter((v) => v.trim() !== '')
+    .map((v) => Number(v))
+    .filter((n) => !Number.isNaN(n))
+    .sort((a, b) => a - b)
+    .concat([100]);
+
+/** Short condition used in the table, e.g. "Complaint rate above 0.06% over 1 hour". */
+export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
+  switch (typeId) {
+    case 'rate':
+      return `${METRICS[cfg.metric].label} above ${cfg.value || '?'}% over ${PERIODS[cfg.period]}`;
+    case 'pmdom':
+    case 'pmfbl':
+      return `Spam rate at or above ${cfg.pmValue || '?'}%`;
+    case 'limit':
+      return `Usage reaches ${joinOr(limitValues(cfg).map((n) => `${n}%`))}`;
+    case 'domain':
+    case 'ip':
+      return EVENT_LABEL[cfg.event];
+    default:
+      return typeById(typeId).desc;
+  }
+};
+
+/** Sentence for "What this alert will do" (without the leading "Notify X Channel settings"). */
+export const conditionSentence = (typeId: TypeId, cfg: AlertConfig): string => {
+  switch (typeId) {
+    case 'rate':
+      return `when the ${lower(METRICS[cfg.metric].label)} is above ${cfg.value.trim() === '' ? 'your value' : `${cfg.value}%`} over ${PERIODS[cfg.period]}, across ${scopeText(cfg)}.`;
+    case 'pmdom':
+    case 'pmfbl':
+      return `when the ${typeId === 'pmdom' ? 'domain' : 'feedback-loop'} spam rate reaches ${cfg.pmValue.trim() === '' ? 'your value' : `${cfg.pmValue}%`} or more, across all Postmaster domains.`;
+    case 'limit':
+      return `when a subaccount's usage reaches ${joinOr(limitValues(cfg).map((n) => `${n}%`))} of its monthly limit.`;
+    case 'domain':
+    case 'ip': {
+      const noun = typeId === 'domain' ? 'domain' : 'IP';
+      return `when a monitored ${noun} is ${cfg.event === 'both' ? 'listed or delisted' : cfg.event}.`;
+    }
+    default:
+      return `when ${typeById(typeId).when ?? lower(typeById(typeId).desc)}.`;
+  }
+};
+
+/* ---------------- Sample alerts ---------------- */
+
+const cfg = (typeId: TypeId, patch: Partial<AlertConfig> = {}): AlertConfig => ({ ...defaultConfig(typeId), ...patch });
+
+export const SAMPLE_ALERTS: Alert[] = [
+  { id: 'a1', name: 'Complaints, marketing domains', typeId: 'rate', channelId: 'deliv', enabled: true, updated: 'Nov 24, 2026', config: cfg('rate', { metric: 'complaint', value: '0.06', watchType: 'domain', watch: ['news.acme.com', 'promo.acme.com'] }) },
+  { id: 'a2', name: 'Hard bounces, all domains', typeId: 'rate', channelId: DEFAULT_CHANNEL, enabled: true, updated: 'Nov 20, 2026', config: cfg('rate', { metric: 'hard', value: '2', period: '24h' }) },
+  { id: 'a3', name: 'Temp fails, dedicated pool', typeId: 'rate', channelId: 'oncall', enabled: false, updated: 'Nov 12, 2026', config: cfg('rate', { metric: 'temp', value: '5', watchType: 'pool', watch: ['dedicated-eu'] }) },
+  { id: 'a4', name: 'Domain blocklist', typeId: 'domain', channelId: DEFAULT_CHANNEL, enabled: true, updated: 'Oct 30, 2026', config: cfg('domain') },
+  { id: 'a7', name: 'Google postmaster: Domain spam rate', typeId: 'pmdom', channelId: 'deliv', enabled: true, updated: 'Oct 18, 2026', config: cfg('pmdom') },
+  { id: 'a8', name: 'Inbox placement: Seed list', typeId: 'seed', channelId: DEFAULT_CHANNEL, enabled: false, updated: 'Sep 29, 2026', config: cfg('seed') },
+  { id: 'a9', name: 'Subaccount Feature Limit Alert', typeId: 'limit', channelId: 'owners', enabled: true, updated: 'Sep 2, 2026', config: cfg('limit') },
+];
+
+/** Types that can be added only once (everything except Sending rate, which can have many). */
+export const SINGLE_TYPES: TypeId[] = ALERT_TYPES.filter((t) => t.id !== 'rate').map((t) => t.id);
