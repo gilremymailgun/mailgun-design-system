@@ -209,7 +209,16 @@ export const AlertsPage = () => {
         />
       )}
 
-      {channelsOpen && <ChannelSettingsPanel sets={sets} alerts={alerts} onChange={setSets} onClose={() => setChannelsOpen(false)} />}
+      {channelsOpen && <ChannelSettingsPanel
+          sets={sets}
+          alerts={alerts}
+          onChange={setSets}
+          onClose={() => setChannelsOpen(false)}
+          onOpenAlert={(a) => {
+            setChannelsOpen(false);
+            setPanel({ mode: 'edit', alert: a });
+          }}
+        />}
 
       {toast && (
         <div className="al-toast">
