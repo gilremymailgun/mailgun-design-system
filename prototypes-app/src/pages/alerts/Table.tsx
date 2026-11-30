@@ -31,13 +31,16 @@ interface TableProps<T> {
   title?: string;
   description?: string;
   search?: { value: string; placeholder: string; onChange: (v: string) => void };
-  onFilters?: () => void;
+  /** Filters button with a popover panel. `active` is the number of filters applied. */
+  filters?: { active: number; panel: ReactNode };
+  /** Buttons on the opposite side of the search, e.g. the page CTAs. */
+  toolbarActions?: ReactNode;
   action?: ReactNode;
   footer?: ReactNode;
   empty?: ReactNode;
 }
 
-export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, description, search, onFilters, action, footer, empty }: TableProps<T>) => {
+export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, description, search, filters, toolbarActions, action, footer, empty }: TableProps<T>) => {
   const [sort, setSort] = useState<{ id: string; dir: 'asc' | 'desc' } | null>(null);
   const col = columns.find((c) => c.id === sort?.id);
   const sorted =
@@ -48,7 +51,7 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
   const toggleSort = (id: string) =>
     setSort((s) => (s?.id === id ? (s.dir === 'asc' ? { id, dir: 'desc' } : null) : { id, dir: 'asc' }));
 
-  const hasTools = Boolean(title || description || search || onFilters || action);
+  const hasTools = Boolean(title || description || search || filters || toolbarActions || action);
 
   return (
     <div className="tbl">
@@ -63,7 +66,7 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
               {action}
             </div>
           )}
-          {(search || onFilters) && (
+          {(search || filters || toolbarActions) && (
             <div className="tbl__filters">
               {search && (
                 <div className="tbl__search">
@@ -71,11 +74,8 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
                   <input type="text" value={search.value} placeholder={search.placeholder} aria-label={search.placeholder} onChange={(e) => search.onChange(e.target.value)} />
                 </div>
               )}
-              {onFilters && (
-                <Button hierarchy="secondary" iconPosition="leading" icon={<Icon name="ui/filter-b-gen2" />} onClick={onFilters}>
-                  Filters
-                </Button>
-              )}
+              {filters && <FiltersButton active={filters.active}>{filters.panel}</FiltersButton>}
+              {toolbarActions && <div className="tbl__toolbar-actions">{toolbarActions}</div>}
             </div>
           )}
         </div>
@@ -178,6 +178,34 @@ const RowMenu = <T,>({ label, actions, row }: { label: string; actions: RowActio
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+};
+
+const FiltersButton = ({ active, children }: { active: number; children: ReactNode }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('mousedown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  return (
+    <div className="tbl__filterwrap" ref={ref}>
+      <Button hierarchy="secondary" iconPosition="leading" icon={<Icon name="ui/filter-b-gen2" />} onClick={() => setOpen((o) => !o)}>
+        {active > 0 ? `Filters (${active})` : 'Filters'}
+      </Button>
+      {open && (
+        <div className="tbl__filterpanel" role="dialog" aria-label="Filters">
+          {children}
+        </div>
       )}
     </div>
   );
