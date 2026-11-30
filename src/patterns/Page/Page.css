@@ -30,3 +30,9 @@
   flex: 0 0 auto;
   width: 100%;
 }
+
+/* Footer sits at the bottom of the page: 24px above its edge (the content
+   padding) when content is short, and 24px below the content when it is long. */
+.mg-page__content > .mg-footer {
+  margin-top: auto;
+}
