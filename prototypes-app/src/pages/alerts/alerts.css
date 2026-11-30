@@ -251,3 +251,6 @@
 .al-badge--pumpkin { background: var(--ref-color-pumpkin-200); }
 .al-badge--neutral { background: var(--ref-color-neutral-200); }
 .al-badge--raspberry { background: var(--ref-color-raspberry-200); }
+
+/* Condition text is a full sentence: let it wrap instead of widening the table. */
+.al-cond { display: block; white-space: normal; min-width: 220px; max-width: 340px; }
