@@ -360,7 +360,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <FormField
           label={w.plural.charAt(0).toUpperCase() + w.plural.slice(1)}
           htmlFor="watchValues"
-          help={c.watch.length > 0 ? `${c.watch.length} of ${MAX_WATCH} selected` : undefined}
+          help={c.watch.length > 0 ? `${c.watch.length} selected (max ${MAX_WATCH})` : undefined}
         >
           <MultiSelect
             key={c.watchType}
