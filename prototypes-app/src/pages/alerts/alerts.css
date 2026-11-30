@@ -157,7 +157,7 @@
 .tbl__menu { position: relative; display: inline-block; }
 .tbl__kebab { display: inline-flex; padding: 10px; border: 0; border-radius: 4px; background: none; color: #1454a8; cursor: pointer; }
 .tbl__kebab:hover, .tbl__kebab[aria-expanded='true'] { background: #e0f1ff; }
-.tbl__menu-list { left: auto; right: 0; min-width: 120px; text-align: left; }
+.tbl__menu-list { position: fixed; z-index: 60; left: auto; min-width: 120px; text-align: left; }
 .tbl__empty { padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-top: 1px solid #dce2e5; }
 .tbl__footer { padding: 12px 24px; border-top: 1px solid #dce2e5; }
 .tbl__td { white-space: nowrap; }

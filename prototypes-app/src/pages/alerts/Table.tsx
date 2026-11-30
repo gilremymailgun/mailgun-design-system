@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from '@ds/components/Button/Button';
 import { Icon } from '@ds/icons/Icon';
 
@@ -137,26 +138,45 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
 };
 
 const RowMenu = <T,>({ label, actions, row }: { label: string; actions: RowAction<T>[]; row: T }) => {
-  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<CSSProperties | null>(null);
+  const open = pos !== null;
   const ref = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const close = () => setPos(null);
+  // The list is portalled to <body> and fixed-positioned so the table's scroll area cannot clip it.
+  const toggle = () => {
+    if (open) return close();
+    const r = ref.current?.getBoundingClientRect();
+    if (!r) return;
+    const height = actions.length * 38 + 10;
+    const right = window.innerWidth - r.right;
+    setPos(r.bottom + 4 + height > window.innerHeight ? { bottom: window.innerHeight - r.top + 4, right } : { top: r.bottom + 4, right });
+  };
   useEffect(() => {
     if (!open) return;
-    const down = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const down = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!ref.current?.contains(t) && !listRef.current?.contains(t)) close();
+    };
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && close();
     document.addEventListener('mousedown', down);
     document.addEventListener('keydown', key);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
     return () => {
       document.removeEventListener('mousedown', down);
       document.removeEventListener('keydown', key);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
     };
   }, [open]);
   return (
     <div className="tbl__menu" ref={ref}>
-      <button type="button" className="tbl__kebab" aria-label={`Actions for ${label}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="tbl__kebab" aria-label={`Actions for ${label}`} aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
         <Icon name="navigate/more-actions-gen2" />
       </button>
-      {open && (
-        <ul className="al-select__menu tbl__menu-list" role="menu">
+      {pos && createPortal(
+        <ul className="al-select__menu tbl__menu-list" role="menu" ref={listRef} style={pos}>
           {actions.map((a) => (
             <li
               key={a.label}
@@ -164,12 +184,12 @@ const RowMenu = <T,>({ label, actions, row }: { label: string; actions: RowActio
               tabIndex={0}
               className="al-select__option"
               onClick={() => {
-                setOpen(false);
+                close();
                 a.onSelect(row);
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
-                  setOpen(false);
+                  close();
                   a.onSelect(row);
                 }
               }}
@@ -177,7 +197,8 @@ const RowMenu = <T,>({ label, actions, row }: { label: string; actions: RowActio
               {a.label}
             </li>
           ))}
-        </ul>
+        </ul>,
+        document.body,
       )}
     </div>
   );
