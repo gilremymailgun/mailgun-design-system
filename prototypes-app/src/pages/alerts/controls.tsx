@@ -207,11 +207,13 @@ interface MultiSelectProps {
   options: string[];
   /** Label of the "All" option and of the tag shown while nothing is picked, e.g. "All IP addresses". */
   allLabel: string;
+  /** Shown after the pills once specific values are picked, to invite adding more. */
+  placeholder?: string;
   max: number;
   onChange: (values: string[]) => void;
 }
 
-export const MultiSelect = ({ id, values, options, allLabel, max, onChange }: MultiSelectProps) => {
+export const MultiSelect = ({ id, values, options, allLabel, placeholder, max, onChange }: MultiSelectProps) => {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -262,6 +264,7 @@ export const MultiSelect = ({ id, values, options, allLabel, max, onChange }: Mu
               </Tag>
             ))
           )}
+          {values.length > 0 && placeholder && <span className="al-multi__placeholder">{placeholder}</span>}
         </div>
         <span className="al-multi__chevron">
           <Icon name="navigate/chevron-down-gen2" />
