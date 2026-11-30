@@ -251,7 +251,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       const rec = PM_REC[draft.typeId];
       return (
         <CardSection title="Condition" description="Trigger alert when this happens">
-          <FormField label="Alert when spam rate is at or above" htmlFor="pmValue" error={shown('pm')} className="al-w-130">
+          <FormField label="Spam rate is at or above" htmlFor="pmValue" error={shown('pm')} className="al-w-130">
             <div data-field="pm">
               <PercentInput id="pmValue" value={c.pmValue} error={shown('pm') !== ''} onChange={(v) => updateConfig({ pmValue: v })} onBlur={() => touch('pm')} />
             </div>
@@ -283,7 +283,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       const setLimit = (i: number, v: string) => updateConfig({ limits: c.limits.map((x, j) => (j === i ? v : x)) });
       return (
         <CardSection title="Condition" description="Trigger alert when this happens">
-          <p className="al-help al-help--lead">Alert when a subaccount&apos;s usage reaches these shares of its monthly limit.</p>
+          <p className="al-help al-help--lead">A subaccount&apos;s usage reaches these shares of its monthly limit.</p>
           <div className="al-limits" data-field="limits">
             {c.limits.map((v, i) => (
               <div className="al-limit-row" key={i}>
