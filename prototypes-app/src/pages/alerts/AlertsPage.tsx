@@ -11,13 +11,13 @@ import {
   SAMPLE_ALERTS,
   channelName,
   conditionShort,
-  destinationCount,
   typeById,
 } from './data';
 import type { Alert, ChannelSet, TypeId } from './data';
 import { CreateAlertPanel } from './CreateAlertPanel';
 import { FormField, RadioGroup, Select, Switch } from './controls';
 import { Table } from './Table';
+import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import './alerts.css';
 
 /* Alerts section: the Alerts list (with create / edit panel) and Channel settings. */
@@ -37,7 +37,8 @@ type Panel = { mode: 'create' } | { mode: 'edit'; alert: Alert } | null;
 
 export const AlertsPage = () => {
   const [alerts, setAlerts] = useState<Alert[]>(SAMPLE_ALERTS);
-  const [sets] = useState<ChannelSet[]>(CHANNEL_SETS);
+  const [sets, setSets] = useState<ChannelSet[]>(CHANNEL_SETS);
+  const [channelsOpen, setChannelsOpen] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | TypeId>('all');
   const [query, setQuery] = useState('');
   const [panel, setPanel] = useState<Panel>(null);
@@ -124,7 +125,7 @@ export const AlertsPage = () => {
           }}
           toolbarActions={
             <>
-              <Button hierarchy="secondary" onClick={() => go('/alerts/channel-settings')}>
+              <Button hierarchy="secondary" onClick={() => setChannelsOpen(true)}>
                 Channel settings
               </Button>
               <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
@@ -188,9 +189,11 @@ export const AlertsPage = () => {
           channelSets={sets}
           onClose={() => setPanel(null)}
           onSave={onSave}
-          onOpenChannelSettings={() => go('/alerts/channel-settings')}
+          onOpenChannelSettings={() => setChannelsOpen(true)}
         />
       )}
+
+      {channelsOpen && <ChannelSettingsPanel sets={sets} alerts={alerts} onChange={setSets} onClose={() => setChannelsOpen(false)} />}
 
       {toast && (
         <div className="al-toast">
@@ -199,150 +202,6 @@ export const AlertsPage = () => {
           </Toast>
         </div>
       )}
-    </Page>
-  );
-};
-
-/* ---------------- Channel settings page ---------------- */
-
-export const ChannelSettingsPage = () => {
-  const [sets, setSets] = useState<ChannelSet[]>(CHANNEL_SETS);
-  const [selectedId, setSelectedId] = useState(sets[0].id);
-  const [draftName, setDraftName] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [emailInput, setEmailInput] = useState('');
-
-  const selected = sets.find((s) => s.id === selectedId) ?? sets[0];
-  const usedBy = SAMPLE_ALERTS.filter((a) => a.channelId === selected.id);
-
-  const patch = (p: Partial<ChannelSet>) => setSets((list) => list.map((s) => (s.id === selected.id ? { ...s, ...p } : s)));
-
-  const addEmail = () => {
-    const v = emailInput.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || selected.emails.includes(v)) return;
-    patch({ emails: [...selected.emails, v] });
-    setEmailInput('');
-  };
-
-  const create = () => {
-    const name = draftName.trim();
-    if (name === '') return;
-    const id = `set${Date.now()}`;
-    setSets((list) => [...list, { id, name, emails: [], slack: [], webhooks: [] }]);
-    setSelectedId(id);
-    setDraftName('');
-    setAdding(false);
-  };
-
-  return (
-    <Page
-      navigationProps={{ ...navProps, onActiveChange: (id) => id !== 'alerts' && go('/') }}
-      pageHeaderProps={{
-        title: 'Channel settings',
-        description: 'Choose where alerts are sent. Reuse a set across alerts, or keep the Default.',
-        breadcrumbType: 'back',
-        backLabel: 'Alerts',
-        onBack: () => go('/alerts'),
-        primaryButtonLabel: 'New channel settings',
-        onPrimaryClick: () => setAdding(true),
-      }}
-    >
-      <div className="al-page al-cs">
-        <nav className="al-cs__list" aria-label="Channel settings">
-          {sets.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`al-cs__item${s.id === selected.id ? ' is-active' : ''}`}
-              aria-current={s.id === selected.id ? 'true' : undefined}
-              onClick={() => setSelectedId(s.id)}
-            >
-              <span className="al-cs__item-name">{s.name}</span>
-              <span className="al-cs__item-sub">{destinationCount(s)} destinations</span>
-            </button>
-          ))}
-          {adding && (
-            <div className="al-cs__new">
-              <input
-                className="al-input"
-                autoFocus
-                placeholder="Name"
-                aria-label="Channel settings name"
-                value={draftName}
-                onChange={(e) => setDraftName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && create()}
-              />
-              <div className="al-cs__new-actions">
-                <Button hierarchy="secondary-neutral" size="small" onClick={() => setAdding(false)}>
-                  Cancel
-                </Button>
-                <Button hierarchy="primary" size="small" onClick={create} disabled={draftName.trim() === ''}>
-                  Create
-                </Button>
-              </div>
-            </div>
-          )}
-        </nav>
-
-        <div className="al-cs__detail">
-          <h2 className="al-card__title">{selected.name}</h2>
-          {selected.id === 'default' && <p className="al-help">The Default is used by every alert that does not choose another set.</p>}
-
-          <section className="al-cs__block">
-            <h3 className="al-cs__h3">Email</h3>
-            {selected.emails.length === 0 && <p className="al-help">No email addresses.</p>}
-            <ul className="al-cs__rows">
-              {selected.emails.map((e) => (
-                <li key={e}>
-                  <span>{e}</span>
-                  <button type="button" className="al-link al-link--muted" onClick={() => patch({ emails: selected.emails.filter((x) => x !== e) })}>
-                    Remove
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className="al-cs__add">
-              <input
-                className="al-input"
-                placeholder="name@company.com"
-                aria-label="Add email address"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && addEmail()}
-              />
-              <Button hierarchy="secondary-dark" className="al-add" onClick={addEmail}>
-                Add
-              </Button>
-            </div>
-          </section>
-
-          <section className="al-cs__block">
-            <h3 className="al-cs__h3">Slack</h3>
-            <p className="al-cs__value">{selected.slack.length ? selected.slack.join(', ') : 'Not connected'}</p>
-          </section>
-
-          <section className="al-cs__block">
-            <h3 className="al-cs__h3">Webhook</h3>
-            <p className="al-cs__value">{selected.webhooks.length ? selected.webhooks.join(', ') : 'None'}</p>
-          </section>
-
-          <section className="al-cs__block">
-            <h3 className="al-cs__h3">Used by</h3>
-            {usedBy.length === 0 ? (
-              <p className="al-help">No alerts use this set yet.</p>
-            ) : (
-              <ul className="al-cs__rows">
-                {usedBy.map((a) => (
-                  <li key={a.id}>
-                    <span>{a.name}</span>
-                    <span className="al-help">{ALERT_TYPES.find((t) => t.id === a.typeId)?.name}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-      </div>
     </Page>
   );
 };

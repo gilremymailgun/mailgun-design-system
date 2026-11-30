@@ -108,7 +108,7 @@ export const CreateAlertPanel = ({ mode, initial, takenTypes, channelSets, onClo
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && document.querySelectorAll('.al-overlay').length === 1) onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
