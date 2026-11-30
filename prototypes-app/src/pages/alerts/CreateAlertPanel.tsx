@@ -369,7 +369,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               max={MAX_WATCH}
               onChange={(watch) => updateConfig({ watch })}
             />
-            {c.watch.length > 0 && <p className="al-help">{`${c.watch.length} selected (max ${MAX_WATCH})`}</p>}
           </div>
         </div>
       </CardSection>

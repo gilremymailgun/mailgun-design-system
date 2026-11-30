@@ -192,10 +192,17 @@
 .al-multi__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex: 1; min-width: 0; }
 .al-multi__placeholder { color: #626c73; font-size: 14px; line-height: 22px; }
 .al-multi__chevron { display: inline-flex; flex: none; }
-.al-multi__option { justify-content: flex-start; }
+.al-multi__all { font-size: 14px; line-height: 22px; color: #272f36; }
+.al-multi__menu { padding: 0; overflow: hidden; max-height: none; }
+.al-multi__search { padding: 8px; border-bottom: 1px solid #dce2e5; }
+.al-multi__search-input { width: 100%; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #9ea9b0; border-radius: 4px; font: inherit; font-size: 14px; color: #272f36; background: #fff; }
+.al-multi__search-input:focus { outline: none; border-color: #1454a8; box-shadow: 0 0 0 1px #1454a8; }
+.al-multi__list { margin: 0; padding: 4px 0; list-style: none; max-height: 232px; overflow-y: auto; }
+.al-multi__option { justify-content: flex-start; height: 36px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+.al-multi__option--all { font-weight: 500; border-bottom: 1px solid #eef1f3; }
 .al-multi__option.is-disabled { color: #9ea9b0; cursor: not-allowed; }
-.al-check { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #9ea9b0; border-radius: 2px; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; }
-.al-check.is-on { background: #1454a8; border-color: #1454a8; }
+.al-multi__empty { padding: 12px; font-size: 14px; color: #626c73; }
+.al-multi__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-top: 1px solid #dce2e5; font-size: 12px; line-height: 16px; color: #626c73; }
 
 /* "Used by" summary in the Channel settings form */
 .al-summary { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
@@ -203,3 +210,4 @@
 .al-summary__text { margin: 0; font-size: 14px; line-height: 20px; color: #272f36; }
 
 .al-field-group { display: flex; flex-direction: column; gap: 8px; }
+.al-multi__foot .al-link { font-size: 12px; }
