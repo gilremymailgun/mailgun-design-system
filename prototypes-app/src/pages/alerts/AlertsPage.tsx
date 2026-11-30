@@ -68,7 +68,7 @@ export const AlertsPage = () => {
     const exists = alerts.some((a) => a.id === alert.id);
     setAlerts((list) => (exists ? list.map((a) => (a.id === alert.id ? alert : a)) : [alert, ...list]));
     setPanel(null);
-    flash(`${alert.name} ${exists ? 'is saved' : enabled ? 'is on' : 'is saved, and off'}.`);
+    flash(`${alert.name} ${exists ? 'is saved' : enabled ? 'is enabled' : 'is saved, and disabled'}.`);
   };
 
   const takenTypes = alerts.map((a) => a.typeId);
@@ -104,7 +104,7 @@ export const AlertsPage = () => {
                   name="f-status"
                   label="Status"
                   value={status}
-                  options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]}
+                  options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'Enabled' }, { value: 'off', label: 'Disabled' }]}
                   onChange={(v) => { setStatus(v as 'all' | 'on' | 'off'); setPage(1); }}
                 />
                 <FormField label="Channel" htmlFor="f-channel">
@@ -148,7 +148,7 @@ export const AlertsPage = () => {
             },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => conditionShort(a.typeId, a.config) },
             { id: 'ch', header: 'Channel', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
-            { id: 'on', header: 'On', width: 72, cell: (a) => <Switch checked={a.enabled} onChange={(v) => toggle(a.id, v)} label={`${a.name} on`} hideLabel /> },
+            { id: 'on', header: 'Enabled', width: 96, cell: (a) => <Switch checked={a.enabled} onChange={(v) => toggle(a.id, v)} label={`${a.name} enabled`} hideLabel /> },
           ]}
           rowActions={(a) => [
             { label: 'Edit', onSelect: () => setPanel({ mode: 'edit', alert: a }) },

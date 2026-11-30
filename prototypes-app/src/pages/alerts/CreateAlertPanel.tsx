@@ -492,7 +492,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         </header>
         {step === 'pick' ? renderPicker() : renderForm()}
         <footer className="al-panel__foot">
-          {step === 'form' && <Switch checked={draft.enabled} onChange={(v) => update({ enabled: v })} label="Turn on" />}
+          {step === 'form' && <Switch checked={draft.enabled} onChange={(v) => update({ enabled: v })} label="Enabled" />}
           <div className="al-panel__actions">
             <Button hierarchy="secondary" onClick={onClose}>
               Cancel
