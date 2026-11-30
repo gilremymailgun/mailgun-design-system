@@ -185,5 +185,9 @@
 .al-empty { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; width: 100%; }
 .al-empty__title { margin: 0 0 16px; font-size: 20px; line-height: 24px; font-weight: 400; color: #272f36; }
 .al-empty__text { margin: 0; font-size: 14px; line-height: 22px; color: #272f36; }
-.al-suggest { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; margin: 32px 0 0; text-align: left; }
-.al-empty__actions { margin-top: 32px; display: flex; align-items: center; gap: 8px; }
+.al-suggest { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 32px 0 0; }
+.al-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.al-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 10px; border: 1px solid #9ea9b0; border-radius: 999px; background: #fff; color: #272f36; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
+.al-pill:hover { background: #f7f9fa; border-color: #1454a8; color: #1454a8; }
+.al-pill:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
+.al-pill__plus { font-size: 16px; line-height: 1; }
