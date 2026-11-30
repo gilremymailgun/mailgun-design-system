@@ -171,20 +171,20 @@ export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
   }
 };
 
-/** Sentence for "What this alert will do" (without the leading "Notify X Channel settings"). */
+/** Sentence for the panel summary (without the leading "This alert will notify …"). Editable values are wrapped in ** for bold. */
 export const conditionSentence = (typeId: TypeId, cfg: AlertConfig): string => {
   switch (typeId) {
     case 'rate':
-      return `when the ${lower(METRICS[cfg.metric].label)} is above ${cfg.value.trim() === '' ? 'your value' : `${cfg.value}%`} over ${PERIODS[cfg.period]}, across ${scopeText(cfg)}.`;
+      return `when the **${lower(METRICS[cfg.metric].label)}** is above **${cfg.value.trim() === '' ? 'your value' : `${cfg.value}%`}** over **${PERIODS[cfg.period]}**, across **${scopeText(cfg)}**.`;
     case 'pmdom':
     case 'pmfbl':
-      return `when the ${typeId === 'pmdom' ? 'domain' : 'feedback-loop'} spam rate reaches ${cfg.pmValue.trim() === '' ? 'your value' : `${cfg.pmValue}%`} or more, across all Postmaster domains.`;
+      return `when the ${typeId === 'pmdom' ? 'domain' : 'feedback-loop'} spam rate reaches **${cfg.pmValue.trim() === '' ? 'your value' : `${cfg.pmValue}%`}** or more, across all Postmaster domains.`;
     case 'limit':
-      return `when a subaccount's usage reaches ${joinOr(limitValues(cfg).map((n) => `${n}%`))} of its monthly limit.`;
+      return `when a subaccount's usage reaches **${joinOr(limitValues(cfg).map((n) => `${n}%`))}** of its monthly limit.`;
     case 'domain':
     case 'ip': {
       const noun = typeId === 'domain' ? 'domain' : 'IP';
-      return `when a monitored ${noun} is ${cfg.event === 'both' ? 'listed or delisted' : cfg.event}.`;
+      return `when a monitored ${noun} is **${cfg.event === 'both' ? 'listed or delisted' : cfg.event}**.`;
     }
     default:
       return `when ${typeById(typeId).when ?? lower(typeById(typeId).desc)}.`;
