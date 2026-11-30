@@ -249,12 +249,17 @@ export const Switch = ({ checked, onChange, label, hideLabel }: SwitchProps) => 
 
 interface CardSectionProps {
   title: string;
+  /** Right-aligned header action, e.g. a tertiary "Clear" button. */
+  action?: ReactNode;
   children: ReactNode;
 }
 
-export const CardSection = ({ title, children }: CardSectionProps) => (
+export const CardSection = ({ title, action, children }: CardSectionProps) => (
   <section className="al-card">
-    <h2 className="al-card__title">{title}</h2>
+    <div className="al-card__head">
+      <h2 className="al-card__title">{title}</h2>
+      {action}
+    </div>
     <div className="al-card__body">{children}</div>
   </section>
 );

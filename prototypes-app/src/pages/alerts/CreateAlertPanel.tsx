@@ -334,7 +334,16 @@ export const CreateAlertPanel = ({ mode, initial, takenTypes, channelSets, onClo
     const c = draft.config;
     const w = WATCH[c.watchType];
     return (
-      <CardSection title="Filter">
+      <CardSection
+        title="Filter"
+        action={
+          c.watch.length > 0 ? (
+            <Button hierarchy="tertiary" size="small" iconPosition="leading" icon={<Icon name="arrows/restart-gen1" />} onClick={() => updateConfig({ watch: [] })}>
+              Clear
+            </Button>
+          ) : undefined
+        }
+      >
         <p className="al-help al-help--lead">
           Choose what this alert looks at. Add up to {MAX_WATCH} of one type, or leave it empty to include all.
         </p>
@@ -486,7 +495,7 @@ export const CreateAlertPanel = ({ mode, initial, takenTypes, channelSets, onClo
         <footer className="al-panel__foot">
           {step === 'form' && <Switch checked={draft.enabled} onChange={(v) => update({ enabled: v })} label="Turn on" />}
           <div className="al-panel__actions">
-            <Button hierarchy="secondary-neutral" className="al-cancel" onClick={onClose}>
+            <Button hierarchy="secondary" onClick={onClose}>
               Cancel
             </Button>
             {step === 'form' ? (

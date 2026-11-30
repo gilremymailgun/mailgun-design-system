@@ -6,7 +6,7 @@
 
 /* ---- Fields ---- */
 .al-field { display: flex; flex-direction: column; gap: 6px; }
-.al-label { font-size: 14px; font-weight: 700; line-height: 20px; color: #272f36; }
+.al-label { font-size: 14px; font-weight: 500; line-height: 20px; color: #272f36; }
 .al-help { margin: 0; font-size: 12px; line-height: 16px; color: #626c73; }
 .al-help--lead { font-size: 14px; line-height: 20px; }
 .al-help--inline { align-self: center; }
@@ -74,8 +74,10 @@
 .al-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- Card section ---- */
-.al-card { border: 1px solid #dce2e5; border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: #fff; flex: none; }
-.al-card__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: #272f36; }
+/* Flyout panel card: 1px subtle border, 4px radius, 16/24 padding */
+.al-card { border: 1px solid #dce2e5; border-radius: 4px; padding: 16px 24px; display: flex; flex-direction: column; gap: 16px; background: #fff; flex: none; }
+.al-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; }
+.al-card__title { margin: 0; font-size: 14px; line-height: 24px; font-weight: 700; color: #272f36; }
 .al-card__body { display: flex; flex-direction: column; gap: 16px; }
 
 /* ---- Destinations, summary ---- */
@@ -90,13 +92,13 @@
 
 /* ---- Side panel ---- */
 .al-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(39, 47, 54, 0.4); display: flex; justify-content: flex-end; }
-.al-panel { width: 424px; max-width: 100%; height: 100%; background: #fff; display: flex; flex-direction: column; font-family: 'DM Sans', sans-serif; color: #272f36; box-shadow: -4px 0 16px rgba(39, 47, 54, 0.16); }
-.al-panel__head { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid #dce2e5; }
-.al-panel__head h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; }
-.al-iconbtn { display: inline-flex; padding: 4px; border: 0; background: none; border-radius: 4px; color: #272f36; cursor: pointer; }
+.al-panel { width: 410px; max-width: 100%; height: 100%; background: #fff; display: flex; flex-direction: column; font-family: 'DM Sans', sans-serif; color: #272f36; box-shadow: 4px 4px 4px rgba(207, 207, 207, 0.25); }
+.al-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 16px 0; }
+.al-panel__head h1 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.16px; color: #14181c; }
+.al-iconbtn { display: inline-flex; padding: 8px; margin: -8px -8px 0 0; border: 0; background: none; border-radius: 4px; color: #626c73; cursor: pointer; }
 .al-iconbtn:hover { background: #f3f5f6; }
-.al-panel__body { flex: 1; min-height: 0; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
-.al-panel__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-top: 1px solid #dce2e5; }
+.al-panel__body { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.al-panel__foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 8px 8px; background: #fff; border-top: 1px solid #dce2e5; filter: drop-shadow(0 -5px 5px rgba(0, 0, 0, 0.18)); }
 .al-panel__actions { display: flex; gap: 8px; margin-left: auto; }
 .al-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .al-pick-row__text { min-width: 0; }
@@ -129,8 +131,6 @@
 
 /* ---- Button tweaks ---- */
 .al-add { flex: none; min-width: 64px; }
-.al-cancel.mg-button { background: #e9edf0; border-color: transparent; color: #272f36; }
-.al-cancel.mg-button:hover:not(:disabled) { background: #dce2e5; }
 
 /* ---- Table (Figma "Table component") ---- */
 .tbl { background: #fff; border: 1px solid #dce2e5; font-family: 'DM_Sans', 'DM Sans', sans-serif; color: #272f36; margin-top: 16px; }
@@ -179,3 +179,6 @@
 .al-addrow { display: flex; gap: 8px; align-items: flex-start; }
 .al-addrow .al-input { flex: 1; }
 .al-back { align-self: flex-start; }
+
+.al-panel .al-help--lead { color: #272f36; line-height: 22px; }
+.al-panel .al-card__body { gap: 16px; }
