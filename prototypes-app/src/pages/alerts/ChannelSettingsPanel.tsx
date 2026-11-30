@@ -5,7 +5,7 @@ import { DEFAULT_CHANNEL, SLACK_CHANNELS, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
 import { CardSection, FormField, Select, TextInput } from './controls';
 
-/* Manage Channel settings in a side panel: a list of sets, then an edit / create form. */
+/* Manage Channel settings in a side panel: a list of settings, then an edit / create form. */
 
 interface Props {
   sets: ChannelSet[];
@@ -39,8 +39,8 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
               <h1>Channel settings</h1>
             </header>
             <div className="al-panel__body">
-              <p className="al-help al-help--lead">Choose where alerts are sent. Reuse a set across alerts, or keep the Default.</p>
-              <CardSection title="Sets">
+              <p className="al-help al-help--lead">Choose where alerts are sent. Reuse a setting across alerts, or keep the Default.</p>
+              <CardSection title="Settings">
                 {sets.map((s) => (
                   <div className="al-pick-row" key={s.id}>
                     <div className="al-pick-row__text">
@@ -63,7 +63,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
                   Cancel
                 </Button>
                 <Button hierarchy="primary" onClick={() => setView({ kind: 'form', id: null })}>
-                  New channel settings
+                  New channel setting
                 </Button>
               </div>
             </footer>
@@ -115,7 +115,7 @@ const ChannelForm = ({ existing, taken, usedBy, onBack, onSave, onDelete }: Form
   const [submitted, setSubmitted] = useState(false);
 
   const isDefault = existing?.id === DEFAULT_CHANNEL;
-  const nameErr = name.trim() === '' ? 'Name this set.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
+  const nameErr = name.trim() === '' ? 'Name this setting.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
   const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one destination.' : '';
 
   const addEmail = () => {
@@ -144,7 +144,7 @@ const ChannelForm = ({ existing, taken, usedBy, onBack, onSave, onDelete }: Form
   return (
     <>
       <header className="al-panel__head">
-        <h1>{existing ? existing.name : 'New channel settings'}</h1>
+        <h1>{existing ? existing.name : 'New channel setting'}</h1>
       </header>
       <div className="al-panel__body">
         <button type="button" className="al-link al-link--bold al-back" onClick={onBack}>
@@ -153,7 +153,7 @@ const ChannelForm = ({ existing, taken, usedBy, onBack, onSave, onDelete }: Form
         <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
           <TextInput id="cs-name" value={name} disabled={isDefault} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
         </FormField>
-        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another set.</p>}
+        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another setting.</p>}
 
         <CardSection title="Email">
           <ChipList items={emails} onRemove={(v) => setEmails(emails.filter((x) => x !== v))} />
@@ -200,14 +200,14 @@ const ChannelForm = ({ existing, taken, usedBy, onBack, onSave, onDelete }: Form
         {existing && (
           <div className="al-summary">
             <p className="al-summary__title">Used by</p>
-            <p className="al-summary__text">{usedBy.length === 0 ? 'No alerts use this set yet.' : usedBy.map((a) => a.name).join(', ')}</p>
+            <p className="al-summary__text">{usedBy.length === 0 ? 'No alerts use this setting yet.' : usedBy.map((a) => a.name).join(', ')}</p>
           </div>
         )}
       </div>
       <footer className="al-panel__foot">
         {onDelete && (
           <Button hierarchy="tertiary" onClick={onDelete}>
-            Delete set
+            Delete setting
           </Button>
         )}
         <div className="al-panel__actions">
