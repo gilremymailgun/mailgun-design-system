@@ -432,9 +432,13 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   );
 
   const who =
-    draft.channelId === CUSTOM_CHANNEL
-      ? 'custom destinations'
-      : `${selectedSet?.name ?? 'Default'} Channel settings`;
+    draft.channelId === CUSTOM_CHANNEL ? (
+      <strong>custom destinations</strong>
+    ) : (
+      <>
+        the <strong>{selectedSet?.name ?? 'Default'}</strong> Channel settings
+      </>
+    );
 
   const renderForm = () => (
     <div className="al-panel__body" ref={bodyRef}>
@@ -477,7 +481,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           {step === 'form' && (
             <div className="al-panel__summary">
               <Banner type="info">
-                This alert will notify <strong>{who}</strong> {conditionSentence(draft.typeId, draft.config)}
+                This alert will notify {who} {renderBold(conditionSentence(draft.typeId, draft.config))}
               </Banner>
             </div>
           )}
@@ -505,6 +509,10 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 };
 
 /* ---------------- Small pieces ---------------- */
+
+/** Renders **bold** markers from conditionSentence. */
+const renderBold = (text: string) =>
+  text.split('**').map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
 
 const DestRow = ({ label, values }: { label: string; values: string[] }) =>
   values.length === 0 ? null : (
