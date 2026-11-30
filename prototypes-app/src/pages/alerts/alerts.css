@@ -186,12 +186,12 @@
 .al-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* ---- Multi select (Figma Forms/Input/Multiple select) ---- */
-.al-multi { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: auto; min-height: 40px; padding: 4px 16px; cursor: pointer; }
+.al-multi { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; height: auto; min-height: 40px; padding: 4px 16px; cursor: pointer; }
 .al-multi:hover { border-color: #626c73; }
 .al-multi.is-open { border-color: #1454a8; }
-.al-multi__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex: 1; min-width: 0; }
+.al-multi__tags { display: flex; min-height: 30px; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex: 1; min-width: 0; }
 .al-multi__placeholder { color: #626c73; font-size: 14px; line-height: 22px; }
-.al-multi__chevron { display: inline-flex; flex: none; }
+.al-multi__chevron { display: inline-flex; flex: none; align-self: flex-start; margin-top: 7px; }
 .al-multi__all { font-size: 14px; line-height: 22px; color: #272f36; }
 .al-multi__menu { padding: 0; overflow: hidden; max-height: none; }
 .al-multi__search { padding: 8px; border-bottom: 1px solid #dce2e5; }
@@ -202,7 +202,7 @@
 .al-multi__option--all { font-weight: 500; border-bottom: 1px solid #eef1f3; }
 .al-multi__option.is-disabled { color: #9ea9b0; cursor: not-allowed; }
 .al-multi__empty { padding: 12px; font-size: 14px; color: #626c73; }
-.al-multi__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-top: 1px solid #dce2e5; font-size: 12px; line-height: 16px; color: #626c73; }
+.al-multi__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: #626c73; }
 
 /* "Used by" summary in the Channel settings form */
 .al-summary { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
@@ -210,4 +210,4 @@
 .al-summary__text { margin: 0; font-size: 14px; line-height: 20px; color: #272f36; }
 
 .al-field-group { display: flex; flex-direction: column; gap: 8px; }
-.al-multi__foot .al-link { font-size: 12px; }
+.al-multi__meta .al-link { font-size: 12px; }

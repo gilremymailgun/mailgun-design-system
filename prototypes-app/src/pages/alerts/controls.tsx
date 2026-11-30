@@ -285,6 +285,7 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
   };
 
   return (
+    <>
     <div className="al-select" ref={wrapRef}>
       <div
         id={id}
@@ -365,17 +366,18 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
               </li>
             )}
           </ul>
-          <div className="al-multi__foot">
-            <span>{hasValues ? `${values.length} selected (max ${max})` : `Showing ${allLabel.toLowerCase()}`}</span>
-            {hasValues && (
-              <button type="button" className="al-link" onClick={() => onChange([])}>
-                Clear
-              </button>
-            )}
-          </div>
         </div>
       )}
     </div>
+    {hasValues && (
+      <div className="al-multi__meta">
+        <span>{`${values.length} selected (max ${max})`}</span>
+        <button type="button" className="al-link" onClick={() => onChange([])}>
+          Clear
+        </button>
+      </div>
+    )}
+    </>
   );
 };
 
