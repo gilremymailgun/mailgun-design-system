@@ -6,7 +6,6 @@ import type { PageSize } from '@ds/components/Pagination/Pagination';
 import { Toast } from '@ds/components/Toast/Toast';
 import { accountMenuWithAlerts } from './accountMenu';
 import {
-  ACCOUNT_EMAIL,
   ALERT_TYPES,
   CHANNEL_SETS,
   STARTER_ALERTS,
@@ -159,7 +158,10 @@ export const AlertsPage = () => {
             alerts.length === 0 ? (
               <div className="al-empty">
                 <h2 className="al-empty__title">You don’t have any alerts yet</h2>
-                <p className="al-empty__text">Notifications go to your Default Channel settings ({ACCOUNT_EMAIL}).</p>
+                <p className="al-empty__text">
+                  You can <button type="button" className="al-link" onClick={() => setPanel({ mode: 'create' })}>create an alert</button> or{' '}
+                  <button type="button" className="al-link" onClick={() => setChannelsOpen(true)}>manage your channel settings</button>.
+                </p>
                 <div className="al-suggest">
                   <p className="al-label">Suggested alerts</p>
                   <div className="al-pills">
