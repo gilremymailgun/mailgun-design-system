@@ -121,8 +121,11 @@ export const DEFAULT_CHANNEL = 'default';
 export const CUSTOM_CHANNEL = 'custom';
 export const SLACK_CHANNELS = ['#alerts', '#deliverability', '#oncall', '#email-ops', '#general'];
 
+/** The signed-in account's email; the Default set starts with only this address. */
+export const ACCOUNT_EMAIL = 'john.doe@acme.com';
+
 export const CHANNEL_SETS: ChannelSet[] = [
-  { id: DEFAULT_CHANNEL, name: 'Default', emails: ['ops@acme.com', 'maya@acme.com', 'lee@acme.com'], slack: ['#alerts'], webhooks: [] },
+  { id: DEFAULT_CHANNEL, name: 'Default', emails: [ACCOUNT_EMAIL], slack: [], webhooks: [] },
   { id: 'deliv', name: 'Deliverability team', emails: ['deliv@acme.com', 'maya@acme.com'], slack: ['#deliverability'], webhooks: [] },
   { id: 'oncall', name: 'On-call', emails: ['oncall@acme.com', 'sre@acme.com'], slack: ['#oncall'], webhooks: ['https://hooks.acme.com/mailgun'] },
   { id: 'owners', name: 'Subaccount owners', emails: ['a@acme.com', 'b@acme.com', 'c@acme.com', 'd@acme.com'], slack: [], webhooks: [] },
@@ -207,3 +210,17 @@ export const SAMPLE_ALERTS: Alert[] = [
 
 /** Types that can be added only once (everything except Sending rate, which can have many). */
 export const SINGLE_TYPES: TypeId[] = ALERT_TYPES.filter((t) => t.id !== 'rate').map((t) => t.id);
+
+/* ---------------- Suggested alerts (empty state) ---------------- */
+
+export interface Preset {
+  typeId: TypeId;
+  name: string;
+  config: AlertConfig;
+}
+
+export const STARTER_ALERTS: Preset[] = [
+  { typeId: 'rate', name: 'High complaint rate', config: defaultConfig('rate') },
+  { typeId: 'rate', name: 'High hard bounce rate', config: { ...defaultConfig('rate'), metric: 'hard', value: METRICS.hard.def } },
+  { typeId: 'domain', name: typeById('domain').name, config: defaultConfig('domain') },
+];

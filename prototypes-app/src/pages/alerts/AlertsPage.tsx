@@ -6,13 +6,15 @@ import type { PageSize } from '@ds/components/Pagination/Pagination';
 import { Toast } from '@ds/components/Toast/Toast';
 import { accountMenuWithAlerts } from './accountMenu';
 import {
+  ACCOUNT_EMAIL,
   ALERT_TYPES,
   CHANNEL_SETS,
+  STARTER_ALERTS,
   channelName,
   conditionShort,
   typeById,
 } from './data';
-import type { Alert, ChannelSet, TypeId } from './data';
+import type { Alert, ChannelSet, Preset, TypeId } from './data';
 import { CreateAlertPanel } from './CreateAlertPanel';
 import { FormField, RadioGroup, Select, Switch } from './controls';
 import { Table } from './Table';
@@ -29,11 +31,11 @@ const go = (path: string) => {
 // Alerts lives in the account menu, so no main nav item is highlighted.
 const navProps = { defaultActive: 'none' as const };
 
-type Panel = { mode: 'create' } | { mode: 'edit'; alert: Alert } | null;
+type Panel = { mode: 'create'; preset?: Preset } | { mode: 'edit'; alert: Alert } | null;
 
 export const AlertsPage = () => {
   const [alerts, setAlerts] = useSessionState<Alert[]>('mg-alerts-prototype:alerts', []);
-  const [sets, setSets] = useSessionState<ChannelSet[]>('mg-alerts-prototype:channel-sets', CHANNEL_SETS);
+  const [sets, setSets] = useSessionState<ChannelSet[]>('mg-alerts-prototype:channel-sets:v2', CHANNEL_SETS);
   const [channelsOpen, setChannelsOpen] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | TypeId>('all');
   const [query, setQuery] = useState('');
@@ -154,15 +156,41 @@ export const AlertsPage = () => {
             { label: 'Delete', onSelect: () => remove(a.id) },
           ]}
           empty={
-            <>
-              <p className="al-empty__title">{alerts.length === 0 ? 'No alerts yet' : 'No alerts match'}</p>
-              <p className="al-empty__text">{alerts.length === 0 ? 'Create an alert to get notified when something needs attention.' : 'Try another category or search.'}</p>
-              {alerts.length === 0 && (
-                <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
-                  Create alert
-                </Button>
-              )}
-            </>
+            alerts.length === 0 ? (
+              <div className="al-empty">
+                <h2 className="al-empty__title">Get notified when something needs attention</h2>
+                <p className="al-empty__text">
+                  Alerts tell you when sending, usage, reputation or inbox placement needs a look. Notifications go to your Default Channel settings ({ACCOUNT_EMAIL}).
+                </p>
+                <div className="al-suggest">
+                  <p className="al-label">Suggested alerts</p>
+                  {STARTER_ALERTS.filter((p) => !alerts.some((a) => a.typeId === p.typeId && (p.typeId !== 'rate' || a.config.metric === p.config.metric))).map((p) => (
+                    <div className="al-pick-row" key={p.name}>
+                      <div className="al-pick-row__text">
+                        <p className="al-pick-row__name">{p.name}</p>
+                        <p className="al-pick-row__desc">{conditionShort(p.typeId, p.config)}</p>
+                      </div>
+                      <Button hierarchy="secondary-dark" size="small" className="al-add" onClick={() => setPanel({ mode: 'create', preset: p })}>
+                        Add<span className="al-sr"> {p.name}</span>
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                <div className="al-empty__actions">
+                  <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
+                    Create alert
+                  </Button>
+                  <Button hierarchy="tertiary" onClick={() => setChannelsOpen(true)}>
+                    Channel settings
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="al-empty">
+                <h2 className="al-empty__title">No alerts match</h2>
+                <p className="al-empty__text">Try another filter or search.</p>
+              </div>
+            )
           }
           footer={
             rows.length === 0 ? undefined : (
@@ -181,9 +209,10 @@ export const AlertsPage = () => {
 
       {panel && (
         <CreateAlertPanel
-          key={panel.mode === 'edit' ? panel.alert.id : 'new'}
+          key={panel.mode === 'edit' ? panel.alert.id : panel.preset ? `new-${panel.preset.name}` : 'new'}
           mode={panel.mode}
           initial={panel.mode === 'edit' ? panel.alert : undefined}
+          preset={panel.mode === 'create' ? panel.preset : undefined}
           takenTypes={takenTypes}
           channelSets={sets}
           onClose={() => setPanel(null)}
