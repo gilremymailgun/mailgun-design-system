@@ -6,10 +6,8 @@ import type { PageSize } from '@ds/components/Pagination/Pagination';
 import { Toast } from '@ds/components/Toast/Toast';
 import { accountMenuWithAlerts } from './accountMenu';
 import {
-  ACCOUNT_EMAIL,
   ALERT_TYPES,
   CHANNEL_SETS,
-  STARTER_ALERTS,
   channelName,
   conditionShort,
   typeById,
@@ -158,32 +156,18 @@ export const AlertsPage = () => {
           empty={
             alerts.length === 0 ? (
               <div className="al-empty">
-                <h2 className="al-empty__title">Get notified when something needs attention</h2>
-                <p className="al-empty__text">
-                  Alerts tell you when sending, usage, reputation or inbox placement needs a look. Notifications go to your Default Channel settings ({ACCOUNT_EMAIL}).
-                </p>
-                <div className="al-suggest">
-                  <p className="al-label">Suggested alerts</p>
-                  {STARTER_ALERTS.filter((p) => !alerts.some((a) => a.typeId === p.typeId && (p.typeId !== 'rate' || a.config.metric === p.config.metric))).map((p) => (
-                    <div className="al-pick-row" key={p.name}>
-                      <div className="al-pick-row__text">
-                        <p className="al-pick-row__name">{p.name}</p>
-                        <p className="al-pick-row__desc">{conditionShort(p.typeId, p.config)}</p>
-                      </div>
-                      <Button hierarchy="secondary-dark" size="small" className="al-add" onClick={() => setPanel({ mode: 'create', preset: p })}>
-                        Add<span className="al-sr"> {p.name}</span>
-                      </Button>
-                    </div>
+                <div className="al-empty__head">
+                  <h2 className="al-empty__title">Get started</h2>
+                  <p className="al-empty__text">Sending alerts notify you about important events in real-time, so you can take action.</p>
+                </div>
+                <ol className="al-steps">
+                  {['Click "Channel settings."', 'Add the notification channels you want to use.', 'Click "Create alert" to create your first alert and stay informed!'].map((t, i) => (
+                    <li className="al-step" key={t}>
+                      <span className="al-step__num" aria-hidden="true">{i + 1}</span>
+                      <p className="al-step__text">{t}</p>
+                    </li>
                   ))}
-                </div>
-                <div className="al-empty__actions">
-                  <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
-                    Create alert
-                  </Button>
-                  <Button hierarchy="tertiary" onClick={() => setChannelsOpen(true)}>
-                    Channel settings
-                  </Button>
-                </div>
+                </ol>
               </div>
             ) : (
               <div className="al-empty">
