@@ -388,7 +388,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             <DestRow label="Slack" values={selectedSet.slack} />
             <DestRow label="Webhook" values={selectedSet.webhooks} />
           </dl>
-          <button type="button" className="al-link" onClick={onOpenChannelSettings}>
+          <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
             Edit in Channel settings
           </button>
         </>
@@ -518,7 +518,11 @@ const DestRow = ({ label, values }: { label: string; values: string[] }) =>
   values.length === 0 ? null : (
     <div className="al-dest__row">
       <dt>{label}</dt>
-      <dd>{values.join(', ')}</dd>
+      <dd>
+        {values.map((v) => (
+          <Tag key={v}>{v}</Tag>
+        ))}
+      </dd>
     </div>
   );
 
