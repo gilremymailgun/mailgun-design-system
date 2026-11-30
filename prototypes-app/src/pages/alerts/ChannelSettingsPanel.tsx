@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
-import { Icon } from '@ds/icons/Icon';
 import { DEFAULT_CHANNEL, SLACK_CHANNELS, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
 import { CardSection, FormField, Select, TextInput } from './controls';
@@ -38,9 +37,6 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
           <>
             <header className="al-panel__head">
               <h1>Channel settings</h1>
-              <button type="button" className="al-iconbtn" aria-label="Close" onClick={onClose}>
-                <Icon name="navigate/close-large-gen2" size={20} />
-              </button>
             </header>
             <div className="al-panel__body">
               <p className="al-help al-help--lead">Choose where alerts are sent. Reuse a set across alerts, or keep the Default.</p>
@@ -64,7 +60,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
             <footer className="al-panel__foot">
               <div className="al-panel__actions">
                 <Button hierarchy="secondary" onClick={onClose}>
-                  Close
+                  Cancel
                 </Button>
                 <Button hierarchy="primary" onClick={() => setView({ kind: 'form', id: null })}>
                   New channel settings
@@ -79,7 +75,6 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose }: Props)
             taken={sets.filter((s) => s.id !== view.id).map((s) => s.name.toLowerCase())}
             usedBy={view.id ? usedBy(view.id) : []}
             onBack={() => setView({ kind: 'list' })}
-            onClose={onClose}
             onSave={(set) => {
               onChange(view.id ? sets.map((s) => (s.id === set.id ? set : s)) : [...sets, set]);
               setView({ kind: 'list' });
@@ -104,12 +99,11 @@ interface FormProps {
   taken: string[];
   usedBy: Alert[];
   onBack: () => void;
-  onClose: () => void;
   onSave: (set: ChannelSet) => void;
   onDelete?: () => void;
 }
 
-const ChannelForm = ({ existing, taken, usedBy, onBack, onClose, onSave, onDelete }: FormProps) => {
+const ChannelForm = ({ existing, taken, usedBy, onBack, onSave, onDelete }: FormProps) => {
   const [name, setName] = useState(existing?.name ?? '');
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
@@ -151,9 +145,6 @@ const ChannelForm = ({ existing, taken, usedBy, onBack, onClose, onSave, onDelet
     <>
       <header className="al-panel__head">
         <h1>{existing ? existing.name : 'New channel settings'}</h1>
-        <button type="button" className="al-iconbtn" aria-label="Close" onClick={onClose}>
-          <Icon name="navigate/close-large-gen2" size={20} />
-        </button>
       </header>
       <div className="al-panel__body">
         <button type="button" className="al-link al-link--bold al-back" onClick={onBack}>

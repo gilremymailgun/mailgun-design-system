@@ -487,9 +487,6 @@ export const CreateAlertPanel = ({ mode, initial, takenTypes, channelSets, onClo
       <aside className="al-panel" role="dialog" aria-modal="true" aria-label={mode === 'edit' ? 'Edit alert' : 'Create alert'}>
         <header className="al-panel__head">
           <h1>{mode === 'edit' ? 'Edit alert' : 'Create alert'}</h1>
-          <button type="button" className="al-iconbtn" aria-label="Close" onClick={onClose}>
-            <Icon name="navigate/close-large-gen2" size={20} />
-          </button>
         </header>
         {step === 'pick' ? renderPicker() : renderForm()}
         <footer className="al-panel__foot">
