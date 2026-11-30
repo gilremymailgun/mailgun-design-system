@@ -175,7 +175,7 @@ export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
 export const conditionSentence = (typeId: TypeId, cfg: AlertConfig): string => {
   switch (typeId) {
     case 'rate':
-      return `when the **${lower(METRICS[cfg.metric].label)}** is above **${cfg.value.trim() === '' ? 'your value' : `${cfg.value}%`}** over **${PERIODS[cfg.period]}**, across **${scopeText(cfg)}**.`;
+      return `when the **${lower(METRICS[cfg.metric].label)}** is above **${cfg.value.trim() === '' ? 'your value' : `${cfg.value}%`}** in the last **${PERIODS[cfg.period]}**, across **${scopeText(cfg)}**.`;
     case 'pmdom':
     case 'pmfbl':
       return `when the ${typeId === 'pmdom' ? 'domain' : 'feedback-loop'} spam rate reaches **${cfg.pmValue.trim() === '' ? 'your value' : `${cfg.pmValue}%`}** or more, across all Postmaster domains.`;
