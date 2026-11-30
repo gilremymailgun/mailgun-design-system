@@ -182,8 +182,8 @@
 
 /* ---- Empty state ---- */
 .tbl__empty:has(.al-empty) { padding: 40px 24px; gap: 0; }
-.al-empty { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; max-width: 480px; }
+.al-empty { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; width: 100%; }
 .al-empty__title { margin: 0 0 16px; font-size: 20px; line-height: 24px; font-weight: 400; color: #272f36; }
 .al-empty__text { margin: 0; font-size: 14px; line-height: 22px; color: #272f36; }
-.al-suggest { width: 100%; display: flex; flex-direction: column; gap: 12px; margin: 32px 0 0; text-align: left; }
+.al-suggest { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; margin: 32px 0 0; text-align: left; }
 .al-empty__actions { margin-top: 32px; display: flex; align-items: center; gap: 8px; }
