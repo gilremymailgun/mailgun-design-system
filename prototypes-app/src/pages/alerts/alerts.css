@@ -95,7 +95,9 @@
 .al-iconbtn { display: inline-flex; padding: 8px; margin: -8px -8px 0 0; border: 0; background: none; border-radius: 4px; color: #626c73; cursor: pointer; }
 .al-iconbtn:hover { background: #f3f5f6; }
 .al-panel__body { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
-.al-panel__foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 8px 8px; background: #fff; border-top: 1px solid #dce2e5; filter: drop-shadow(0 -5px 5px rgba(0, 0, 0, 0.18)); }
+.al-panel__foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; padding: 9px 8px 8px; background: #fff; border-top: 1px solid #dce2e5; filter: drop-shadow(0 -5px 5px rgba(0, 0, 0, 0.18)); }
+.al-panel__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.al-panel__summary { padding: 8px 0 0; }
 .al-panel__actions { display: flex; gap: 8px; margin-left: auto; }
 .al-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .al-pick-row__text { min-width: 0; }

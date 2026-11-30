@@ -30,7 +30,7 @@ import { CardSection, FormField, MultiSelect, PercentInput, RadioGroup, Select, 
 
 interface CustomDest {
   emails: string[];
-  slack: string;
+  slack: string[];
   webhook: string;
 }
 
@@ -86,7 +86,7 @@ const validate = (d: Draft): Problem[] => {
     else if (bad) p.push({ key: 'limits', message: 'Each value must be a number above 0 and below 100.' });
     else if (new Set(filled.map(num)).size !== filled.length) p.push({ key: 'limits', message: 'Values must be different.' });
   }
-  if (d.channelId === CUSTOM_CHANNEL && d.custom.emails.length === 0 && d.custom.slack === '' && d.custom.webhook.trim() === '')
+  if (d.channelId === CUSTOM_CHANNEL && d.custom.emails.length === 0 && d.custom.slack.length === 0 && d.custom.webhook.trim() === '')
     p.push({ key: 'custom', message: 'Add at least one destination.' });
   if (d.channelId === CUSTOM_CHANNEL && d.custom.webhook.trim() !== '' && !/^https?:\/\//i.test(d.custom.webhook.trim()))
     p.push({ key: 'webhook', message: 'Enter a URL that starts with https://.' });
@@ -98,7 +98,7 @@ const draftFrom = (a: Alert | undefined): Draft => ({
   name: a?.name ?? '',
   config: a ? { ...a.config, watch: [...a.config.watch], limits: [...a.config.limits] } : defaultConfig('rate'),
   channelId: a?.channelId ?? 'default',
-  custom: { emails: [], slack: '', webhook: '' },
+  custom: { emails: [], slack: [], webhook: '' },
   enabled: a?.enabled ?? true,
 });
 
@@ -340,13 +340,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       <CardSection
         title="Filter"
         description="Which sources this alert monitors."
-        action={
-          c.watch.length > 0 ? (
-            <Button hierarchy="tertiary" size="small" iconPosition="leading" icon={<Icon name="arrows/restart-gen1" />} onClick={() => updateConfig({ watch: [] })}>
-              Clear
-            </Button>
-          ) : undefined
-        }
       >
         <div className="al-field-group">
           <FormField label="Source" htmlFor="watchType">
@@ -403,12 +396,17 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       {draft.channelId === CUSTOM_CHANNEL && (
         <div className="al-custom" data-field="custom">
           <EmailChips emails={draft.custom.emails} onChange={(emails) => update({ custom: { ...draft.custom, emails } })} />
-          <FormField label="Slack channel" htmlFor="slack">
-            <Select
+          <FormField label="Slack channels" htmlFor="slack">
+            <MultiSelect
               id="slack"
-              value={draft.custom.slack}
-              options={[{ value: '', label: 'Choose a channel' }, ...SLACK_CHANNELS.map((c) => ({ value: c, label: c }))]}
-              onChange={(v) => update({ custom: { ...draft.custom, slack: v } })}
+              label="Slack channels"
+              values={draft.custom.slack}
+              options={SLACK_CHANNELS}
+              noun="Slack channels"
+              emptyText="Pick Slack channels"
+              placeholder="Pick Slack channels"
+              max={SLACK_CHANNELS.length}
+              onChange={(slack) => update({ custom: { ...draft.custom, slack } })}
             />
           </FormField>
           <FormField label="Webhook URL" htmlFor="webhook" error={shown('webhook')}>
@@ -465,9 +463,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       {renderCondition()}
       {renderFilter()}
       {renderChannels()}
-      <Banner type="info" title="What this alert will do">
-        Notify <strong>{who}</strong> {conditionSentence(draft.typeId, draft.config)}
-      </Banner>
     </div>
   );
 
@@ -479,6 +474,14 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         </header>
         {step === 'pick' ? renderPicker() : renderForm()}
         <footer className="al-panel__foot">
+          {step === 'form' && (
+            <div className="al-panel__summary">
+              <Banner type="info">
+                This alert will notify <strong>{who}</strong> {conditionSentence(draft.typeId, draft.config)}
+              </Banner>
+            </div>
+          )}
+          <div className="al-panel__row">
           {step === 'form' && <Switch checked={draft.enabled} onChange={(v) => update({ enabled: v })} label="Enabled" />}
           <div className="al-panel__actions">
             <Button hierarchy="secondary" onClick={onClose}>
@@ -493,6 +496,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                 Create alerts
               </Button>
             )}
+          </div>
           </div>
         </footer>
       </aside>

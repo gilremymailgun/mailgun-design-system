@@ -207,15 +207,19 @@ interface MultiSelectProps {
   /** Selected items. Empty means "All", which is the default. */
   values: string[];
   options: string[];
-  /** Plain text shown while nothing is picked, and the row that returns to it, e.g. "All IP addresses". */
-  allLabel: string;
+  /** Plain text shown while nothing is picked, and the row that returns to it, e.g. "All IP addresses". Omit when empty does not mean "all". */
+  allLabel?: string;
+  /** Plural noun for the search placeholder and empty messages. Defaults to allLabel without "All ". */
+  noun?: string;
+  /** For fields where empty means "none": muted text shown while nothing is picked, and no "All" row. */
+  emptyText?: string;
   /** Shown after the pills once specific values are picked, to invite adding more. */
   placeholder?: string;
   max: number;
   onChange: (values: string[]) => void;
 }
 
-export const MultiSelect = ({ id, label, values, options, allLabel, placeholder, max, onChange }: MultiSelectProps) => {
+export const MultiSelect = ({ id, label, values, options, allLabel = '', noun: nounProp, emptyText, placeholder, max, onChange }: MultiSelectProps) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -223,7 +227,8 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
   const fieldRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const noun = allLabel.replace(/^All /, '');
+  const noun = nounProp ?? allLabel.replace(/^All /, '');
+  const noAll = emptyText !== undefined;
 
   const close = (refocus: boolean) => {
     setOpen(false);
@@ -308,7 +313,7 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
               </Tag>
             ))
           ) : (
-            <span className="al-multi__all">{allLabel}</span>
+            <span className={noAll ? 'al-multi__placeholder' : 'al-multi__all'}>{noAll ? emptyText : allLabel}</span>
           )}
           {hasValues && placeholder && <span className="al-multi__placeholder">{placeholder}</span>}
         </div>
@@ -335,7 +340,7 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
             />
           </div>
           <ul className="al-multi__list" role="listbox" id={listId} aria-multiselectable="true">
-            {hasValues && q === '' && (
+            {hasValues && q === '' && !noAll && (
               <li
                 role="option"
                 aria-selected={false}
@@ -374,7 +379,7 @@ export const MultiSelect = ({ id, label, values, options, allLabel, placeholder,
     </div>
     {hasValues && (
       <div className="al-multi__meta">
-        <span>{`${values.length} selected (max ${max})`}</span>
+        <span>{noAll ? `${values.length} selected` : `${values.length} selected (max ${max})`}</span>
         <button type="button" className="al-link" onClick={() => onChange([])}>
           Clear
         </button>
