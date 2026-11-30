@@ -159,30 +159,17 @@ export const AlertsPage = () => {
             alerts.length === 0 ? (
               <div className="al-empty">
                 <h2 className="al-empty__title">Get notified when something needs attention</h2>
-                <p className="al-empty__text">
-                  Alerts tell you when sending, usage, reputation or inbox placement needs a look. Notifications go to your Default Channel settings ({ACCOUNT_EMAIL}).
-                </p>
+                <p className="al-empty__text">Notifications go to your Default Channel settings ({ACCOUNT_EMAIL}).</p>
                 <div className="al-suggest">
                   <p className="al-label">Suggested alerts</p>
-                  {STARTER_ALERTS.filter((p) => !alerts.some((a) => a.typeId === p.typeId && (p.typeId !== 'rate' || a.config.metric === p.config.metric))).map((p) => (
-                    <div className="al-pick-row" key={p.name}>
-                      <div className="al-pick-row__text">
-                        <p className="al-pick-row__name">{p.name}</p>
-                        <p className="al-pick-row__desc">{conditionShort(p.typeId, p.config)}</p>
-                      </div>
-                      <Button hierarchy="secondary-dark" size="small" className="al-add" onClick={() => setPanel({ mode: 'create', preset: p })}>
-                        Add<span className="al-sr"> {p.name}</span>
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-                <div className="al-empty__actions">
-                  <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
-                    Create alert
-                  </Button>
-                  <Button hierarchy="tertiary" onClick={() => setChannelsOpen(true)}>
-                    Channel settings
-                  </Button>
+                  <div className="al-pills">
+                    {STARTER_ALERTS.filter((p) => !alerts.some((a) => a.typeId === p.typeId && (p.typeId !== 'rate' || a.config.metric === p.config.metric))).map((p) => (
+                      <button type="button" className="al-pill" key={p.name} title={conditionShort(p.typeId, p.config)} onClick={() => setPanel({ mode: 'create', preset: p })}>
+                        <span className="al-pill__plus" aria-hidden="true">+</span>
+                        {p.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             ) : (
