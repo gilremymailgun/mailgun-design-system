@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
 import { Button } from '@ds/components/Button/Button';
+import { Pagination } from '@ds/components/Pagination/Pagination';
+import type { PageSize } from '@ds/components/Pagination/Pagination';
 import { Tabs } from '@ds/components/Tabs/Tabs';
 import { Toast } from '@ds/components/Toast/Toast';
 import type { SectionId } from '@ds/components/Navigation/NavigationMenu';
@@ -17,6 +19,7 @@ import {
 import type { Alert, ChannelSet, GroupId } from './data';
 import { CreateAlertPanel } from './CreateAlertPanel';
 import { Switch } from './controls';
+import { Table } from './Table';
 import './alerts.css';
 
 /* Alerts section: the Alerts list (with create / edit panel) and Channel settings. */
@@ -41,6 +44,8 @@ export const AlertsPage = () => {
   const [query, setQuery] = useState('');
   const [panel, setPanel] = useState<Panel>(null);
   const [toast, setToast] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSize>(10);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: alerts.length };
@@ -91,80 +96,63 @@ export const AlertsPage = () => {
       <div className="al-page">
         <Tabs
           activeId={tab}
-          onChange={(id) => setTab(id as 'all' | GroupId)}
+          onChange={(id) => { setTab(id as 'all' | GroupId); setPage(1); }}
           showSupportingText
           tabs={[
             { id: 'all', label: 'All', supportingText: String(counts.all) },
             ...GROUPS.map((g) => ({ id: g, label: g, supportingText: String(counts[g]) })),
           ]}
         />
-        <div className="al-toolbar">
-          <input
-            className="al-input al-toolbar__search"
-            type="text"
-            placeholder="Search alerts"
-            aria-label="Search alerts"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-
-        {rows.length === 0 ? (
-          <div className="al-empty">
-            <p className="al-empty__title">{alerts.length === 0 ? 'No alerts yet' : 'No alerts match'}</p>
-            <p className="al-empty__text">
-              {alerts.length === 0 ? 'Create an alert to get notified when something needs attention.' : 'Try another category or search.'}
-            </p>
-            {alerts.length === 0 && (
-              <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
-                Create alert
-              </Button>
-            )}
-          </div>
-        ) : (
-          <table className="al-table">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Condition</th>
-                <th scope="col">Channel settings</th>
-                <th scope="col">Updated</th>
-                <th scope="col" className="al-table__narrow">
-                  On
-                </th>
-                <th scope="col" className="al-table__actions">
-                  <span className="al-sr">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((a) => (
-                <tr key={a.id}>
-                  <td>
-                    <button type="button" className="al-table__name" onClick={() => setPanel({ mode: 'edit', alert: a })}>
-                      {a.name}
-                    </button>
-                    <span className="al-table__sub">{typeById(a.typeId).name}</span>
-                  </td>
-                  <td>{conditionShort(a.typeId, a.config)}</td>
-                  <td>{channelName(sets, a.channelId)}</td>
-                  <td>{a.updated}</td>
-                  <td className="al-table__narrow">
-                    <Switch checked={a.enabled} onChange={(v) => toggle(a.id, v)} label={`${a.name} on`} hideLabel />
-                  </td>
-                  <td className="al-table__actions">
-                    <Button hierarchy="tertiary" size="small" onClick={() => setPanel({ mode: 'edit', alert: a })}>
-                      Edit<span className="al-sr"> {a.name}</span>
-                    </Button>
-                    <Button hierarchy="tertiary" size="small" onClick={() => remove(a.id)}>
-                      Delete<span className="al-sr"> {a.name}</span>
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <Table
+          rows={rows.slice((page - 1) * pageSize, page * pageSize)}
+          rowKey={(a) => a.id}
+          rowLabel={(a) => a.name}
+          search={{ value: query, placeholder: 'Search alerts', onChange: (v) => { setQuery(v); setPage(1); } }}
+          columns={[
+            {
+              id: 'name',
+              header: 'Name',
+              sortValue: (a) => a.name.toLowerCase(),
+              cell: (a) => (
+                <>
+                  <button type="button" className="tbl__link" onClick={() => setPanel({ mode: 'edit', alert: a })}>
+                    {a.name}
+                  </button>
+                  <span className="tbl__sub">{typeById(a.typeId).name}</span>
+                </>
+              ),
+            },
+            { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => conditionShort(a.typeId, a.config) },
+            { id: 'ch', header: 'Channel settings', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
+            { id: 'upd', header: 'Updated', cell: (a) => a.updated },
+            { id: 'on', header: 'On', width: 72, cell: (a) => <Switch checked={a.enabled} onChange={(v) => toggle(a.id, v)} label={`${a.name} on`} hideLabel /> },
+          ]}
+          rowActions={(a) => [
+            { label: 'Edit', onSelect: () => setPanel({ mode: 'edit', alert: a }) },
+            { label: 'Delete', onSelect: () => remove(a.id) },
+          ]}
+          empty={
+            <>
+              <p className="al-empty__title">{alerts.length === 0 ? 'No alerts yet' : 'No alerts match'}</p>
+              <p className="al-empty__text">{alerts.length === 0 ? 'Create an alert to get notified when something needs attention.' : 'Try another category or search.'}</p>
+              {alerts.length === 0 && (
+                <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
+                  Create alert
+                </Button>
+              )}
+            </>
+          }
+          footer={
+            <Pagination
+              variant="complete"
+              currentPage={page}
+              totalPages={Math.max(1, Math.ceil(rows.length / pageSize))}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
+            />
+          }
+        />
       </div>
 
       {panel && (
