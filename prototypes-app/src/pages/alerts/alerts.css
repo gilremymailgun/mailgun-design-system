@@ -164,4 +164,4 @@
 .tbl__empty { padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-top: 1px solid #dce2e5; }
 .tbl__footer { padding: 12px 24px; border-top: 1px solid #dce2e5; }
 .tbl__td { white-space: nowrap; }
-.tbl__td.is-primary { white-space: normal; min-width: 200px; }
+.tbl__td.is-primary { white-space: normal; min-width: 300px; }
