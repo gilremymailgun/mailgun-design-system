@@ -18,7 +18,6 @@ export type SectionId =
   | 'send'
   | 'inspect'
   | 'optimize'
-  | 'alerts'
   | 'validate'
   | 'sms'
   | 'integrations';
@@ -51,10 +50,11 @@ export type ActiveId =
   | 'optimize:bl-ips'
   | 'optimize:ip-reports'
   | 'optimize:seed-lists'
-  | 'alerts'
   | 'validate'
   | 'sms'
-  | 'integrations';
+  | 'integrations'
+  /** No item highlighted, e.g. a page reached from the account menu. */
+  | 'none';
 
 export interface NavigationMenuProps {
   /** Which top-level sections to show. Defaults to all. */
@@ -274,17 +274,6 @@ export const NavigationMenu = ({
               </div>
             )}
           </>
-        )}
-
-        {/* Alerts (opt-in: not in the default section list) */}
-        {show('alerts') && (
-          <NavItem
-            label="Alerts"
-            icon={<NavIcon name="alerts" />}
-            isActive={activeId === 'alerts'}
-            collapsed={collapsed}
-            onClick={() => handleActivate('alerts')}
-          />
         )}
 
         {/* Validate */}

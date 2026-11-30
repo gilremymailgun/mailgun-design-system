@@ -4,7 +4,7 @@ import { Button } from '@ds/components/Button/Button';
 import { Pagination } from '@ds/components/Pagination/Pagination';
 import type { PageSize } from '@ds/components/Pagination/Pagination';
 import { Toast } from '@ds/components/Toast/Toast';
-import type { SectionId } from '@ds/components/Navigation/NavigationMenu';
+import { accountMenuWithAlerts } from './accountMenu';
 import {
   ALERT_TYPES,
   CHANNEL_SETS,
@@ -22,16 +22,12 @@ import './alerts.css';
 
 /* Alerts section: the Alerts list (with create / edit panel) and Channel settings. */
 
-const NAV_SECTIONS: SectionId[] = ['dashboard', 'reporting', 'send', 'inspect', 'optimize', 'alerts', 'validate', 'sms', 'integrations'];
-
 const go = (path: string) => {
   window.location.hash = path;
 };
 
-const navProps = {
-  sections: NAV_SECTIONS,
-  defaultActive: 'alerts' as const,
-};
+// Alerts lives in the account menu, so no main nav item is highlighted.
+const navProps = { defaultActive: 'none' as const };
 
 type Panel = { mode: 'create' } | { mode: 'edit'; alert: Alert } | null;
 
@@ -78,7 +74,8 @@ export const AlertsPage = () => {
 
   return (
     <Page
-      navigationProps={{ ...navProps, onActiveChange: (id) => id !== 'alerts' && go('/') }}
+      navigationProps={{ ...navProps, onActiveChange: () => go('/') }}
+      headerProps={{ accountMenuSections: accountMenuWithAlerts() }}
       pageHeaderProps={{
         title: 'Alerts',
         description: 'Get notified when sending, usage, reputation or placement needs your attention.',

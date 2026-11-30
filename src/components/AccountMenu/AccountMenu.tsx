@@ -26,7 +26,7 @@ export interface AccountMenuProps {
   sections?: AccountMenuSection[];
 }
 
-const defaultSections: AccountMenuSection[] = [
+export const defaultAccountMenuSections: AccountMenuSection[] = [
   {
     title: 'Account Settings',
     items: [
@@ -72,7 +72,7 @@ export const AccountMenu = ({
   ],
   planBadges = ['Send plan: Scale 100k', 'Optimize plan: Standard', 'Inspect plan: Contract'],
   onUpgradeClick,
-  sections = defaultSections,
+  sections = defaultAccountMenuSections,
 }: AccountMenuProps) => (
   <div className="mg-account-menu">
     <div className="mg-account-menu__stats">
