@@ -86,9 +86,6 @@
 .al-dest__row dt { width: 64px; color: #626c73; flex: none; }
 .al-dest__row dd { margin: 0; }
 .al-custom { display: flex; flex-direction: column; gap: 16px; }
-.al-summary { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
-.al-summary__title { margin: 0; font-size: 14px; font-weight: 700; }
-.al-summary__text { margin: 0; font-size: 14px; line-height: 20px; color: #272f36; }
 
 /* ---- Side panel ---- */
 .al-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(39, 47, 54, 0.4); display: flex; justify-content: flex-end; }

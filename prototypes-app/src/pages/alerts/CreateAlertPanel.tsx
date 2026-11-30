@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Button } from '@ds/components/Button/Button';
+import { Banner } from '@ds/components/Banner/Banner';
 import { Tag } from '@ds/components/Tag/Tag';
 import { Icon } from '@ds/icons/Icon';
 import {
@@ -467,12 +468,9 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       {renderCondition()}
       {renderFilter()}
       {renderChannels()}
-      <div className="al-summary" aria-live="polite">
-        <p className="al-summary__title">What this alert will do</p>
-        <p className="al-summary__text">
-          Notify <strong>{who}</strong> {conditionSentence(draft.typeId, draft.config)}
-        </p>
-      </div>
+      <Banner type="info" title="What this alert will do">
+        Notify <strong>{who}</strong> {conditionSentence(draft.typeId, draft.config)}
+      </Banner>
     </div>
   );
 
