@@ -219,12 +219,12 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             />
           </FormField>
           <div className="al-row">
-            <FormField label="Is above" htmlFor="value" error={shown('value')} className="al-w-130">
+            <FormField label="is above" htmlFor="value" error={shown('value')} className="al-w-130">
               <div data-field="value">
                 <PercentInput id="value" value={c.value} error={shown('value') !== ''} onChange={(v) => updateConfig({ value: v })} onBlur={() => touch('value')} />
               </div>
             </FormField>
-            <FormField label="Time window" htmlFor="period">
+            <FormField label="in the last" htmlFor="period">
               <Toggle
                 className="al-period"
                 options={(Object.keys(PERIODS) as PeriodId[]).map((k) => ({ value: k, label: PERIODS[k] }))}
