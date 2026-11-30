@@ -1,3 +1,4 @@
+import { accountMenuWithAlerts } from './alerts/accountMenu';
 import { useEffect, useState } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
 import { GetStartedGuideContent } from './GetStartedGuide';
@@ -20,7 +21,7 @@ export const Dashboard = ({ scoreMode = 'reveal' }: DashboardProps) => {
   return (
     <Page
       navigationProps={{ defaultActive: 'dashboard', collapsed: isNarrow }}
-      headerProps={{ accountName: 'Bob', accountCompany: 'Acme, Inc.', hasSubAccountTag: false }}
+      headerProps={{ accountName: 'Bob', accountCompany: 'Acme, Inc.', hasSubAccountTag: false, accountMenuSections: accountMenuWithAlerts() }}
       pageHeaderProps={{
         title: 'Good morning, Bob!',
       }}

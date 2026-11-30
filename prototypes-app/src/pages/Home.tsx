@@ -1,4 +1,5 @@
 import { Page } from '@ds/patterns/Page/Page';
+import { accountMenuWithAlerts } from './alerts/accountMenu';
 import './Home.css';
 
 interface PrototypeLink {
@@ -46,7 +47,7 @@ const prototypes: PrototypeLink[] = [
 ];
 
 export const Home = () => (
-  <Page pageHeaderProps={{ title: 'Prototypes' }}>
+  <Page pageHeaderProps={{ title: 'Prototypes' }} headerProps={{ accountMenuSections: accountMenuWithAlerts() }}>
     <ul className="proto-home-list">
       {prototypes.map((p) => (
         <li key={p.href}>
