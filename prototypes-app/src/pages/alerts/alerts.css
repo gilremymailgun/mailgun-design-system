@@ -187,3 +187,14 @@
 .al-empty__text { margin: 0; font-size: 14px; line-height: 22px; color: #272f36; }
 .al-suggest { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 32px 0 0; }
 .al-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* ---- Multi select (Figma Forms/Input/Multiple select) ---- */
+.al-multi { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: auto; min-height: 40px; padding: 4px 12px; cursor: pointer; }
+.al-multi:hover { border-color: #626c73; }
+.al-multi.is-open { border-color: #1454a8; }
+.al-multi__tags { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.al-multi__chevron { display: inline-flex; flex: none; }
+.al-multi__option { justify-content: flex-start; }
+.al-multi__option.is-disabled { color: #9ea9b0; cursor: not-allowed; }
+.al-check { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #9ea9b0; border-radius: 2px; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; }
+.al-check.is-on { background: #1454a8; border-color: #1454a8; }
