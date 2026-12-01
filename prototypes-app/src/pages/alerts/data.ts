@@ -158,29 +158,28 @@ export const limitValues = (cfg: AlertConfig): number[] =>
     .sort((a, b) => a - b)
     .concat([100]);
 
-/** Self-explanatory condition for the table, e.g. "Domain blocklist is listed or delisted". */
+/** Condition for the table. Read straight after the Type column, e.g. "Domain blocklist" then "Is listed or delisted". */
 export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
   switch (typeId) {
     case 'rate':
       return `${METRICS[cfg.metric].label} is above ${cfg.value || '?'}% in the last ${PERIODS[cfg.period]}`;
     case 'pmdom':
     case 'pmfbl':
-      return `${typeId === 'pmdom' ? 'Domain' : 'Feedback-loop'} spam rate is at or above ${cfg.pmValue || '?'}%`;
+      return `Is at or above ${cfg.pmValue || '?'}%`;
     case 'limit':
-      return `Subaccount usage reaches ${joinOr(limitValues(cfg).map((n) => `${n}%`))} of its monthly limit`;
+      return `Usage reaches ${joinOr(limitValues(cfg).map((n) => `${n}%`))} of the monthly limit`;
     case 'domain':
     case 'ip':
-      return `${typeById(typeId).name} is ${cfg.event === 'both' ? 'listed or delisted' : cfg.event}`;
+      return `Is ${cfg.event === 'both' ? 'listed or delisted' : cfg.event}`;
     case 'content':
-      return 'Threat is detected in your content';
+      return 'Threat is detected';
     case 'seed':
-      return 'Inbox placement results change for a seed list';
+      return 'Placement results change';
     case 'bulk':
-      return 'Bulk validation job completes';
     case 'preview':
-      return 'Email preview completes';
+      return 'Completes';
     case 'insight':
-      return 'Critical AI insight is created';
+      return 'Critical insight is created';
     default:
       return typeById(typeId).desc;
   }

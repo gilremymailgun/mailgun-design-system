@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
-import { Badge } from '@ds/components/Badge/Badge';
 import { Button } from '@ds/components/Button/Button';
 import { Pagination } from '@ds/components/Pagination/Pagination';
 import type { PageSize } from '@ds/components/Pagination/Pagination';
@@ -21,15 +20,6 @@ import { Table } from './Table';
 import { useSessionState } from './useSessionState';
 import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import './alerts.css';
-
-/* Badge colors for the Category column, one per alert group. Palette taken from the Inspect chip designs in Figma. */
-const GROUP_COLOR: Record<string, string> = {
-  Sending: 'ocean',
-  Usage: 'honey',
-  Reputation: 'pumpkin',
-  'Placement and validation': 'neutral',
-  Insights: 'raspberry',
-};
 
 /* Alerts section: the Alerts list (with create / edit panel) and Channel settings. */
 
@@ -155,15 +145,7 @@ export const AlertsPage = () => {
                 </>
               ),
             },
-            {
-              id: 'category',
-              header: 'Category',
-              sortValue: (a) => typeById(a.typeId).group.toLowerCase(),
-              cell: (a) => {
-                const group = typeById(a.typeId).group;
-                return <Badge className={`al-badge al-badge--${GROUP_COLOR[group] ?? 'neutral'}`}>{group}</Badge>;
-              },
-            },
+            { id: 'type', header: 'Type', sortValue: (a) => typeById(a.typeId).name.toLowerCase(), cell: (a) => typeById(a.typeId).name },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => <span className="al-cond">{conditionShort(a.typeId, a.config)}</span> },
             { id: 'ch', header: 'Channel', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
             { id: 'on', header: 'Enabled', width: 96, cell: (a) => <Switch checked={a.enabled} onChange={(v) => toggle(a.id, v)} label={`${a.name} enabled`} hideLabel /> },
