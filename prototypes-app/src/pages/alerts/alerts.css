@@ -283,11 +283,4 @@
 /* ---- Subaccount usage limit: which subaccounts can trigger ---- */
 .al-sublimits { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #dce2e5; border-radius: 8px; background: #f3f5f6; }
 .al-sublimits[data-state='none'] { background: #fff8e6; border-color: #f2d58a; }
-.al-sublimits__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .al-sublimits__title { margin: 0; font-size: 14px; line-height: 20px; color: #272f36; }
-.al-sublimits__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.al-sublimits__row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(39, 47, 54, 0.1); font-size: 13px; line-height: 18px; }
-.al-sublimits__name { color: #272f36; }
-.al-sublimits__status { color: #626c73; text-align: right; }
-.al-sublimits__row[data-on='true'] .al-sublimits__status { color: #1d6b3a; }
-.al-sublimits__head .al-link { white-space: nowrap; flex-shrink: 0; }

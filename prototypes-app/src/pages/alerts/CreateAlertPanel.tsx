@@ -490,30 +490,20 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     const total = SUBACCOUNT_LIMITS.length;
     return (
       <div className="al-sublimits" data-state={withLimit === 0 ? 'none' : 'some'}>
-        <div className="al-sublimits__head">
-          <p className="al-sublimits__title">
-            <strong>
-              {withLimit} of {total} subaccounts
-            </strong>{' '}
-            {withLimit === 1 ? 'has' : 'have'} a monthly limit
-          </p>
-          <button type="button" className="al-link al-link--bold" onClick={() => undefined}>
-            Edit subaccount limits
-          </button>
-        </div>
+        <p className="al-sublimits__title">
+          <strong>
+            {withLimit} of {total} subaccounts
+          </strong>{' '}
+          {withLimit === 1 ? 'has' : 'have'} a monthly limit
+        </p>
         <p className="al-help">
           {withLimit === 0
             ? 'No alert will be triggered until at least one subaccount has a monthly limit.'
             : 'Only subaccounts with a monthly limit can trigger this alert.'}
         </p>
-        <ul className="al-sublimits__list">
-          {SUBACCOUNT_LIMITS.map((x) => (
-            <li key={x.name} className="al-sublimits__row" data-on={x.limit !== null}>
-              <span className="al-sublimits__name">{x.name}</span>
-              <span className="al-sublimits__status">{x.limit !== null ? `${x.limit.toLocaleString('en-US')} emails / month · Will trigger` : 'No limit · Won’t trigger'}</span>
-            </li>
-          ))}
-        </ul>
+        <button type="button" className="al-link al-link--bold al-link--start" onClick={() => undefined}>
+          Manage subaccount limits
+        </button>
       </div>
     );
   };
