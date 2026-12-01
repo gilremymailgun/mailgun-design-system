@@ -15,7 +15,7 @@ import {
 } from './data';
 import type { Alert, ChannelSet, Preset, TypeId } from './data';
 import { CreateAlertPanel } from './CreateAlertPanel';
-import { FormField, RadioGroup, Select, Switch } from './controls';
+import { FormField, RadioGroup, Select } from './controls';
 import { Table } from './Table';
 import { useSessionState } from './useSessionState';
 import { ChannelSettingsPanel } from './ChannelSettingsPanel';
@@ -68,7 +68,7 @@ export const AlertsPage = () => {
     const exists = alerts.some((a) => a.id === alert.id);
     setAlerts((list) => (exists ? list.map((a) => (a.id === alert.id ? alert : a)) : [alert, ...list]));
     setPanel(null);
-    flash(`${alert.name} ${exists ? 'is saved' : enabled ? 'is enabled' : 'is saved, and disabled'}.`);
+    flash(`${alert.name} ${exists ? 'is saved' : enabled ? 'is active' : 'is saved, and paused'}.`);
   };
 
   const takenTypes = alerts.map((a) => a.typeId);
@@ -104,7 +104,7 @@ export const AlertsPage = () => {
                   name="f-status"
                   label="Status"
                   value={status}
-                  options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'Enabled' }, { value: 'off', label: 'Disabled' }]}
+                  options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'Active' }, { value: 'off', label: 'Paused' }]}
                   onChange={(v) => { setStatus(v as 'all' | 'on' | 'off'); setPage(1); }}
                 />
                 <FormField label="Notifies" htmlFor="f-channel">
@@ -148,10 +148,22 @@ export const AlertsPage = () => {
             { id: 'type', header: 'Type', sortValue: (a) => typeById(a.typeId).name.toLowerCase(), cell: (a) => typeById(a.typeId).name },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => <span className="al-cond">{conditionShort(a.typeId, a.config)}</span> },
             { id: 'ch', header: 'Notifies', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
-            { id: 'on', header: 'Enabled', width: 96, cell: (a) => <Switch checked={a.enabled} onChange={(v) => toggle(a.id, v)} label={`${a.name} enabled`} hideLabel /> },
+            {
+              id: 'on',
+              header: 'Status',
+              width: 110,
+              sortValue: (a) => (a.enabled ? 'Active' : 'Paused'),
+              cell: (a) => (
+                <span className="al-status" data-on={a.enabled}>
+                  <span className="al-status__dot" aria-hidden="true" />
+                  {a.enabled ? 'Active' : 'Paused'}
+                </span>
+              ),
+            },
           ]}
           rowActions={(a) => [
             { label: 'Edit', onSelect: () => setPanel({ mode: 'edit', alert: a }) },
+            { label: a.enabled ? 'Turn off' : 'Turn on', onSelect: () => { toggle(a.id, !a.enabled); flash(`${a.name} is ${a.enabled ? 'paused' : 'active'}.`); } },
             { label: 'Delete', onSelect: () => remove(a.id) },
           ]}
           empty={
