@@ -7,14 +7,14 @@ import { CardSection, FormField, MultiSelect, OverflowMenu, TextInput } from './
 import { useSlackConnection } from './useSlackConnection';
 import { Icon } from '@ds/icons/Icon';
 
-/* Manage Channel settings in a side panel: a list of channels, then an edit / create form. */
+/* Manage Notifications in a side panel: a list of groups, then an edit / create form. */
 
 interface Props {
   sets: ChannelSet[];
   alerts: Alert[];
   onChange: (sets: ChannelSet[]) => void;
   onClose: () => void;
-  /** Opens an alert that uses a channel; the host closes this panel. */
+  /** Opens an alert that uses a group; the host closes this panel. */
   onOpenAlert: (alert: Alert) => void;
 }
 
@@ -36,19 +36,19 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
 
   return (
     <div className="al-overlay al-overlay--top" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Channel settings">
+      <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Notifications">
         {view.kind === 'list' ? (
           <>
             <header className="al-panel__head">
-              <h1>Channel settings</h1>
+              <h1>Notifications</h1>
             </header>
             <div className="al-panel__body">
-              <p className="al-help al-help--lead">Set where alerts are sent. Reuse the Default channel across alerts, or create custom ones.</p>
+              <p className="al-help al-help--lead">Set where alerts are sent. Reuse the Default group across alerts, or create custom ones.</p>
               <CardSection
-                title="Channels"
+                title="Groups"
                 action={
                   <Button hierarchy="secondary-dark" size="small" onClick={() => setView({ kind: 'form', id: null })}>
-                    New channel
+                    New group
                   </Button>
                 }
               >
@@ -133,7 +133,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
   const [copied, setCopied] = useState(false);
 
   const isDefault = existing?.id === DEFAULT_CHANNEL;
-  const nameErr = name.trim() === '' ? 'Name this channel.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
+  const nameErr = name.trim() === '' ? 'Name this group.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
   const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one destination.' : '';
 
   const copyKey = async () => {
@@ -173,16 +173,16 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
   return (
     <>
       <header className="al-panel__head">
-        <h1>{existing ? existing.name : 'New channel'}</h1>
+        <h1>{existing ? existing.name : 'New group'}</h1>
       </header>
       <div className="al-panel__body">
         <button type="button" className="al-link al-link--bold al-back" onClick={onBack}>
-          Back to Channel settings
+          Back to Notifications
         </button>
         <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
           <TextInput id="cs-name" value={name} disabled={isDefault} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
         </FormField>
-        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another channel.</p>}
+        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another group.</p>}
 
         <CardSection title="Email">
           <ChipList items={emails} onRemove={(v) => setEmails(emails.filter((x) => x !== v))} />
@@ -204,7 +204,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
                 Slack has been connected to <strong>{SLACK_WORKSPACE}</strong>.
               </>
             ) : (
-              'Connect Slack to send notifications to your channels.'
+              'Connect Slack to send notifications to your Slack channels.'
             )
           }
           action={slackOn ? <OverflowMenu label="Slack options" items={[{ label: 'Disconnect', danger: true, onSelect: () => setSlackOn(false) }]} /> : undefined}
@@ -305,7 +305,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
             <p className="al-summary__title">Used by</p>
             <p className="al-summary__text">
               {usedBy.length === 0
-                ? 'No alerts use this channel yet.'
+                ? 'No alerts use this group yet.'
                 : usedBy.map((a, i) => (
                     <span key={a.id}>
                       {i > 0 && ', '}
@@ -321,7 +321,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
       <footer className="al-panel__foot">
         {onDelete && (
           <Button hierarchy="tertiary" onClick={onDelete}>
-            Delete channel
+            Delete group
           </Button>
         )}
         <div className="al-panel__actions">

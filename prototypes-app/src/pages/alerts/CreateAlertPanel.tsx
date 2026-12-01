@@ -402,7 +402,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const selectedSet = channelSets.find((s) => s.id === draft.channelId);
 
   const renderChannels = () => (
-    <CardSection title="Channel" description="Where notifications are sent.">
+    <CardSection title="Notify" description="Where notifications are sent.">
       <Select
         id="channel"
         value={draft.channelId}
@@ -420,7 +420,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             <DestRow label="Webhook" values={selectedSet.webhooks} />
           </dl>
           <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
-            Edit in Channel settings
+            Manage notifications
           </button>
         </>
       )}
@@ -442,14 +442,14 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                   onChange={(slack) => update({ custom: { ...draft.custom, slack } })}
                 />
                 <p className="al-help">
-                  Channel not listed? Subscribe to it in Slack with <strong>{SLACK_COMMAND}</strong>
+                  Slack channel not listed? Subscribe to it in Slack with <strong>{SLACK_COMMAND}</strong>
                 </p>
               </>
             ) : (
               <p className="al-help">
                 Slack isn’t connected.{' '}
                 <button type="button" className="al-link" onClick={onOpenChannelSettings}>
-                  Connect it in Channel settings
+                  Connect it in Notifications
                 </button>
               </p>
             )}
@@ -481,7 +481,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       <strong>custom destinations</strong>
     ) : (
       <>
-        the <strong>{selectedSet?.name ?? 'Default'}</strong> Channel
+        the <strong>{selectedSet?.name ?? 'Default'}</strong> group
       </>
     );
 
