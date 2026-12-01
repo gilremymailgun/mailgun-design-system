@@ -24,6 +24,7 @@ import {
   conditionSentence,
   defaultConfig,
   typeById,
+  SUBACCOUNT_LIMITS,
 } from './data';
 import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId, WatchId } from './data';
 import { useSlackConnection } from './useSlackConnection';
@@ -351,7 +352,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               </>
             )}
           </p>
-          <p className="al-help">A subaccount only triggers this alert once it has a monthly limit.</p>
+          {renderSubaccountLimits()}
         </CardSection>
       );
     }
@@ -483,6 +484,39 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         the <strong>{selectedSet?.name ?? 'Default'}</strong> Channel
       </>
     );
+
+  const renderSubaccountLimits = () => {
+    const withLimit = SUBACCOUNT_LIMITS.filter((x) => x.limit !== null).length;
+    const total = SUBACCOUNT_LIMITS.length;
+    return (
+      <div className="al-sublimits" data-state={withLimit === 0 ? 'none' : 'some'}>
+        <div className="al-sublimits__head">
+          <p className="al-sublimits__title">
+            <strong>
+              {withLimit} of {total} subaccounts
+            </strong>{' '}
+            {withLimit === 1 ? 'has' : 'have'} a monthly limit
+          </p>
+          <button type="button" className="al-link al-link--bold" onClick={() => undefined}>
+            Edit subaccount limits
+          </button>
+        </div>
+        <p className="al-help">
+          {withLimit === 0
+            ? 'No alert will be triggered until at least one subaccount has a monthly limit.'
+            : 'Only subaccounts with a monthly limit can trigger this alert.'}
+        </p>
+        <ul className="al-sublimits__list">
+          {SUBACCOUNT_LIMITS.map((x) => (
+            <li key={x.name} className="al-sublimits__row" data-on={x.limit !== null}>
+              <span className="al-sublimits__name">{x.name}</span>
+              <span className="al-sublimits__status">{x.limit !== null ? `${x.limit.toLocaleString('en-US')} emails / month · Will trigger` : 'No limit · Won’t trigger'}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
 
   const renderForm = () => (
     <div className="al-panel__body" ref={bodyRef}>
