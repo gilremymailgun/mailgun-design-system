@@ -180,7 +180,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       <li key={t.id}>
         <button type="button" className="al-type" aria-disabled={added || undefined} onClick={() => !added && pickType(t.id)}>
           <span className="al-type__icon" data-group={t.group} aria-hidden="true">
-            <GroupIcon group={t.group} />
+            <GroupIcon group={t.group} typeId={t.id} />
           </span>
           <span className="al-type__text">
             <span className="al-type__name">{t.name}</span>
@@ -518,7 +518,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           </button>
           <button type="button" className="al-type al-type--selected" onClick={() => setStep('pick')} aria-label={`Alert type: ${t.name}. Change alert type`}>
             <span className="al-type__icon" data-group={t.group} aria-hidden="true">
-              <GroupIcon group={t.group} />
+              <GroupIcon group={t.group} typeId={t.id} />
             </span>
             <span className="al-type__text">
               <span className="al-type__name">{t.name}</span>
@@ -658,8 +658,12 @@ const GROUP_PATHS: Record<GroupId, string> = {
   Insights: 'M9 2.5l1.6 4.4 4.4 1.6-4.4 1.6L9 14.5 7.4 10.1 3 8.5l4.4-1.6z',
 };
 
-const GroupIcon = ({ group }: { group: GroupId }) => (
+// Google alert types get a "G" glyph drawn in the same 18px line style as the group icons.
+const GOOGLE_G_PATH = 'M14.8 7.2A6 6 0 1 0 15 9H9.5';
+const GOOGLE_TYPES: TypeId[] = ['pmdom', 'pmfbl'];
+
+const GroupIcon = ({ group, typeId }: { group: GroupId; typeId?: TypeId }) => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d={GROUP_PATHS[group]} />
+    <path d={typeId && GOOGLE_TYPES.includes(typeId) ? GOOGLE_G_PATH : GROUP_PATHS[group]} />
   </svg>
 );
