@@ -246,3 +246,32 @@
 
 /* Condition text is a full sentence: let it wrap instead of widening the table. */
 .al-cond { display: block; white-space: normal; min-width: 220px; max-width: 340px; }
+
+/* ---- Step 1: searchable list of alert types ---- */
+.al-panel__body--pick { gap: 0; }
+.al-psearch { display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #9ea9b0; border-radius: 4px; background: #fff; }
+.al-psearch:focus-within { border-color: #1454a8; box-shadow: 0 0 0 1px #1454a8; }
+.al-psearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #272f36; }
+.al-psearch input::placeholder { color: #626c73; }
+.al-gchips { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
+.al-gchips::-webkit-scrollbar { display: none; }
+.al-gchip { flex: none; height: 28px; padding: 0 12px; border: 1px solid #dce2e5; border-radius: 14px; background: #fff; font: inherit; font-size: 13px; color: #272f36; cursor: pointer; }
+.al-gchip:hover { background: #eef3fa; }
+.al-gchip[aria-pressed="true"] { background: #1454a8; border-color: #1454a8; color: #fff; }
+.al-gchip:focus-visible, .al-type:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
+.al-types { margin: 8px 0 0; padding: 0; list-style: none; }
+.al-types > li + li { border-top: 1px solid #eef1f3; }
+.al-type { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 8px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; color: #272f36; cursor: pointer; }
+.al-type:hover { background: #eef3fa; }
+.al-type[aria-disabled="true"] { cursor: default; opacity: .6; }
+.al-type[aria-disabled="true"]:hover { background: none; }
+.al-type__icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--ref-color-neutral-200); }
+.al-type__icon[data-group="Sending"] { background: var(--ref-color-ocean-200); }
+.al-type__icon[data-group="Usage"] { background: var(--ref-color-honey-200); }
+.al-type__icon[data-group="Reputation"] { background: var(--ref-color-pumpkin-200); }
+.al-type__icon[data-group="Insights"] { background: var(--ref-color-raspberry-200); }
+.al-type__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.al-type__name { font-size: 14px; line-height: 20px; font-weight: 500; }
+.al-type__desc { font-size: 13px; line-height: 18px; color: #626c73; }
+.al-type__meta { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #626c73; }
+.al-types__empty { margin: 0; padding: 32px 8px; text-align: center; color: #626c73; }

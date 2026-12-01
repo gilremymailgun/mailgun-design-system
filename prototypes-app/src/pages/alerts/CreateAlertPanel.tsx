@@ -25,7 +25,7 @@ import {
   defaultConfig,
   typeById,
 } from './data';
-import type { Alert, AlertConfig, ChannelSet, EventMode, Preset, MetricId, PeriodId, TypeId, WatchId } from './data';
+import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId, WatchId } from './data';
 import { useSlackConnection } from './useSlackConnection';
 import { CardSection, FormField, MultiSelect, PercentInput, RadioGroup, Select, Switch, TextInput } from './controls';
 
@@ -110,6 +110,8 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined), ...preset, config: { ...preset.config, watch: [...preset.config.watch], limits: [...preset.config.limits] } } : draftFrom(initial)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [pickQuery, setPickQuery] = useState('');
+  const [pickGroup, setPickGroup] = useState<'All' | GroupId>('All');
   const [slackOn] = useSlackConnection();
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -172,35 +174,55 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
   /* ---------------- Step 1: picker ---------------- */
 
-  const renderPicker = () => (
-    <div className="al-panel__body al-panel__body--pick" ref={bodyRef}>
-      {GROUPS.map((g) => (
-        <CardSection key={g} title={g}>
-          {ALERT_TYPES.filter((t) => t.group === g).map((t) => {
+  const renderPicker = () => {
+    const q = pickQuery.trim().toLowerCase();
+    const list = ALERT_TYPES.filter(
+      (t) => (pickGroup === 'All' || t.group === pickGroup) && (q === '' || `${t.name} ${t.desc} ${t.keywords ?? ''}`.toLowerCase().includes(q)),
+    );
+    return (
+      <div className="al-panel__body al-panel__body--pick" ref={bodyRef}>
+        <div className="al-psearch">
+          <Icon name="ui/search-gen2" />
+          <input type="text" value={pickQuery} placeholder="Search alert types" aria-label="Search alert types" onChange={(e) => setPickQuery(e.target.value)} />
+        </div>
+        <div className="al-gchips" role="group" aria-label="Category">
+          {(['All', ...GROUPS] as const).map((g) => (
+            <button key={g} type="button" className="al-gchip" aria-pressed={pickGroup === g} onClick={() => setPickGroup(g)}>
+              {g === 'Placement and validation' ? 'Placement' : g}
+            </button>
+          ))}
+        </div>
+        <ul className="al-types">
+          {list.map((t) => {
             const added = SINGLE_TYPES.includes(t.id) && takenTypes.includes(t.id);
             return (
-              <div className="al-pick-row" key={t.id}>
-                <div className="al-pick-row__text">
-                  <p className="al-pick-row__name">{t.name}</p>
-                  <p className="al-pick-row__desc">{t.desc}</p>
-                </div>
-                <Button
-                  hierarchy="secondary-dark"
-                  size="small"
-                  className="al-add"
-                  disabled={added}
-                  onClick={() => pickType(t.id)}
-                >
-                  {added ? 'Created' : 'Create'}
-                  <span className="al-sr"> {t.name}</span>
-                </Button>
-              </div>
+              <li key={t.id}>
+                <button type="button" className="al-type" aria-disabled={added || undefined} onClick={() => !added && pickType(t.id)}>
+                  <span className="al-type__icon" data-group={t.group} aria-hidden="true">
+                    <GroupIcon group={t.group} />
+                  </span>
+                  <span className="al-type__text">
+                    <span className="al-type__name">{t.name}</span>
+                    <span className="al-type__desc">{t.desc}</span>
+                  </span>
+                  {added ? (
+                    <span className="al-type__meta">
+                      <Icon name="navigate/check-small-gen2" /> Created
+                    </span>
+                  ) : (
+                    <span className="al-type__meta" aria-hidden="true">
+                      <Icon name="navigate/chevron-right-gen2" />
+                    </span>
+                  )}
+                </button>
+              </li>
             );
           })}
-        </CardSection>
-      ))}
-    </div>
-  );
+        </ul>
+        {list.length === 0 && <p className="al-types__empty">{`No alert types match “${pickQuery.trim()}”.`}</p>}
+      </div>
+    );
+  };
 
   /* ---------------- Step 2: form ---------------- */
 
@@ -509,13 +531,9 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             <Button hierarchy="secondary" onClick={onClose}>
               Cancel
             </Button>
-            {step === 'form' ? (
+            {step === 'form' && (
               <Button hierarchy="primary" onClick={save}>
                 {mode === 'edit' ? 'Save changes' : 'Create alerts'}
-              </Button>
-            ) : (
-              <Button hierarchy="primary" disabled>
-                Create alerts
               </Button>
             )}
           </div>
@@ -582,3 +600,19 @@ const EmailChips = ({ emails, onChange }: EmailChipsProps) => {
     </FormField>
   );
 };
+
+/* ---------------- Alert group icons (step 1) ---------------- */
+
+const GROUP_PATHS: Record<GroupId, string> = {
+  Sending: 'M3 9.5L16 3l-4 13-3-5.5z M9 10.5L16 3',
+  Usage: 'M3 13a6 6 0 0 1 12 0 M9 13l3-4',
+  Reputation: 'M9 2.5l5.5 2v4.2c0 3.3-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.5-5.5-6.8V4.5z',
+  'Placement and validation': 'M2.5 9.5l2-5.5h9l2 5.5v4.5h-13z M2.5 9.5h4l1 2h3l1-2h4',
+  Insights: 'M9 2.5l1.6 4.4 4.4 1.6-4.4 1.6L9 14.5 7.4 10.1 3 8.5l4.4-1.6z',
+};
+
+const GroupIcon = ({ group }: { group: GroupId }) => (
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d={GROUP_PATHS[group]} />
+  </svg>
+);
