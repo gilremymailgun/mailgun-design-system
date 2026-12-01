@@ -486,16 +486,32 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
   const renderForm = () => (
     <div className="al-panel__body" ref={bodyRef}>
-      <FormField label="Alert type" htmlFor="typeRow">
-        <div className="al-input al-typerow" id="typeRow">
-          <span>{t.name}</span>
-          {mode === 'create' && (
-            <button type="button" className="al-link al-link--bold" onClick={() => setStep('pick')}>
-              Change
-            </button>
-          )}
-        </div>
-      </FormField>
+      {mode === 'create' ? (
+        <>
+          <button type="button" className="al-link al-link--bold al-back al-back--icon" onClick={() => setStep('pick')}>
+            <Icon name="navigate/chevron-left-gen2" />
+            Back
+          </button>
+          <button type="button" className="al-type al-type--selected" onClick={() => setStep('pick')} aria-label={`Alert type: ${t.name}. Change alert type`}>
+            <span className="al-type__icon" data-group={t.group} aria-hidden="true">
+              <GroupIcon group={t.group} />
+            </span>
+            <span className="al-type__text">
+              <span className="al-type__name">{t.name}</span>
+              <span className="al-type__desc">{t.desc}</span>
+            </span>
+            <span className="al-type__meta" aria-hidden="true">
+              <Icon name="ui/pencil-gen2" />
+            </span>
+          </button>
+        </>
+      ) : (
+        <FormField label="Alert type" htmlFor="typeRow">
+          <div className="al-input al-typerow" id="typeRow">
+            <span>{t.name}</span>
+          </div>
+        </FormField>
+      )}
       <FormField label="Alert name" htmlFor="name" error={shown('name')}>
         <div data-field="name">
           <TextInput
