@@ -163,7 +163,7 @@ export const AlertsPage = () => {
           ]}
           rowActions={(a) => [
             { label: 'Edit', onSelect: () => setPanel({ mode: 'edit', alert: a }) },
-            { label: a.enabled ? 'Turn off' : 'Turn on', onSelect: () => { toggle(a.id, !a.enabled); flash(`${a.name} is ${a.enabled ? 'paused' : 'active'}.`); } },
+            { label: a.enabled ? 'Pause' : 'Resume', onSelect: () => { toggle(a.id, !a.enabled); flash(`${a.name} is ${a.enabled ? 'paused' : 'active again'}.`); } },
             { label: 'Delete', onSelect: () => remove(a.id) },
           ]}
           empty={
