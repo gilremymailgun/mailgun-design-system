@@ -237,3 +237,10 @@ export const STARTER_ALERTS: Preset[] = [
   { typeId: 'rate', name: 'High hard bounce rate', config: { ...defaultConfig('rate'), metric: 'hard', value: METRICS.hard.def } },
   { typeId: 'domain', name: typeById('domain').name, config: defaultConfig('domain') },
 ];
+
+/** Subaccounts and their monthly sending limit (null = no limit set). Prototype data: none have a limit yet. */
+export const SUBACCOUNT_LIMITS: { name: string; limit: number | null }[] = [
+  { name: 'Marketing', limit: null },
+  { name: 'Support', limit: null },
+  { name: 'Billing EU', limit: null },
+];
