@@ -253,13 +253,10 @@
 .al-psearch:focus-within { border-color: #1454a8; box-shadow: 0 0 0 1px #1454a8; }
 .al-psearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #272f36; }
 .al-psearch input::placeholder { color: #626c73; }
-.al-gchips { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
-.al-gchips::-webkit-scrollbar { display: none; }
-.al-gchip { flex: none; height: 28px; padding: 0 12px; border: 1px solid #dce2e5; border-radius: 14px; background: #fff; font: inherit; font-size: 13px; color: #272f36; cursor: pointer; }
-.al-gchip:hover { background: #eef3fa; }
-.al-gchip[aria-pressed="true"] { background: #1454a8; border-color: #1454a8; color: #fff; }
-.al-gchip:focus-visible, .al-type:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
-.al-types { margin: 8px 0 0; padding: 0; list-style: none; }
+/* section labels */
+.al-plabel { margin: 16px 8px 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #626c73; }
+.al-type:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
+.al-types { margin: 0; padding: 0; list-style: none; }
 .al-types > li + li { border-top: 1px solid #eef1f3; }
 .al-type { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 8px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; color: #272f36; cursor: pointer; }
 .al-type:hover { background: #eef3fa; }
