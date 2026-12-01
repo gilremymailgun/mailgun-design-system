@@ -180,7 +180,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       <li key={t.id}>
         <button type="button" className="al-type" aria-disabled={added || undefined} onClick={() => !added && pickType(t.id)}>
           <span className="al-type__icon" data-group={t.group} aria-hidden="true">
-            <GroupIcon group={t.group} />
+            <GroupIcon group={t.group} typeId={t.id} />
           </span>
           <span className="al-type__text">
             <span className="al-type__name">{t.name}</span>
@@ -518,7 +518,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           </button>
           <button type="button" className="al-type al-type--selected" onClick={() => setStep('pick')} aria-label={`Alert type: ${t.name}. Change alert type`}>
             <span className="al-type__icon" data-group={t.group} aria-hidden="true">
-              <GroupIcon group={t.group} />
+              <GroupIcon group={t.group} typeId={t.id} />
             </span>
             <span className="al-type__text">
               <span className="al-type__name">{t.name}</span>
@@ -658,8 +658,12 @@ const GROUP_PATHS: Record<GroupId, string> = {
   Insights: 'M9 2.5l1.6 4.4 4.4 1.6-4.4 1.6L9 14.5 7.4 10.1 3 8.5l4.4-1.6z',
 };
 
-const GroupIcon = ({ group }: { group: GroupId }) => (
+// Email validation types get an envelope-with-check glyph, in the same 18px line style as the group icons.
+const VALIDATION_PATH = 'M9.5 12.5H3.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V9 M2.8 4.8L8.5 9l5.7-4.2 M11 13.8l1.8 1.8 3.2-3.6';
+const TYPE_PATHS: Partial<Record<TypeId, string>> = { bulk: VALIDATION_PATH, preview: VALIDATION_PATH };
+
+const GroupIcon = ({ group, typeId }: { group: GroupId; typeId?: TypeId }) => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d={GROUP_PATHS[group]} />
+    <path d={(typeId && TYPE_PATHS[typeId]) || GROUP_PATHS[group]} />
   </svg>
 );
