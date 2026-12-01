@@ -111,7 +111,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const [pickQuery, setPickQuery] = useState('');
-  const [pickGroup, setPickGroup] = useState<'All' | GroupId>('All');
   const [slackOn] = useSlackConnection();
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -174,52 +173,57 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
   /* ---------------- Step 1: picker ---------------- */
 
+  const renderPickRow = (t: (typeof ALERT_TYPES)[number]) => {
+    const added = SINGLE_TYPES.includes(t.id) && takenTypes.includes(t.id);
+    return (
+      <li key={t.id}>
+        <button type="button" className="al-type" aria-disabled={added || undefined} onClick={() => !added && pickType(t.id)}>
+          <span className="al-type__icon" data-group={t.group} aria-hidden="true">
+            <GroupIcon group={t.group} />
+          </span>
+          <span className="al-type__text">
+            <span className="al-type__name">{t.name}</span>
+            <span className="al-type__desc">{t.desc}</span>
+          </span>
+          {added ? (
+            <span className="al-type__meta">
+              <Icon name="navigate/check-small-gen2" /> Created
+            </span>
+          ) : (
+            <span className="al-type__meta" aria-hidden="true">
+              <Icon name="navigate/chevron-right-gen2" />
+            </span>
+          )}
+        </button>
+      </li>
+    );
+  };
+
   const renderPicker = () => {
     const q = pickQuery.trim().toLowerCase();
-    const list = ALERT_TYPES.filter(
-      (t) => (pickGroup === 'All' || t.group === pickGroup) && (q === '' || `${t.name} ${t.desc} ${t.keywords ?? ''}`.toLowerCase().includes(q)),
-    );
+    const matches = ALERT_TYPES.filter((t) => `${t.name} ${t.desc} ${t.keywords ?? ''}`.toLowerCase().includes(q));
+    const recommended = RECOMMENDED_TYPES.map((id) => typeById(id));
+    const more = ALERT_TYPES.filter((t) => !RECOMMENDED_TYPES.includes(t.id));
     return (
       <div className="al-panel__body al-panel__body--pick" ref={bodyRef}>
         <div className="al-psearch">
           <Icon name="ui/search-gen2" />
           <input type="text" value={pickQuery} placeholder="Search alert types" aria-label="Search alert types" onChange={(e) => setPickQuery(e.target.value)} />
         </div>
-        <div className="al-gchips" role="group" aria-label="Category">
-          {(['All', ...GROUPS] as const).map((g) => (
-            <button key={g} type="button" className="al-gchip" aria-pressed={pickGroup === g} onClick={() => setPickGroup(g)}>
-              {g === 'Placement and validation' ? 'Placement' : g}
-            </button>
-          ))}
-        </div>
-        <ul className="al-types">
-          {list.map((t) => {
-            const added = SINGLE_TYPES.includes(t.id) && takenTypes.includes(t.id);
-            return (
-              <li key={t.id}>
-                <button type="button" className="al-type" aria-disabled={added || undefined} onClick={() => !added && pickType(t.id)}>
-                  <span className="al-type__icon" data-group={t.group} aria-hidden="true">
-                    <GroupIcon group={t.group} />
-                  </span>
-                  <span className="al-type__text">
-                    <span className="al-type__name">{t.name}</span>
-                    <span className="al-type__desc">{t.desc}</span>
-                  </span>
-                  {added ? (
-                    <span className="al-type__meta">
-                      <Icon name="navigate/check-small-gen2" /> Created
-                    </span>
-                  ) : (
-                    <span className="al-type__meta" aria-hidden="true">
-                      <Icon name="navigate/chevron-right-gen2" />
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {list.length === 0 && <p className="al-types__empty">{`No alert types match “${pickQuery.trim()}”.`}</p>}
+        {q === '' ? (
+          <>
+            <h2 className="al-plabel">Recommended</h2>
+            <ul className="al-types">{recommended.map(renderPickRow)}</ul>
+            <h2 className="al-plabel">More alert types</h2>
+            <ul className="al-types">{more.map(renderPickRow)}</ul>
+          </>
+        ) : (
+          <>
+            <h2 className="al-plabel">{matches.length === 1 ? '1 result' : `${matches.length} results`}</h2>
+            <ul className="al-types">{matches.map(renderPickRow)}</ul>
+            {matches.length === 0 && <p className="al-types__empty">{`No alert types match “${pickQuery.trim()}”.`}</p>}
+          </>
+        )}
       </div>
     );
   };
@@ -600,6 +604,9 @@ const EmailChips = ({ emails, onChange }: EmailChipsProps) => {
     </FormField>
   );
 };
+
+/** Shown first in step 1. */
+const RECOMMENDED_TYPES: TypeId[] = ['rate', 'domain', 'limit'];
 
 /* ---------------- Alert group icons (step 1) ---------------- */
 
