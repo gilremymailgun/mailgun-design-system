@@ -244,13 +244,5 @@
 .al-key__confirm { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #dce2e5; border-radius: 4px; background: #f7f9fa; }
 .al-key__confirm-actions { display: flex; gap: 8px; }
 
-/* ---- Type badges (Figma Mailgun/Badge colors) ---- */
-.al-badge { color: var(--sys-color-basic-pure-inverted); border: 0; }
-.al-badge--ocean { background: var(--ref-color-ocean-200); }
-.al-badge--honey { background: var(--ref-color-honey-200); }
-.al-badge--pumpkin { background: var(--ref-color-pumpkin-200); }
-.al-badge--neutral { background: var(--ref-color-neutral-200); }
-.al-badge--raspberry { background: var(--ref-color-raspberry-200); }
-
 /* Condition text is a full sentence: let it wrap instead of widening the table. */
 .al-cond { display: block; white-space: normal; min-width: 220px; max-width: 340px; }
