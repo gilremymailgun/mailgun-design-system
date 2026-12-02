@@ -91,7 +91,7 @@ const validate = (d: Draft): Problem[] => {
     else if (new Set(filled.map(num)).size !== filled.length) p.push({ key: 'limits', message: 'Values must be different.' });
   }
   if (d.channelId === CUSTOM_CHANNEL && d.custom.emails.length === 0 && d.custom.slack.length === 0 && d.custom.webhook.trim() === '')
-    p.push({ key: 'custom', message: 'Add at least one destination.' });
+    p.push({ key: 'custom', message: 'Add at least one recipient.' });
   if (d.channelId === CUSTOM_CHANNEL && d.custom.webhook.trim() !== '' && !/^https?:\/\//i.test(d.custom.webhook.trim()))
     p.push({ key: 'webhook', message: 'Enter a URL that starts with https://.' });
   return p;
@@ -478,7 +478,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
   const who =
     draft.channelId === CUSTOM_CHANNEL ? (
-      <strong>custom destinations</strong>
+      <strong>custom recipients</strong>
     ) : (
       <>
         the <strong>{selectedSet?.name ?? 'Default'}</strong> group
