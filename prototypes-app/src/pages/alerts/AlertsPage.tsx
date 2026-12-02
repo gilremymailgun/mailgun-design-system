@@ -8,6 +8,7 @@ import { accountMenuWithAlerts } from './accountMenu';
 import {
   ALERT_TYPES,
   CHANNEL_SETS,
+  DEFAULT_CHANNEL,
   STARTER_ALERTS,
   channelName,
   conditionShort,
@@ -226,10 +227,11 @@ export const AlertsPage = () => {
           alerts={alerts}
           onChange={setSets}
           onClose={() => setChannelsOpen(false)}
-          onOpenAlert={(a) => {
-            setChannelsOpen(false);
-            setPanel({ mode: 'edit', alert: a });
-          }}
+          onAssign={(setId, ids) =>
+            setAlerts((list) =>
+              list.map((a) => (ids.includes(a.id) ? { ...a, channelId: setId } : a.channelId === setId ? { ...a, channelId: DEFAULT_CHANNEL } : a)),
+            )
+          }
         />}
 
       {toast && (

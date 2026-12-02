@@ -5,6 +5,7 @@ import { DEFAULT_CHANNEL, SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destin
 import type { Alert, ChannelSet } from './data';
 import { CardSection, FormField, MultiSelect, OverflowMenu, TextInput } from './controls';
 import { useSlackConnection } from './useSlackConnection';
+import { AlertPicker } from './AlertPicker';
 import { Icon } from '@ds/icons/Icon';
 
 /* Manage Notifications in a side panel: a list of groups, then an edit / create form. */
@@ -14,8 +15,8 @@ interface Props {
   alerts: Alert[];
   onChange: (sets: ChannelSet[]) => void;
   onClose: () => void;
-  /** Opens an alert that uses a group; the host closes this panel. */
-  onOpenAlert: (alert: Alert) => void;
+  /** Sets which alerts use a group: listed alerts move to it, others that used it fall back to the Default group. */
+  onAssign: (setId: string, alertIds: string[]) => void;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,7 +24,7 @@ const URL_RE = /^https?:\/\/\S+$/i;
 
 type View = { kind: 'list' } | { kind: 'form'; id: string | null };
 
-export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAlert }: Props) => {
+export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onAssign }: Props) => {
   const [view, setView] = useState<View>({ kind: 'list' });
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
               <h1>Notifications</h1>
             </header>
             <div className="al-panel__body">
-              <p className="al-help al-help--lead">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once. Alerts use the Default group unless you choose another.</p>
+              <p className="al-help al-help--lead">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once.</p>
               <CardSection
                 title="Groups"
                 action={
@@ -84,10 +85,11 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
             key={view.id ?? 'new'}
             existing={view.id ? sets.find((s) => s.id === view.id) : undefined}
             taken={sets.filter((s) => s.id !== view.id).map((s) => s.name.toLowerCase())}
-            usedBy={view.id ? usedBy(view.id) : []}
-            onOpenAlert={onOpenAlert}
+            alerts={alerts}
+            sets={sets}
             onBack={() => setView({ kind: 'list' })}
-            onSave={(set) => {
+            onSave={(set, alertIds) => {
+              onAssign(set.id, alertIds);
               onChange(view.id ? sets.map((s) => (s.id === set.id ? set : s)) : [...sets, set]);
               setView({ kind: 'list' });
             }}
@@ -109,14 +111,15 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
 interface FormProps {
   existing?: ChannelSet;
   taken: string[];
-  usedBy: Alert[];
-  onOpenAlert: (alert: Alert) => void;
+  alerts: Alert[];
+  sets: ChannelSet[];
   onBack: () => void;
-  onSave: (set: ChannelSet) => void;
+  onSave: (set: ChannelSet, alertIds: string[]) => void;
   onDelete?: () => void;
 }
 
-const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onDelete }: FormProps) => {
+const ChannelForm = ({ existing, taken, alerts, sets, onBack, onSave, onDelete }: FormProps) => {
+  const [alertIds, setAlertIds] = useState<string[]>(() => (existing ? alerts.filter((a) => a.channelId === existing.id).map((a) => a.id) : []));
   const [name, setName] = useState(existing?.name ?? '');
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
@@ -167,7 +170,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
   const save = () => {
     setSubmitted(true);
     if (nameErr || emptyErr) return;
-    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined });
+    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined }, alertIds);
   };
 
   return (
@@ -301,21 +304,13 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
         )}
 
         {existing && (
-          <div className="al-summary">
-            <p className="al-summary__title">Used by</p>
-            <p className="al-summary__text">
-              {usedBy.length === 0
-                ? 'No alerts use this group yet.'
-                : usedBy.map((a, i) => (
-                    <span key={a.id}>
-                      {i > 0 && ', '}
-                      <button type="button" className="al-link" onClick={() => onOpenAlert(a)}>
-                        {a.name}
-                      </button>
-                    </span>
-                  ))}
-            </p>
-          </div>
+          <AlertPicker
+            alerts={alerts}
+            value={alertIds}
+            groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
+            locked={isDefault ? (a) => a.channelId === existing.id : undefined}
+            onApply={setAlertIds}
+          />
         )}
       </div>
       <footer className="al-panel__foot">
