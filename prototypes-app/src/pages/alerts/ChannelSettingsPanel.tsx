@@ -38,6 +38,11 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
   }, [onClose]);
 
   const usedBy = (id: string) => alerts.filter((a) => a.channelId === id);
+  /** Deleting a group sends the alerts that used it back to the default group. */
+  const deleteSet = (id: string) => {
+    onAssign(defaultId, [...usedBy(defaultId), ...usedBy(id)].map((a) => a.id));
+    onChange(sets.filter((x) => x.id !== id));
+  };
 
   return (
     <div className="al-overlay al-overlay--top" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -76,9 +81,14 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                         onApply={(ids) => onAssign(s.id, ids)}
                       />
                     </div>
-                    <Button hierarchy="secondary-dark" size="small" className="al-add" onClick={() => setView({ kind: 'form', id: s.id })}>
-                      Edit<span className="al-sr"> {s.name}</span>
-                    </Button>
+                    <OverflowMenu
+                      label={`More actions for ${s.name}`}
+                      items={[
+                        { label: 'Edit', onSelect: () => setView({ kind: 'form', id: s.id }) },
+                        ...(s.id !== defaultId ? [{ label: 'Make default', onSelect: () => onDefaultChange(s.id) }] : []),
+                        ...(s.id !== defaultId ? [{ label: 'Delete', danger: true, onSelect: () => deleteSet(s.id) }] : []),
+                      ]}
+                    />
                   </div>
                 ))}
               </CardSection>
