@@ -18,9 +18,11 @@ interface Props {
   /** Hover text explaining why a checkbox is disabled. */
   lockedReason?: string;
   onApply: (ids: string[]) => void;
+  /** Inline form for list rows: the whole trigger reads "Used by 3 alerts". */
+  compact?: boolean;
 }
 
-export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, onApply }: Props) => {
+export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, onApply, compact }: Props) => {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(value);
   const [query, setQuery] = useState('');
@@ -64,11 +66,16 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
   const selectAll = () => setDraft((d) => Array.from(new Set([...d, ...visible.map((a) => a.id)])));
   const clear = () => setDraft((d) => d.filter((id) => alerts.some((a) => a.id === id && locked?.(a))));
 
-  const label = value.length === 0 ? 'No alerts' : `${value.length} ${value.length === 1 ? 'alert' : 'alerts'}`;
+  const count = `${value.length} ${value.length === 1 ? 'alert' : 'alerts'}`;
+  const label = compact ? `Used by ${count}` : value.length === 0 ? 'No alerts' : count;
 
   return (
-    <div className="al-picker" ref={ref}>
-      <span className="al-picker__label">Used by:</span>{' '}
+    <div className={`al-picker${compact ? ' al-picker--compact' : ''}`} ref={ref}>
+      {!compact && (
+        <>
+          <span className="al-picker__label">Used by:</span>{' '}
+        </>
+      )}
       <button type="button" className="al-link al-picker__trigger" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => (open ? close() : openMenu())}>
         {label}
         <Icon name={open ? 'navigate/chevron-up-gen2' : 'navigate/chevron-down-gen2'} />
