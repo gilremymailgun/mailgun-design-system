@@ -295,3 +295,19 @@
 .al-chips, .al-dest__row dd { min-width: 0; max-width: 100%; }
 .al-chips .mg-tag, .al-dest__row .mg-tag { max-width: 100%; height: auto; min-height: 22px; white-space: normal; overflow-wrap: anywhere; text-align: left; justify-content: flex-start; align-items: flex-start; padding-block: 0; }
 .al-chips .mg-tag__remove, .al-dest__row .mg-tag__remove { flex-shrink: 0; }
+
+/* ---- "Used by" dropdown with checkboxes ---- */
+.al-picker { position: relative; font-size: 14px; line-height: 20px; padding: 0 2px; }
+.al-picker__label { font-weight: 700; }
+.al-picker__trigger { display: inline-flex; align-items: center; gap: 2px; }
+.al-picker__panel { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); display: flex; flex-direction: column; background: #fff; border: 1px solid #dce2e5; border-radius: 8px; box-shadow: 0 6px 20px rgba(39, 47, 54, 0.16); }
+.al-picker__search { margin: 12px 12px 0; padding: 8px 12px; font: inherit; border: 1px solid #1454a8; border-radius: 6px; box-sizing: border-box; width: calc(100% - 24px); }
+.al-picker__bulk { display: flex; gap: 8px; padding: 12px; }
+.al-picker__list { list-style: none; margin: 0; padding: 0 12px; max-height: 220px; overflow-y: auto; border-top: 1px solid #eef1f3; }
+.al-picker__item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; cursor: pointer; }
+.al-picker__item input { margin-top: 3px; accent-color: #1454a8; }
+.al-picker__text { display: flex; flex-direction: column; min-width: 0; }
+.al-picker__name { font-weight: 700; overflow-wrap: anywhere; }
+.al-picker__meta { color: #626c73; font-size: 13px; }
+.al-picker__empty { padding: 12px 0; color: #626c73; }
+.al-picker__foot { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eef1f3; }
