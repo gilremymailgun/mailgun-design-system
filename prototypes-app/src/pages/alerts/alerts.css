@@ -335,3 +335,5 @@
 .al-pick-row__meta .al-pick-row__desc { font-size: 13px; line-height: 20px; }
 .al-pick-row__meta .al-picker { position: static; margin-top: 0; }
 .al-picker--compact .al-picker__panel { left: 0; right: 0; top: calc(100% + 4px); }
+
+.al-panel__actions { margin-left: auto; }

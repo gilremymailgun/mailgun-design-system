@@ -8,7 +8,7 @@ import { useSlackConnection } from './useSlackConnection';
 import { AlertPicker } from './AlertPicker';
 import { Icon } from '@ds/icons/Icon';
 
-/* Manage Notifications in a side panel: a list of groups, then an edit / create form. */
+/* Manage Notification groups in a side panel: a list of groups, then an edit / create form. */
 
 interface Props {
   sets: ChannelSet[];
@@ -46,11 +46,11 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
 
   return (
     <div className="al-overlay al-overlay--top" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Notifications">
+      <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Notification groups">
         {view.kind === 'list' ? (
           <>
             <header className="al-panel__head">
-              <h1>Notifications</h1>
+              <h1>Notification groups</h1>
             </header>
             <div className="al-panel__body">
               <p className="al-help al-help--lead">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once.</p>
@@ -58,7 +58,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                 title="Groups"
                 action={
                   <Button hierarchy="secondary-dark" size="small" onClick={() => setView({ kind: 'form', id: null })}>
-                    New group
+                    Create group
                   </Button>
                 }
               >
@@ -212,11 +212,11 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
   return (
     <>
       <header className="al-panel__head">
-        <h1>{existing ? existing.name : 'New group'}</h1>
+        <h1>{existing ? existing.name : 'Create group'}</h1>
       </header>
       <div className="al-panel__body">
         <button type="button" className="al-link al-link--bold al-back" onClick={onBack}>
-          Back to Notifications
+          Back to Notification groups
         </button>
         <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
           <TextInput id="cs-name" value={name} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
