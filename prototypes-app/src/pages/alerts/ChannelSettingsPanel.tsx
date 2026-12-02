@@ -66,7 +66,9 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                   <div className="al-pick-row" key={s.id}>
                     <div className="al-pick-row__text">
                       <p className="al-pick-row__name">
-                        {s.name}
+                        <button type="button" className="al-link al-link--bold" onClick={() => setView({ kind: 'form', id: s.id })}>
+                          {s.name}
+                        </button>
                         {s.id === defaultId && <span className="al-default-tag">Default</span>}
                       </p>
                       <div className="al-pick-row__meta">
