@@ -126,7 +126,7 @@ export const AlertsPage = () => {
           toolbarActions={
             <>
               <Button hierarchy="secondary" onClick={() => setChannelsOpen(true)}>
-                Notification groups
+                Notifications
               </Button>
               <Button hierarchy="primary" onClick={() => setPanel({ mode: 'create' })}>
                 Create alert
@@ -174,7 +174,7 @@ export const AlertsPage = () => {
                 <h2 className="al-empty__title">You don’t have any alerts yet</h2>
                 <p className="al-empty__text">
                   Start by <button type="button" className="al-link" onClick={() => setPanel({ mode: 'create' })}>creating an alert</button> or{' '}
-                  choose where alert notifications are sent in <button type="button" className="al-link" onClick={() => setChannelsOpen(true)}>Notification groups</button>.
+                  choose where alert notifications are sent in <button type="button" className="al-link" onClick={() => setChannelsOpen(true)}>Notifications</button>.
                 </p>
                 <div className="al-suggest">
                   <p className="al-label">Recommended alerts</p>

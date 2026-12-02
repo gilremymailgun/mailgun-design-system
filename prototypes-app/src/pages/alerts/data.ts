@@ -77,12 +77,18 @@ export const LIMIT_REC = ['50', '75'];
 
 /* ---------------- Alert model ---------------- */
 
+/** One source type in an alert's filter. No values selected means all of that type. */
+export interface SourceFilter {
+  type: WatchId;
+  values: string[];
+}
+
 export interface AlertConfig {
   metric: MetricId;
   value: string;
   period: PeriodId;
-  watchType: WatchId;
-  watch: string[];
+  /** Source types the alert monitors (union), each with up to MAX_WATCH values. */
+  sources: SourceFilter[];
   event: EventMode;
   pmValue: string;
   limits: string[];
@@ -102,8 +108,7 @@ export const defaultConfig = (typeId: TypeId = 'rate'): AlertConfig => ({
   metric: 'complaint',
   value: METRICS.complaint.def,
   period: '1h',
-  watchType: 'domain',
-  watch: [],
+  sources: [{ type: 'domain', values: [] }],
   event: 'both',
   pmValue: typeId === 'pmdom' ? PM_REC.pmdom : PM_REC.pmfbl,
   limits: [...LIMIT_REC],
@@ -144,10 +149,16 @@ export const destinationCount = (c: ChannelSet): number => c.emails.length + c.s
 
 const lower = (s: string) => s.toLowerCase();
 
-export const scopeText = (cfg: AlertConfig): string => {
-  const w = WATCH[cfg.watchType];
-  return cfg.watch.length ? `${cfg.watch.length} ${cfg.watch.length === 1 ? lower(w.label) : w.plural}` : w.all;
-};
+const joinAnd = (parts: string[]): string =>
+  parts.length <= 2 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+
+export const scopeText = (cfg: AlertConfig): string =>
+  joinAnd(
+    cfg.sources.map((s) => {
+      const w = WATCH[s.type];
+      return s.values.length ? `${s.values.length} ${s.values.length === 1 ? (s.type === "ip" ? w.label : lower(w.label)) : w.plural}` : w.all;
+    }),
+  );
 
 const joinOr = (parts: string[]): string =>
   parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} or ${parts[parts.length - 1]}`;
@@ -212,9 +223,9 @@ export const conditionSentence = (typeId: TypeId, cfg: AlertConfig): string => {
 const cfg = (typeId: TypeId, patch: Partial<AlertConfig> = {}): AlertConfig => ({ ...defaultConfig(typeId), ...patch });
 
 export const SAMPLE_ALERTS: Alert[] = [
-  { id: 'a1', name: 'Complaints, marketing domains', typeId: 'rate', channelId: 'deliv', enabled: true, updated: 'Nov 24, 2026', config: cfg('rate', { metric: 'complaint', value: '0.06', watchType: 'domain', watch: ['news.acme.com', 'promo.acme.com'] }) },
+  { id: 'a1', name: 'Complaints, marketing domains', typeId: 'rate', channelId: 'deliv', enabled: true, updated: 'Nov 24, 2026', config: cfg('rate', { metric: 'complaint', value: '0.06', sources: [{ type: 'domain', values: ['news.acme.com', 'promo.acme.com'] }] }) },
   { id: 'a2', name: 'Hard bounces, all domains', typeId: 'rate', channelId: DEFAULT_CHANNEL, enabled: true, updated: 'Nov 20, 2026', config: cfg('rate', { metric: 'hard', value: '2', period: '24h' }) },
-  { id: 'a3', name: 'Temp fails, dedicated pool', typeId: 'rate', channelId: 'oncall', enabled: false, updated: 'Nov 12, 2026', config: cfg('rate', { metric: 'temp', value: '5', watchType: 'pool', watch: ['dedicated-eu'] }) },
+  { id: 'a3', name: 'Temp fails, dedicated pool', typeId: 'rate', channelId: 'oncall', enabled: false, updated: 'Nov 12, 2026', config: cfg('rate', { metric: 'temp', value: '5', sources: [{ type: 'pool', values: ['dedicated-eu'] }] }) },
   { id: 'a4', name: 'Domain blocklist', typeId: 'domain', channelId: DEFAULT_CHANNEL, enabled: true, updated: 'Oct 30, 2026', config: cfg('domain') },
   { id: 'a7', name: 'Google postmaster: Domain spam rate', typeId: 'pmdom', channelId: 'deliv', enabled: true, updated: 'Oct 18, 2026', config: cfg('pmdom') },
   { id: 'a8', name: 'Inbox placement: Seed list', typeId: 'seed', channelId: DEFAULT_CHANNEL, enabled: false, updated: 'Sep 29, 2026', config: cfg('seed') },
