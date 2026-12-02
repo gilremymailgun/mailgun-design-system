@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
-import { DEFAULT_CHANNEL, SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
+import { SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
 import { CardSection, FormField, MultiSelect, OverflowMenu, TextInput } from './controls';
 import { useSlackConnection } from './useSlackConnection';
@@ -15,16 +15,20 @@ interface Props {
   alerts: Alert[];
   onChange: (sets: ChannelSet[]) => void;
   onClose: () => void;
+  /** Group used by alerts that do not choose another. */
+  defaultId: string;
+  onDefaultChange: (id: string) => void;
   /** Sets which alerts use a group: listed alerts move to it, others that used it fall back to the Default group. */
   onAssign: (setId: string, alertIds: string[]) => void;
 }
 
+const LOCKED_REASON = 'Alerts stay in the default group until you move them to another group, or make another group the default.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
 
 type View = { kind: 'list' } | { kind: 'form'; id: string | null };
 
-export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onAssign }: Props) => {
+export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultId, onDefaultChange, onAssign }: Props) => {
   const [view, setView] = useState<View>({ kind: 'list' });
 
   useEffect(() => {
@@ -56,11 +60,21 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onAssign
                 {sets.map((s) => (
                   <div className="al-pick-row" key={s.id}>
                     <div className="al-pick-row__text">
-                      <p className="al-pick-row__name">{s.name}</p>
-                      <p className="al-pick-row__desc">
-                        {destinationCount(s)} {destinationCount(s) === 1 ? 'recipient' : 'recipients'}, used by {usedBy(s.id).length}{' '}
-                        {usedBy(s.id).length === 1 ? 'alert' : 'alerts'}
+                      <p className="al-pick-row__name">
+                        {s.name}
+                        {s.id === defaultId && <span className="al-default-tag">Default</span>}
                       </p>
+                      <p className="al-pick-row__desc">
+                        {destinationCount(s)} {destinationCount(s) === 1 ? 'recipient' : 'recipients'}
+                      </p>
+                      <AlertPicker
+                        alerts={alerts}
+                        value={usedBy(s.id).map((a) => a.id)}
+                        groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
+                        locked={s.id === defaultId ? (a) => a.channelId === s.id : undefined}
+                        lockedReason={LOCKED_REASON}
+                        onApply={(ids) => onAssign(s.id, ids)}
+                      />
                     </div>
                     <Button hierarchy="secondary-dark" size="small" className="al-add" onClick={() => setView({ kind: 'form', id: s.id })}>
                       Edit<span className="al-sr"> {s.name}</span>
@@ -87,14 +101,16 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onAssign
             taken={sets.filter((s) => s.id !== view.id).map((s) => s.name.toLowerCase())}
             alerts={alerts}
             sets={sets}
+            defaultId={defaultId}
             onBack={() => setView({ kind: 'list' })}
-            onSave={(set, alertIds) => {
+            onSave={(set, alertIds, makeDefault) => {
               onAssign(set.id, alertIds);
+              if (makeDefault) onDefaultChange(set.id);
               onChange(view.id ? sets.map((s) => (s.id === set.id ? set : s)) : [...sets, set]);
               setView({ kind: 'list' });
             }}
             onDelete={
-              view.id && view.id !== DEFAULT_CHANNEL && usedBy(view.id).length === 0
+              view.id && view.id !== defaultId && usedBy(view.id).length === 0
                 ? () => {
                     onChange(sets.filter((s) => s.id !== view.id));
                     setView({ kind: 'list' });
@@ -113,12 +129,14 @@ interface FormProps {
   taken: string[];
   alerts: Alert[];
   sets: ChannelSet[];
+  defaultId: string;
   onBack: () => void;
-  onSave: (set: ChannelSet, alertIds: string[]) => void;
+  onSave: (set: ChannelSet, alertIds: string[], makeDefault: boolean) => void;
   onDelete?: () => void;
 }
 
-const ChannelForm = ({ existing, taken, alerts, sets, onBack, onSave, onDelete }: FormProps) => {
+const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave, onDelete }: FormProps) => {
+  const [makeDefault, setMakeDefault] = useState(false);
   const [alertIds, setAlertIds] = useState<string[]>(() => (existing ? alerts.filter((a) => a.channelId === existing.id).map((a) => a.id) : []));
   const [name, setName] = useState(existing?.name ?? '');
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
@@ -135,7 +153,7 @@ const ChannelForm = ({ existing, taken, alerts, sets, onBack, onSave, onDelete }
   const [confirmRegen, setConfirmRegen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const isDefault = existing?.id === DEFAULT_CHANNEL;
+  const isDefault = existing?.id === defaultId;
   const nameErr = name.trim() === '' ? 'Name this group.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
   const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one recipient.' : '';
 
@@ -170,7 +188,7 @@ const ChannelForm = ({ existing, taken, alerts, sets, onBack, onSave, onDelete }
   const save = () => {
     setSubmitted(true);
     if (nameErr || emptyErr) return;
-    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined }, alertIds);
+    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined }, alertIds, makeDefault);
   };
 
   return (
@@ -183,9 +201,25 @@ const ChannelForm = ({ existing, taken, alerts, sets, onBack, onSave, onDelete }
           Back to Notifications
         </button>
         <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
-          <TextInput id="cs-name" value={name} disabled={isDefault} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
+          <TextInput id="cs-name" value={name} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
         </FormField>
-        {isDefault && <p className="al-help">The Default is used by every alert that does not choose another group.</p>}
+        {existing && (
+          <AlertPicker
+            alerts={alerts}
+            value={alertIds}
+            groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
+            locked={isDefault ? (a) => a.channelId === existing.id : undefined}
+            lockedReason={LOCKED_REASON}
+            onApply={setAlertIds}
+          />
+        )}
+        <label className="al-check" title={isDefault ? 'This is already the default group. To change it, make another group the default.' : undefined}>
+          <input type="checkbox" checked={isDefault || makeDefault} disabled={isDefault} onChange={(e) => setMakeDefault(e.target.checked)} />
+          <span>
+            Use as the default group
+            <span className="al-check__help">Alerts notify the default group unless they choose another.</span>
+          </span>
+        </label>
 
         <CardSection title="Email">
           <ChipList items={emails} onRemove={(v) => setEmails(emails.filter((x) => x !== v))} />
@@ -303,15 +337,6 @@ const ChannelForm = ({ existing, taken, alerts, sets, onBack, onSave, onDelete }
           </p>
         )}
 
-        {existing && (
-          <AlertPicker
-            alerts={alerts}
-            value={alertIds}
-            groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
-            locked={isDefault ? (a) => a.channelId === existing.id : undefined}
-            onApply={setAlertIds}
-          />
-        )}
       </div>
       <footer className="al-panel__foot">
         {onDelete && (
