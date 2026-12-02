@@ -67,9 +67,8 @@
 .al-switch:focus-visible .al-switch__track { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1454a8; }
 
 /* ---- Links, chips ---- */
-.al-link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: #1454a8; cursor: pointer; text-decoration: underline; }
-.al-help .al-link { font-size: 12px; }
-.al-link--bold { font-weight: 700; text-decoration: none; }
+.al-link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: #1454a8; cursor: pointer; text-decoration: underline; }
+.al-link--bold { font-weight: 500; text-decoration: none; }
 .al-link--muted { color: #626c73; }
 .al-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -151,7 +150,7 @@
 .tbl__table tbody tr:last-child .tbl__td { border-bottom: 0; }
 .tbl__td.is-primary { line-height: 24px; }
 .tbl__td--actions { padding: 12px 24px; text-align: right; }
-.tbl__link { display: block; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; line-height: 24px; color: #0d68d1; cursor: pointer; text-align: left; }
+.tbl__link { display: block; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; line-height: 24px; color: #0d68d1; cursor: pointer; text-align: left; }
 .tbl__link:hover { text-decoration: underline; }
 .tbl__sub { display: block; font-size: 12px; line-height: 16px; color: #626c73; }
 .tbl__menu { position: relative; display: inline-block; }
@@ -213,7 +212,6 @@
 .al-summary__text { margin: 0; font-size: 14px; line-height: 20px; color: #272f36; }
 
 .al-field-group { display: flex; flex-direction: column; gap: 8px; }
-.al-multi__meta .al-link { font-size: 12px; }
 
 /* Period segmented control: match the 40px height of the inputs next to it. */
 .al-period .mg-toggle__item { height: 40px; }
