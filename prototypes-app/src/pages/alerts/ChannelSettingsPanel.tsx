@@ -62,24 +62,30 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                   </Button>
                 }
               >
-                {sets.map((s) => (
+                {[...sets].sort((a, b) => Number(b.id === defaultId) - Number(a.id === defaultId)).map((s) => (
                   <div className="al-pick-row" key={s.id}>
                     <div className="al-pick-row__text">
                       <p className="al-pick-row__name">
                         {s.name}
                         {s.id === defaultId && <span className="al-default-tag">Default</span>}
                       </p>
-                      <p className="al-pick-row__desc">
-                        {destinationCount(s)} {destinationCount(s) === 1 ? 'recipient' : 'recipients'}
-                      </p>
-                      <AlertPicker
+                      <div className="al-pick-row__meta">
+                        <span className="al-pick-row__desc">
+                          {destinationCount(s)} {destinationCount(s) === 1 ? 'recipient' : 'recipients'}
+                        </span>
+                        <span className="al-pick-row__dot" aria-hidden="true">
+                          ·
+                        </span>
+                        <AlertPicker
+                        compact
                         alerts={alerts}
                         value={usedBy(s.id).map((a) => a.id)}
                         groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
                         locked={s.id === defaultId ? (a) => a.channelId === s.id : undefined}
                         lockedReason={LOCKED_REASON}
                         onApply={(ids) => onAssign(s.id, ids)}
-                      />
+                        />
+                      </div>
                     </div>
                     <OverflowMenu
                       label={`More actions for ${s.name}`}

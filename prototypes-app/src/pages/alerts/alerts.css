@@ -323,3 +323,15 @@
 .al-check input { margin-top: 3px; accent-color: #1454a8; }
 .al-check input:disabled, .al-check:has(input:disabled) { cursor: not-allowed; }
 .al-check__help { display: block; font-size: 13px; color: #626c73; }
+
+/* ---- Groups list rows: roomier, divided, meta on one line ---- */
+.al-pick-row { padding: 16px 0; border-top: 1px solid #eef1f3; gap: 16px; }
+.al-pick-row:first-child { border-top: 0; padding-top: 4px; }
+.al-pick-row:last-child { padding-bottom: 4px; }
+.al-pick-row__text { position: relative; gap: 6px; }
+.al-pick-row__name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.al-pick-row__name .al-default-tag { margin-left: 0; }
+.al-pick-row__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-size: 13px; line-height: 20px; color: #626c73; }
+.al-pick-row__meta .al-pick-row__desc { font-size: 13px; line-height: 20px; }
+.al-pick-row__meta .al-picker { position: static; margin-top: 0; }
+.al-picker--compact .al-picker__panel { left: 0; right: 0; top: calc(100% + 4px); }
