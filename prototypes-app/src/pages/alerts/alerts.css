@@ -293,7 +293,7 @@
 
 /* Long values (webhook URLs, emails) wrap inside their tag instead of overflowing the panel */
 .al-chips, .al-dest__row dd { min-width: 0; max-width: 100%; }
-.al-chips .mg-tag, .al-dest__row .mg-tag { max-width: 100%; height: auto; min-height: 22px; white-space: normal; overflow-wrap: anywhere; text-align: left; justify-content: flex-start; align-items: flex-start; padding-block: 0; }
+.al-chips .mg-tag, .al-dest__row .mg-tag { max-width: 100%; height: auto; min-height: 22px; white-space: normal; overflow-wrap: anywhere; text-align: left; justify-content: flex-start; align-items: flex-start; padding: 4px 8px; }
 .al-chips .mg-tag__remove, .al-dest__row .mg-tag__remove { flex-shrink: 0; }
 
 /* ---- "Used by" dropdown with checkboxes ---- */
