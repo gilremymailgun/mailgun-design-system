@@ -69,7 +69,7 @@ export const WATCH_IDS = Object.keys(WATCH) as WatchId[];
 export const MAX_WATCH = 10;
 
 export type EventMode = 'both' | 'listed' | 'delisted';
-export const EVENT_LABEL: Record<EventMode, string> = { both: 'Listed and delisted', listed: 'Listed only', delisted: 'Delisted only' };
+export const EVENT_LABEL: Record<EventMode, string> = { both: 'Listed or delisted', listed: 'Listed only', delisted: 'Delisted only' };
 
 /** Recommended Postmaster spam rate thresholds, in percent. */
 export const PM_REC: Record<'pmdom' | 'pmfbl', string> = { pmdom: '0.3', pmfbl: '3' };
