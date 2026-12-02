@@ -9,7 +9,6 @@ import {
   ALERT_TYPES,
   CHANNEL_SETS,
   DEFAULT_CHANNEL,
-  NO_CHANNEL,
   STARTER_ALERTS,
   channelName,
   conditionShort,
@@ -110,11 +109,11 @@ export const AlertsPage = () => {
                   options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'Active' }, { value: 'off', label: 'Paused' }]}
                   onChange={(v) => { setStatus(v as 'all' | 'on' | 'off'); setPage(1); }}
                 />
-                <FormField label="Notification" htmlFor="f-channel">
+                <FormField label="Notifies" htmlFor="f-channel">
                   <Select
                     id="f-channel"
                     value={channelFilter}
-                    options={[{ value: 'all', label: 'All groups' }, ...sets.map((c) => ({ value: c.id, label: c.name })), { value: NO_CHANNEL, label: 'None' }]}
+                    options={[{ value: 'all', label: 'All groups' }, ...sets.map((c) => ({ value: c.id, label: c.name }))]}
                     onChange={(v) => { setChannelFilter(v); setPage(1); }}
                   />
                 </FormField>
@@ -150,7 +149,7 @@ export const AlertsPage = () => {
             },
             { id: 'type', header: 'Type', sortValue: (a) => typeById(a.typeId).name.toLowerCase(), cell: (a) => typeById(a.typeId).name },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => <span className="al-cond">{conditionShort(a.typeId, a.config)}</span> },
-            { id: 'ch', header: 'Notification', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
+            { id: 'ch', header: 'Notifies', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
             {
               id: 'on',
               header: 'Status',
@@ -234,7 +233,7 @@ export const AlertsPage = () => {
           onDefaultChange={setDefaultId}
           onAssign={(setId, ids) =>
             setAlerts((list) =>
-              list.map((a) => (ids.includes(a.id) ? { ...a, channelId: setId } : a.channelId === setId ? { ...a, channelId: NO_CHANNEL } : a)),
+              list.map((a) => (ids.includes(a.id) ? { ...a, channelId: setId } : a.channelId === setId ? { ...a, channelId: defaultId } : a)),
             )
           }
         />}
