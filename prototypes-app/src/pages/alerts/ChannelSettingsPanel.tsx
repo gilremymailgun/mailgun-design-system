@@ -43,7 +43,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
               <h1>Notifications</h1>
             </header>
             <div className="al-panel__body">
-              <p className="al-help al-help--lead">Set where alerts are sent. Reuse the Default group across alerts, or create custom ones.</p>
+              <p className="al-help al-help--lead">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once. Alerts use the Default group unless you choose another.</p>
               <CardSection
                 title="Groups"
                 action={
