@@ -57,7 +57,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, onOpenAl
                     <div className="al-pick-row__text">
                       <p className="al-pick-row__name">{s.name}</p>
                       <p className="al-pick-row__desc">
-                        {destinationCount(s)} {destinationCount(s) === 1 ? 'destination' : 'destinations'}, used by {usedBy(s.id).length}{' '}
+                        {destinationCount(s)} {destinationCount(s) === 1 ? 'recipient' : 'recipients'}, used by {usedBy(s.id).length}{' '}
                         {usedBy(s.id).length === 1 ? 'alert' : 'alerts'}
                       </p>
                     </div>
@@ -134,7 +134,7 @@ const ChannelForm = ({ existing, taken, usedBy, onOpenAlert, onBack, onSave, onD
 
   const isDefault = existing?.id === DEFAULT_CHANNEL;
   const nameErr = name.trim() === '' ? 'Name this group.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
-  const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one destination.' : '';
+  const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one recipient.' : '';
 
   const copyKey = async () => {
     try {
