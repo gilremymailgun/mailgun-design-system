@@ -215,8 +215,9 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
         <h1>{existing ? existing.name : 'Create group'}</h1>
       </header>
       <div className="al-panel__body">
-        <button type="button" className="al-link al-link--bold al-back" onClick={onBack}>
-          Back to Notification groups
+        <button type="button" className="al-link al-link--bold al-back al-back--icon" onClick={onBack}>
+          <Icon name="navigate/chevron-left-gen2" />
+          Back
         </button>
         <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
           <TextInput id="cs-name" value={name} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
