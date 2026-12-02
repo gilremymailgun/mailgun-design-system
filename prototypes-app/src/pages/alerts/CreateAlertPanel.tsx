@@ -56,6 +56,8 @@ export interface CreateAlertPanelProps {
   /** Types that already have an alert (single-instance types show as "Added"). */
   takenTypes: TypeId[];
   channelSets: ChannelSet[];
+  /** Group new alerts notify unless another is chosen. */
+  defaultChannelId: string;
   onClose: () => void;
   onSave: (alert: Alert, enabled: boolean) => void;
   onOpenChannelSettings: () => void;
@@ -97,18 +99,18 @@ const validate = (d: Draft): Problem[] => {
   return p;
 };
 
-const draftFrom = (a: Alert | undefined): Draft => ({
+const draftFrom = (a: Alert | undefined, defaultChannelId: string): Draft => ({
   typeId: a?.typeId ?? 'rate',
   name: a?.name ?? '',
   config: a ? { ...a.config, watch: [...a.config.watch], limits: [...a.config.limits] } : defaultConfig('rate'),
-  channelId: a?.channelId ?? 'default',
+  channelId: a?.channelId ?? defaultChannelId,
   custom: { emails: [], slack: [], webhook: '' },
   enabled: a?.enabled ?? true,
 });
 
-export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSets, onClose, onSave, onOpenChannelSettings }: CreateAlertPanelProps) => {
+export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSets, defaultChannelId, onClose, onSave, onOpenChannelSettings }: CreateAlertPanelProps) => {
   const [step, setStep] = useState<'pick' | 'form'>(mode === 'edit' || preset ? 'form' : 'pick');
-  const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined), ...preset, config: { ...preset.config, watch: [...preset.config.watch], limits: [...preset.config.limits] } } : draftFrom(initial)));
+  const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined, defaultChannelId), ...preset, config: { ...preset.config, watch: [...preset.config.watch], limits: [...preset.config.limits] } } : draftFrom(initial, defaultChannelId)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const [pickQuery, setPickQuery] = useState('');
@@ -407,7 +409,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         id="channel"
         value={draft.channelId}
         options={[
-          ...channelSets.map((s) => ({ value: s.id, label: s.name })),
+          ...channelSets.map((s) => ({ value: s.id, label: s.id === defaultChannelId ? `${s.name} (default)` : s.name })),
           { value: CUSTOM_CHANNEL, label: 'Custom for this alert only' },
         ]}
         onChange={(v) => update({ channelId: v })}

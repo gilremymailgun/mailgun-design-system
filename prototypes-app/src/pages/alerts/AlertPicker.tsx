@@ -15,10 +15,12 @@ interface Props {
   groupName: (alert: Alert) => string;
   /** Alerts that cannot be unchecked (the Default group keeps its alerts until they are moved elsewhere). */
   locked?: (alert: Alert) => boolean;
+  /** Hover text explaining why a checkbox is disabled. */
+  lockedReason?: string;
   onApply: (ids: string[]) => void;
 }
 
-export const AlertPicker = ({ alerts, value, groupName, locked, onApply }: Props) => {
+export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, onApply }: Props) => {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(value);
   const [query, setQuery] = useState('');
@@ -90,7 +92,7 @@ export const AlertPicker = ({ alerts, value, groupName, locked, onApply }: Props
               const isLocked = !!locked?.(a);
               return (
                 <li key={a.id}>
-                  <label className="al-picker__item">
+                  <label className="al-picker__item" data-locked={isLocked || undefined} title={isLocked ? lockedReason : undefined}>
                     <input type="checkbox" checked={checked} disabled={isLocked} onChange={() => toggle(a.id)} />
                     <span className="al-picker__text">
                       <span className="al-picker__name">{a.name}</span>

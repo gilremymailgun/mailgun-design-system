@@ -36,6 +36,7 @@ type Panel = { mode: 'create'; preset?: Preset } | { mode: 'edit'; alert: Alert 
 export const AlertsPage = () => {
   const [alerts, setAlerts] = useSessionState<Alert[]>('mg-alerts-prototype:alerts', []);
   const [sets, setSets] = useSessionState<ChannelSet[]>('mg-alerts-prototype:channel-sets:v3', CHANNEL_SETS);
+  const [defaultId, setDefaultId] = useSessionState<string>('mg-alerts-prototype:default-group:v1', DEFAULT_CHANNEL);
   const [channelsOpen, setChannelsOpen] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | TypeId>('all');
   const [query, setQuery] = useState('');
@@ -216,6 +217,7 @@ export const AlertsPage = () => {
           preset={panel.mode === 'create' ? panel.preset : undefined}
           takenTypes={takenTypes}
           channelSets={sets}
+          defaultChannelId={defaultId}
           onClose={() => setPanel(null)}
           onSave={onSave}
           onOpenChannelSettings={() => setChannelsOpen(true)}
@@ -227,9 +229,11 @@ export const AlertsPage = () => {
           alerts={alerts}
           onChange={setSets}
           onClose={() => setChannelsOpen(false)}
+          defaultId={defaultId}
+          onDefaultChange={setDefaultId}
           onAssign={(setId, ids) =>
             setAlerts((list) =>
-              list.map((a) => (ids.includes(a.id) ? { ...a, channelId: setId } : a.channelId === setId ? { ...a, channelId: DEFAULT_CHANNEL } : a)),
+              list.map((a) => (ids.includes(a.id) ? { ...a, channelId: setId } : a.channelId === setId ? { ...a, channelId: defaultId } : a)),
             )
           }
         />}
