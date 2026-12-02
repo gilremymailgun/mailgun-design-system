@@ -421,7 +421,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             <DestRow label="Webhook" values={selectedSet.webhooks} />
           </dl>
           <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
-            Manage notifications
+            Manage notification groups
           </button>
         </>
       )}
@@ -450,7 +450,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               <p className="al-help">
                 Slack isn’t connected.{' '}
                 <button type="button" className="al-link" onClick={onOpenChannelSettings}>
-                  Connect it in Notifications
+                  Connect it in Notification groups
                 </button>
               </p>
             )}
@@ -571,7 +571,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             </div>
           )}
           <div className="al-panel__row">
-          {step === 'form' && <Switch checked={draft.enabled} onChange={(v) => update({ enabled: v })} label="Enabled" />}
+          {step === 'form' && mode === 'edit' && <Switch checked={draft.enabled} onChange={(v) => update({ enabled: v })} label="Enabled" />}
           <div className="al-panel__actions">
             <Button hierarchy="secondary" onClick={onClose}>
               Cancel
