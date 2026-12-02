@@ -109,7 +109,7 @@ export const AlertsPage = () => {
                   options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'Active' }, { value: 'off', label: 'Paused' }]}
                   onChange={(v) => { setStatus(v as 'all' | 'on' | 'off'); setPage(1); }}
                 />
-                <FormField label="Notifies" htmlFor="f-channel">
+                <FormField label="Notification" htmlFor="f-channel">
                   <Select
                     id="f-channel"
                     value={channelFilter}
@@ -149,7 +149,7 @@ export const AlertsPage = () => {
             },
             { id: 'type', header: 'Type', sortValue: (a) => typeById(a.typeId).name.toLowerCase(), cell: (a) => typeById(a.typeId).name },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => <span className="al-cond">{conditionShort(a.typeId, a.config)}</span> },
-            { id: 'ch', header: 'Notifies', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
+            { id: 'ch', header: 'Notification', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
             {
               id: 'on',
               header: 'Status',
