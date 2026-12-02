@@ -337,3 +337,10 @@
 .al-picker--compact .al-picker__panel { left: 0; right: 0; top: calc(100% + 4px); }
 
 .al-panel__actions { margin-left: auto; }
+
+/* ---- Filter: several source types ---- */
+.al-sources { display: flex; flex-direction: column; gap: 16px; }
+.al-source { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid #eef1f3; }
+.al-source__head { display: flex; align-items: flex-end; gap: 12px; }
+.al-source__head > :first-child { flex: 1; min-width: 0; }
+.al-source__remove { flex-shrink: 0; height: 40px; }

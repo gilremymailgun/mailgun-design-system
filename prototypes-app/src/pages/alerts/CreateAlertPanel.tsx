@@ -25,9 +25,9 @@ import {
   typeById,
   SUBACCOUNT_LIMITS,
 } from './data';
-import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId, WatchId } from './data';
+import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, SourceFilter, TypeId, WatchId } from './data';
 import { useSlackConnection } from './useSlackConnection';
-import { CardSection, FormField, MultiSelect, PercentInput, RadioGroup, Select, Switch, TextInput } from './controls';
+import { CardSection, FormField, MultiSelect, PercentInput, RadioGroup, Select, TextInput } from './controls';
 
 /* Create / edit alert in a side panel. Step 1 picks a type (create only), step 2 is the form. */
 
@@ -98,10 +98,12 @@ const validate = (d: Draft): Problem[] => {
   return p;
 };
 
+const cloneConfig = (c: AlertConfig): AlertConfig => ({ ...c, sources: c.sources.map((x) => ({ ...x, values: [...x.values] })), limits: [...c.limits] });
+
 const draftFrom = (a: Alert | undefined, defaultChannelId: string): Draft => ({
   typeId: a?.typeId ?? 'rate',
   name: a?.name ?? '',
-  config: a ? { ...a.config, watch: [...a.config.watch], limits: [...a.config.limits] } : defaultConfig('rate'),
+  config: a ? cloneConfig(a.config) : defaultConfig('rate'),
   channelId: a?.channelId ?? defaultChannelId,
   custom: { emails: [], slack: [], webhook: '' },
   enabled: a?.enabled ?? true,
@@ -109,7 +111,7 @@ const draftFrom = (a: Alert | undefined, defaultChannelId: string): Draft => ({
 
 export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSets, defaultChannelId, onClose, onSave, onOpenChannelSettings }: CreateAlertPanelProps) => {
   const [step, setStep] = useState<'pick' | 'form'>(mode === 'edit' || preset ? 'form' : 'pick');
-  const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined, defaultChannelId), ...preset, config: { ...preset.config, watch: [...preset.config.watch], limits: [...preset.config.limits] } } : draftFrom(initial, defaultChannelId)));
+  const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined, defaultChannelId), ...preset, config: cloneConfig(preset.config) } : draftFrom(initial, defaultChannelId)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const [pickQuery, setPickQuery] = useState('');
@@ -366,35 +368,55 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
   const renderFilter = () => {
     if (draft.typeId !== 'rate') return null;
-    const c = draft.config;
-    const w = WATCH[c.watchType];
+    const sources = draft.config.sources;
+    const used = sources.map((x) => x.type);
+    const free = WATCH_IDS.filter((k) => !used.includes(k));
+    const setSources = (next: SourceFilter[]) => updateConfig({ sources: next });
+    const patchRow = (i: number, patch: Partial<SourceFilter>) => setSources(sources.map((x, j) => (j === i ? { ...x, ...patch } : x)));
     return (
-      <CardSection
-        title="Filter"
-        description="Which sources this alert monitors."
-      >
-        <div className="al-field-group">
-          <FormField label="Source" htmlFor="watchType">
-            <Select
-              id="watchType"
-              value={c.watchType}
-              options={WATCH_IDS.map((k) => ({ value: k, label: WATCH[k].label }))}
-              onChange={(v) => updateConfig({ watchType: v as WatchId, watch: [] })}
-            />
-          </FormField>
-          <div className="al-field">
-            <MultiSelect
-              key={c.watchType}
-              id="watchValues"
-              label={w.label}
-              values={c.watch}
-              options={w.items}
-              allLabel={`All ${w.plural}`}
-              placeholder={`Pick ${w.plural}`}
-              max={MAX_WATCH}
-              onChange={(watch) => updateConfig({ watch })}
-            />
-          </div>
+      <CardSection title="Filter" description="Which sources this alert monitors.">
+        <div className="al-sources">
+          {sources.map((src, i) => {
+            const w = WATCH[src.type];
+            return (
+              <div className="al-source" key={src.type}>
+                <div className="al-source__head">
+                  <FormField label="Source" htmlFor={`watchType-${i}`}>
+                    <Select
+                      id={`watchType-${i}`}
+                      value={src.type}
+                      options={WATCH_IDS.filter((k) => k === src.type || !used.includes(k)).map((k) => ({ value: k, label: WATCH[k].label }))}
+                      onChange={(v) => patchRow(i, { type: v as WatchId, values: [] })}
+                    />
+                  </FormField>
+                  {sources.length > 1 && (
+                    <button type="button" className="al-link al-link--bold al-source__remove" onClick={() => setSources(sources.filter((_, j) => j !== i))} aria-label={`Remove ${w.label} filter`}>
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <div className="al-field">
+                  <MultiSelect
+                    key={src.type}
+                    id={`watchValues-${i}`}
+                    label={w.label}
+                    values={src.values}
+                    options={w.items}
+                    allLabel={`All ${w.plural}`}
+                    placeholder={`Pick ${w.plural}`}
+                    max={MAX_WATCH}
+                    onChange={(values) => patchRow(i, { values })}
+                  />
+                </div>
+              </div>
+            );
+          })}
+          {sources.length > 1 && <p className="al-help">This alert monitors sources that match any of the above.</p>}
+          {free.length > 0 && (
+            <button type="button" className="al-link al-link--bold al-link--start" onClick={() => setSources([...sources, { type: free[0], values: [] }])}>
+              Add source type
+            </button>
+          )}
         </div>
       </CardSection>
     );
@@ -571,14 +593,13 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             </div>
           )}
           <div className="al-panel__row">
-          {step === 'form' && mode === 'edit' && <Switch checked={draft.enabled} onChange={(v) => update({ enabled: v })} label="Enabled" />}
           <div className="al-panel__actions">
             <Button hierarchy="secondary" onClick={onClose}>
               Cancel
             </Button>
             {step === 'form' && (
               <Button hierarchy="primary" onClick={save}>
-                {mode === 'edit' ? 'Save changes' : 'Create alerts'}
+                {mode === 'edit' ? 'Save' : 'Create alerts'}
               </Button>
             )}
           </div>
