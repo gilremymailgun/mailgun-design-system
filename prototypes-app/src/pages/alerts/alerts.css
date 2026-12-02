@@ -290,3 +290,8 @@
 .al-status__dot { width: 10px; height: 10px; border-radius: 50%; background: #2e7d32; flex-shrink: 0; }
 .al-status[data-on='false'] { color: #626c73; }
 .al-status[data-on='false'] .al-status__dot { background: #9aa4ab; }
+
+/* Long values (webhook URLs, emails) wrap inside their tag instead of overflowing the panel */
+.al-chips, .al-dest__row dd { min-width: 0; max-width: 100%; }
+.al-chips .mg-tag, .al-dest__row .mg-tag { max-width: 100%; height: auto; min-height: 22px; white-space: normal; overflow-wrap: anywhere; text-align: left; justify-content: flex-start; align-items: flex-start; padding-block: 0; }
+.al-chips .mg-tag__remove, .al-dest__row .mg-tag__remove { flex-shrink: 0; }
