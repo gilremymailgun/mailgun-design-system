@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
-import { SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
+import { CUSTOM_CHANNEL, NO_CHANNEL, SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
 import { CardSection, FormField, MultiSelect, OverflowMenu, TextInput } from './controls';
 import { useSlackConnection } from './useSlackConnection';
@@ -22,7 +22,10 @@ interface Props {
   onAssign: (setId: string, alertIds: string[]) => void;
 }
 
-const LOCKED_REASON = 'Alerts stay in the default group until you move them to another group, or make another group the default.';
+/** Name of the group an alert is in, for the Used by lists; null when it has none. */
+const groupLabelFor = (a: Alert, sets: ChannelSet[]): string | null =>
+  a.channelId === NO_CHANNEL ? null : a.channelId === CUSTOM_CHANNEL ? 'custom recipients' : sets.find((x) => x.id === a.channelId)?.name ?? 'another group';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
 
@@ -82,9 +85,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                         compact
                         alerts={alerts}
                         value={usedBy(s.id).map((a) => a.id)}
-                        groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
-                        locked={s.id === defaultId ? (a) => a.channelId === s.id : undefined}
-                        lockedReason={LOCKED_REASON}
+                        groupName={(a) => groupLabelFor(a, sets)}
                         onApply={(ids) => onAssign(s.id, ids)}
                         />
                       </div>
@@ -225,9 +226,7 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
           <AlertPicker
             alerts={alerts}
             value={alertIds}
-            groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
-            locked={isDefault ? (a) => a.channelId === existing.id : undefined}
-            lockedReason={LOCKED_REASON}
+            groupName={(a) => groupLabelFor(a, sets)}
             onApply={setAlertIds}
           />
         )}

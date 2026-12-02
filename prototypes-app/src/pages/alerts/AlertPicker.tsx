@@ -12,17 +12,13 @@ interface Props {
   /** Ids of alerts that use the group. */
   value: string[];
   /** Name of the group each alert currently belongs to (shown for alerts in another group). */
-  groupName: (alert: Alert) => string;
-  /** Alerts that cannot be unchecked (the Default group keeps its alerts until they are moved elsewhere). */
-  locked?: (alert: Alert) => boolean;
-  /** Hover text explaining why a checkbox is disabled. */
-  lockedReason?: string;
+  groupName: (alert: Alert) => string | null;
   onApply: (ids: string[]) => void;
   /** Inline form for list rows: the whole trigger reads "Used by 3 alerts". */
   compact?: boolean;
 }
 
-export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, onApply, compact }: Props) => {
+export const AlertPicker = ({ alerts, value, groupName, onApply, compact }: Props) => {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(value);
   const [query, setQuery] = useState('');
@@ -64,7 +60,7 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
 
   const toggle = (id: string) => setDraft((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]));
   const selectAll = () => setDraft((d) => Array.from(new Set([...d, ...visible.map((a) => a.id)])));
-  const clear = () => setDraft((d) => d.filter((id) => alerts.some((a) => a.id === id && locked?.(a))));
+  const clear = () => setDraft([]);
 
   const count = `${value.length} ${value.length === 1 ? 'alert' : 'alerts'}`;
   const label = compact ? `Used by ${count}` : value.length === 0 ? 'No alerts' : count;
@@ -96,16 +92,15 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
             {visible.length === 0 && <li className="al-picker__empty">No alerts match.</li>}
             {visible.map((a) => {
               const checked = draft.includes(a.id);
-              const isLocked = !!locked?.(a);
               return (
                 <li key={a.id}>
-                  <label className="al-picker__item" data-locked={isLocked || undefined} title={isLocked ? lockedReason : undefined}>
-                    <input type="checkbox" checked={checked} disabled={isLocked} onChange={() => toggle(a.id)} />
+                  <label className="al-picker__item">
+                    <input type="checkbox" checked={checked} onChange={() => toggle(a.id)} />
                     <span className="al-picker__text">
                       <span className="al-picker__name">{a.name}</span>
                       <span className="al-picker__meta">
                         {typeById(a.typeId).name}
-                        {!checked || !isLocked ? ` · ${value.includes(a.id) ? 'In this group' : `Now in ${groupName(a)}`}` : ''}
+                        {` · ${value.includes(a.id) ? 'In this group' : groupName(a) ? `Now in ${groupName(a)}` : 'No group'}`}
                       </span>
                     </span>
                   </label>

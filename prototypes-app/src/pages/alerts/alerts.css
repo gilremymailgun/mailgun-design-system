@@ -317,8 +317,6 @@
 .al-pick-row__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .al-default-tag { margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: #e6eef9; color: #1454a8; font-size: 12px; font-weight: 400; line-height: 16px; vertical-align: 1px; }
 .al-pick-row .al-picker { padding: 0; margin-top: 2px; font-size: 13px; }
-.al-picker__item[data-locked] { cursor: not-allowed; opacity: 0.7; }
-.al-picker__item[data-locked] input { cursor: not-allowed; }
 .al-check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; cursor: pointer; }
 .al-check input { margin-top: 3px; accent-color: #1454a8; }
 .al-check input:disabled, .al-check:has(input:disabled) { cursor: not-allowed; }

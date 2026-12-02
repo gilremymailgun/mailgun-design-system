@@ -123,6 +123,8 @@ export interface ChannelSet {
 
 export const DEFAULT_CHANNEL = 'default';
 export const CUSTOM_CHANNEL = 'custom';
+/** An alert with no notification group sends nothing. */
+export const NO_CHANNEL = 'none';
 /** Slack is connected once per account; the prototype starts connected. */
 export const SLACK_WORKSPACE = 'Acme workspace';
 export const SLACK_COMMAND = '/mailgun-alerts subscribe [event]';
@@ -136,7 +138,7 @@ export const CHANNEL_SETS: ChannelSet[] = [
 ];
 
 export const channelName = (sets: ChannelSet[], id: string): string =>
-  id === CUSTOM_CHANNEL ? 'Custom' : sets.find((c) => c.id === id)?.name ?? 'Default';
+  id === NO_CHANNEL ? 'None' : id === CUSTOM_CHANNEL ? 'Custom' : sets.find((c) => c.id === id)?.name ?? 'Default';
 
 export const destinationCount = (c: ChannelSet): number => c.emails.length + c.slack.length + c.webhooks.length;
 
