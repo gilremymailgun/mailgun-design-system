@@ -8,7 +8,6 @@ import { Icon } from '@ds/icons/Icon';
 import {
   ALERT_TYPES,
   CUSTOM_CHANNEL,
-  NO_CHANNEL,
   EVENT_LABEL,
   LIMIT_REC,
   MAX_WATCH,
@@ -410,12 +409,10 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         value={draft.channelId}
         options={[
           ...channelSets.map((s) => ({ value: s.id, label: s.id === defaultChannelId ? `${s.name} (default)` : s.name })),
-          { value: NO_CHANNEL, label: 'None' },
           { value: CUSTOM_CHANNEL, label: 'Custom for this alert only' },
         ]}
         onChange={(v) => update({ channelId: v })}
       />
-      {draft.channelId === NO_CHANNEL && <p className="al-help">No notifications will be sent for this alert.</p>}
       {draft.channelId !== CUSTOM_CHANNEL && selectedSet && (
         <>
           <dl className="al-dest">
@@ -481,7 +478,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   );
 
   const who =
-    draft.channelId === NO_CHANNEL ? null : draft.channelId === CUSTOM_CHANNEL ? (
+    draft.channelId === CUSTOM_CHANNEL ? (
       <strong>custom recipients</strong>
     ) : (
       <>
@@ -569,7 +566,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           {step === 'form' && (
             <div className="al-panel__summary">
               <Banner type="info">
-                {who ? <>This alert will notify {who}</> : <>This alert won’t notify anyone</>} {renderBold(conditionSentence(draft.typeId, draft.config))}
+                This alert will notify {who} {renderBold(conditionSentence(draft.typeId, draft.config))}
               </Banner>
             </div>
           )}
