@@ -288,9 +288,8 @@
 /* ---- Table status: dot + Active / Paused ---- */
 .al-status { display: inline-flex; align-items: center; gap: 8px; color: #272f36; }
 .al-status__dot { width: 10px; height: 10px; border-radius: 50%; background: #2e7d32; flex-shrink: 0; }
-.al-status[data-status='paused'] { color: #626c73; }
-.al-status[data-status='paused'] .al-status__dot { background: #9aa4ab; }
-.al-status[data-status='none'] .al-status__dot { background: #e5a000; }
+.al-status[data-on='false'] { color: #626c73; }
+.al-status[data-on='false'] .al-status__dot { background: #9aa4ab; }
 
 /* Long values (webhook URLs, emails) wrap inside their tag instead of overflowing the panel */
 .al-chips, .al-dest__row dd { min-width: 0; max-width: 100%; }

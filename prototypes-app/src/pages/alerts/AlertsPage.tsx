@@ -23,11 +23,6 @@ import { useSessionState } from './useSessionState';
 import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import './alerts.css';
 
-type StatusId = 'active' | 'none' | 'paused';
-const STATUS_LABEL: Record<StatusId, string> = { active: 'Active', none: 'No notification', paused: 'Paused' };
-/** Paused wins: an alert that is off is Paused whether or not it has a group. */
-const statusOf = (a: Alert): StatusId => (!a.enabled ? 'paused' : a.channelId === NO_CHANNEL ? 'none' : 'active');
-
 /* Alerts section: the Alerts list (with create / edit panel) and Channel settings. */
 
 const go = (path: string) => {
@@ -49,13 +44,13 @@ export const AlertsPage = () => {
   const [panel, setPanel] = useState<Panel>(null);
   const [toast, setToast] = useState('');
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<'all' | StatusId>('all');
+  const [status, setStatus] = useState<'all' | 'on' | 'off'>('all');
   const [channelFilter, setChannelFilter] = useState('all');
   const [pageSize, setPageSize] = useState<PageSize>(10);
 
   const rows = alerts.filter((a) => {
     if (typeFilter !== 'all' && a.typeId !== typeFilter) return false;
-    if (status !== 'all' && statusOf(a) !== status) return false;
+    if (status !== 'all' && a.enabled !== (status === 'on')) return false;
     if (channelFilter !== 'all' && a.channelId !== channelFilter) return false;
     const q = query.trim().toLowerCase();
     return q === '' || `${a.name} ${typeById(a.typeId).name}`.toLowerCase().includes(q);
@@ -112,8 +107,8 @@ export const AlertsPage = () => {
                   name="f-status"
                   label="Status"
                   value={status}
-                  options={[{ value: 'all', label: 'All' }, { value: 'active', label: 'Active' }, { value: 'none', label: 'No notification' }, { value: 'paused', label: 'Paused' }]}
-                  onChange={(v) => { setStatus(v as 'all' | StatusId); setPage(1); }}
+                  options={[{ value: 'all', label: 'All' }, { value: 'on', label: 'Active' }, { value: 'off', label: 'Paused' }]}
+                  onChange={(v) => { setStatus(v as 'all' | 'on' | 'off'); setPage(1); }}
                 />
                 <FormField label="Notification" htmlFor="f-channel">
                   <Select
@@ -159,12 +154,12 @@ export const AlertsPage = () => {
             {
               id: 'on',
               header: 'Status',
-              width: 170,
-              sortValue: (a) => STATUS_LABEL[statusOf(a)],
+              width: 110,
+              sortValue: (a) => (a.enabled ? 'Active' : 'Paused'),
               cell: (a) => (
-                <span className="al-status" data-status={statusOf(a)} title={statusOf(a) === 'none' ? 'Active, but this alert has no notification group. Add one to get notified.' : undefined}>
+                <span className="al-status" data-on={a.enabled}>
                   <span className="al-status__dot" aria-hidden="true" />
-                  {STATUS_LABEL[statusOf(a)]}
+                  {a.enabled ? 'Active' : 'Paused'}
                 </span>
               ),
             },
