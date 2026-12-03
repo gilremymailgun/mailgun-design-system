@@ -157,7 +157,7 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
   const [emailErr, setEmailErr] = useState('');
   const [hookErr, setHookErr] = useState('');
   const [slackOn, setSlackOn] = useSlackConnection();
-  const [signingKey, setSigningKey] = useState<string>(existing?.signingKey ?? '');
+  const [signingKey, setSigningKey] = useState<string>(() => existing?.signingKey || newKey());
   const [revealKey, setRevealKey] = useState(false);
   const [confirmRegen, setConfirmRegen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -191,7 +191,6 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
     if (!URL_RE.test(v)) return setHookErr('Enter a URL that starts with https://.');
     if (webhooks.includes(v)) return setHookErr('That URL is already in this group.');
     setWebhooks([...webhooks, v]);
-    if (signingKey === '') setSigningKey(newKey());
     setHookIn('');
     setHookErr('');
   };
@@ -204,7 +203,7 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
 
   const save = () => {
     if (!valid) return;
-    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined });
+    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey : undefined });
   };
 
   return (
@@ -232,7 +231,7 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
           </div>
           <div className="al-box__body">
             <RadioGroup name="recipient-type" label="Recipient type" value={rtype} options={RECIPIENT_TYPES} onChange={(v) => setRtype(v as RecipientType)} />
-            {slackOn && (
+            {slackOn && rtype !== 'webhook' && (
               <p className="al-connected">
                 Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, "")}</strong> Slack workspace
               </p>
@@ -279,15 +278,14 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
 
             {rtype === 'webhook' && (
               <>
-                <FormField label="Add webhook URL" htmlFor="cs-hook" error={hookErr}>
+                <FormField label="Webhook Post URL" htmlFor="cs-hook" error={hookErr}>
                   <div className="al-addrow" onKeyDown={onEnter(addHook)}>
-                    <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
+                    <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://example.com" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
                     <Button hierarchy="primary" className="al-add" disabled={hookIn.trim() === ''} onClick={addHook}>
                       Add
                     </Button>
                   </div>
                 </FormField>
-                {webhooks.length > 0 && signingKey !== '' && (
                   <div className="al-key">
                     <p className="al-label">HTTP webhook signing key (optional)</p>
                     <div className="al-key__row">
@@ -329,7 +327,6 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
                       </div>
                     )}
                   </div>
-                )}
               </>
             )}
           </div>
