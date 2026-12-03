@@ -8,6 +8,7 @@
 .al-field { display: flex; flex-direction: column; gap: 6px; }
 .al-label { font-size: 14px; font-weight: 500; line-height: 20px; color: #272f36; }
 .al-help { margin: 0; font-size: 12px; line-height: 16px; color: #626c73; }
+.al-help--rec { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; }
 .al-help--lead { font-size: 13px; line-height: 22px; color: #272f36; }
 .al-help--inline { align-self: center; }
 .al-error { margin: 0; font-size: 12px; line-height: 16px; color: #b3302f; }
@@ -78,8 +79,8 @@
 .al-card { border: 1px solid #dce2e5; border-radius: 4px; padding: 0; display: flex; flex-direction: column; gap: 0; background: #fff; flex: none; }
 .al-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 8px 24px; border-bottom: 1px solid #dce2e5; }
 .al-card__heading { display: flex; flex-direction: column; min-width: 0; }
-.al-card__desc { margin: 0; font-size: 13px; line-height: 18px; color: #626c73; }
-.al-card__title { margin: 0; font-size: 14px; line-height: 24px; font-weight: 500; color: #272f36; }
+.al-card__desc { margin: 0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; color: #626c73; }
+.al-card__title { margin: 0; letter-spacing: -0.14px; font-size: 14px; line-height: 24px; font-weight: 500; color: #272f36; }
 .al-card__body { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 24px; }
 
 /* ---- Destinations, summary ---- */
@@ -343,6 +344,7 @@
 /* ---- Filter: several source types ---- */
 .al-sources { display: flex; flex-direction: column; gap: 16px; }
 .al-source { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid #eef1f3; }
+.al-source:last-of-type { padding-bottom: 0; border-bottom: 0; }
 .al-source__head { display: flex; align-items: flex-end; gap: 12px; }
 .al-source__head > :first-child { flex: 1; min-width: 0; }
 .al-source__remove { flex-shrink: 0; height: 40px; }
@@ -351,3 +353,11 @@
 .al-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: #626c73; cursor: pointer; border-radius: 4px; }
 .al-icon-btn:hover { color: #272f36; }
 .al-icon-btn:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
+
+/* Ghost "+ Add" action (Filter) */
+.al-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 14px; letter-spacing: -0.14px; color: #626c73; cursor: pointer; }
+.al-add:hover { background: #f3f5f6; color: #272f36; }
+.al-add:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
+/* Notify: recipients as flat gray chips */
+.al-recipients { display: flex; flex-wrap: wrap; gap: 8px; }
+.al-recipient { display: inline-block; max-width: 100%; padding: 4px 8px; border-radius: 4px; background: #dce2e5; color: #4b575e; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; overflow-wrap: anywhere; }
