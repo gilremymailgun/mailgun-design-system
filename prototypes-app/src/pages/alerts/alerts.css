@@ -279,6 +279,7 @@
 .al-type--selected { border: 1px solid #dce2e5; border-radius: 8px; padding: 12px; background: #fff; }
 .al-type--selected:hover { border-color: #1454a8; }
 .al-type--selected .al-type__meta { color: #1454a8; }
+.al-type--static, .al-type--static:hover { cursor: default; border-color: #dce2e5; }
 .al-period { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 
 /* ---- Subaccount usage limit: which subaccounts can trigger ---- */

@@ -528,33 +528,37 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     );
   };
 
+  const typeBody = (
+    <>
+      <span className="al-type__icon" data-group={t.group} aria-hidden="true">
+        <GroupIcon group={t.group} typeId={t.id} />
+      </span>
+      <span className="al-type__text">
+        <span className="al-type__name">{t.name}</span>
+        <span className="al-type__desc">{t.desc}</span>
+      </span>
+    </>
+  );
+
   const renderForm = () => (
     <div className="al-panel__body" ref={bodyRef}>
+      {mode === 'create' && (
+        <button type="button" className="al-link al-link--bold al-back al-back--icon" onClick={() => setStep('pick')}>
+          <Icon name="navigate/chevron-left-gen2" />
+          Back
+        </button>
+      )}
       {mode === 'create' ? (
-        <>
-          <button type="button" className="al-link al-link--bold al-back al-back--icon" onClick={() => setStep('pick')}>
-            <Icon name="navigate/chevron-left-gen2" />
-            Back
-          </button>
-          <button type="button" className="al-type al-type--selected" onClick={() => setStep('pick')} aria-label={`Alert type: ${t.name}. Change alert type`}>
-            <span className="al-type__icon" data-group={t.group} aria-hidden="true">
-              <GroupIcon group={t.group} typeId={t.id} />
-            </span>
-            <span className="al-type__text">
-              <span className="al-type__name">{t.name}</span>
-              <span className="al-type__desc">{t.desc}</span>
-            </span>
-            <span className="al-type__meta" aria-hidden="true">
-              <Icon name="ui/pencil-gen2" />
-            </span>
-          </button>
-        </>
+        <button type="button" className="al-type al-type--selected" onClick={() => setStep('pick')} aria-label={`Alert type: ${t.name}. Change alert type`}>
+          {typeBody}
+          <span className="al-type__meta" aria-hidden="true">
+            <Icon name="ui/pencil-gen2" />
+          </span>
+        </button>
       ) : (
-        <FormField label="Alert type" htmlFor="typeRow">
-          <div className="al-input al-typerow" id="typeRow">
-            <span>{t.name}</span>
-          </div>
-        </FormField>
+        <div className="al-type al-type--selected al-type--static" role="group" aria-label={`Alert type: ${t.name}`}>
+          {typeBody}
+        </div>
       )}
       <FormField label="Alert name" htmlFor="name" error={shown('name')}>
         <div data-field="name">
