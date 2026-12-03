@@ -354,10 +354,10 @@
 .al-icon-btn:hover { color: #272f36; }
 .al-icon-btn:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
 
-/* Ghost "+ Add" action (Filter) */
-.al-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 14px; letter-spacing: -0.14px; color: #626c73; cursor: pointer; }
-.al-add:hover { background: #f3f5f6; color: #272f36; }
-.al-add:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
+/* Ghost "+ Create" action (list header) */
+.al-ghost { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 14px; letter-spacing: -0.14px; color: #626c73; cursor: pointer; }
+.al-ghost:hover { background: #f3f5f6; color: #272f36; }
+.al-ghost:focus-visible { outline: 2px solid #1454a8; outline-offset: 2px; }
 /* Notify: recipients as flat gray chips */
 .al-recipients { display: flex; flex-wrap: wrap; gap: 8px; }
 .al-recipient { display: inline-block; max-width: 100%; padding: 4px 8px; border-radius: 4px; background: #dce2e5; color: #4b575e; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; overflow-wrap: anywhere; }
@@ -384,5 +384,9 @@
 .al-picker__caret { margin-left: 2px; color: #0d68d1; }
 .al-picker__caret.is-open { transform: rotate(180deg); }
 .al-pick-row .al-ovf__btn { padding: 8px; color: #131b20; }
-.al-card__head .al-add { align-self: center; }
+.al-card__head .al-ghost { align-self: center; }
 .al-intro { padding-top: 4px; }
+
+/* Group form (Figma 25:8887 / 25:8905) */
+.al-recipients-count { margin: 0; font-size: 14px; line-height: 24px; font-weight: 500; letter-spacing: -0.14px; color: #272f36; }
+.al-recipients-hint { margin-top: -8px; }

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
 import { SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
-import { CardSection, FormField, MultiSelect, OverflowMenu, TextInput } from './controls';
+import { CardSection, FormField, OverflowMenu, RadioGroup, Select, TextInput } from './controls';
 import { useSlackConnection } from './useSlackConnection';
 import { AlertPicker } from './AlertPicker';
 import { Icon } from '@ds/icons/Icon';
@@ -57,7 +58,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
               <CardSection
                 title="Groups"
                 action={
-                  <button type="button" className="al-add" onClick={() => setView({ kind: 'form', id: null })}>
+                  <button type="button" className="al-ghost" onClick={() => setView({ kind: 'form', id: null })}>
                     <Icon name="navigate/plus-gen2" />
                     Create group
                   </button>
@@ -128,14 +129,6 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
               onChange(view.id ? sets.map((s) => (s.id === set.id ? set : s)) : [...sets, set]);
               setView({ kind: 'list' });
             }}
-            onDelete={
-              view.id && view.id !== defaultId && usedBy(view.id).length === 0
-                ? () => {
-                    onChange(sets.filter((s) => s.id !== view.id));
-                    setView({ kind: 'list' });
-                  }
-                : undefined
-            }
           />
         )}
       </aside>
@@ -151,13 +144,20 @@ interface FormProps {
   defaultId: string;
   onBack: () => void;
   onSave: (set: ChannelSet, alertIds: string[], makeDefault: boolean) => void;
-  onDelete?: () => void;
 }
 
-const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave, onDelete }: FormProps) => {
-  const [makeDefault, setMakeDefault] = useState(false);
+type RecipientType = 'email' | 'slack' | 'webhook';
+const RECIPIENT_TYPES: Array<{ value: RecipientType; label: string }> = [
+  { value: 'email', label: 'Email' },
+  { value: 'slack', label: 'Slack channel' },
+  { value: 'webhook', label: 'Webhook' },
+];
+
+const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave }: FormProps) => {
   const [alertIds, setAlertIds] = useState<string[]>(() => (existing ? alerts.filter((a) => a.channelId === existing.id).map((a) => a.id) : []));
   const [name, setName] = useState(existing?.name ?? '');
+  const [nameTouched, setNameTouched] = useState(false);
+  const [rtype, setRtype] = useState<RecipientType>('email');
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
   const [webhooks, setWebhooks] = useState<string[]>(existing?.webhooks ?? []);
@@ -165,7 +165,6 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
   const [hookIn, setHookIn] = useState('');
   const [emailErr, setEmailErr] = useState('');
   const [hookErr, setHookErr] = useState('');
-  const [submitted, setSubmitted] = useState(false);
   const [slackOn, setSlackOn] = useSlackConnection();
   const [signingKey, setSigningKey] = useState<string>(existing?.signingKey ?? '');
   const [revealKey, setRevealKey] = useState(false);
@@ -174,7 +173,8 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
 
   const isDefault = existing?.id === defaultId;
   const nameErr = name.trim() === '' ? 'Name this group.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
-  const emptyErr = emails.length + slack.length + webhooks.length === 0 ? 'Add at least one recipient.' : '';
+  const total = emails.length + slack.length + webhooks.length;
+  const valid = nameErr === '' && total > 0;
 
   const copyKey = async () => {
     try {
@@ -190,7 +190,8 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
     const v = emailIn.trim();
     if (v === '') return;
     if (!EMAIL_RE.test(v)) return setEmailErr('Enter a valid email address.');
-    if (!emails.includes(v)) setEmails([...emails, v]);
+    if (emails.includes(v)) return setEmailErr('That email address is already in this group.');
+    setEmails([...emails, v]);
     setEmailIn('');
     setEmailErr('');
   };
@@ -198,33 +199,40 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
     const v = hookIn.trim();
     if (v === '') return;
     if (!URL_RE.test(v)) return setHookErr('Enter a URL that starts with https://.');
-    if (!webhooks.includes(v)) setWebhooks([...webhooks, v]);
+    if (webhooks.includes(v)) return setHookErr('That URL is already in this group.');
+    setWebhooks([...webhooks, v]);
     if (signingKey === '') setSigningKey(newKey());
     setHookIn('');
     setHookErr('');
   };
+  const onEnter = (add: () => void) => (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      add();
+    }
+  };
 
   const save = () => {
-    setSubmitted(true);
-    if (nameErr || emptyErr) return;
-    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined }, alertIds, makeDefault);
+    if (!valid) return;
+    onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey || newKey() : undefined }, alertIds, false);
   };
 
   return (
     <>
-      <header className="al-panel__head">
-        <h1>{existing ? existing.name : 'Create group'}</h1>
+      <header className="al-panel__head al-panel__head--display">
+        <h1>{existing ? 'Edit group' : 'Create group'}</h1>
       </header>
       <div className="al-panel__body">
         <button type="button" className="al-link al-link--bold al-back al-back--icon" onClick={onBack}>
           <Icon name="navigate/chevron-left-gen2" />
           Back
         </button>
-        <FormField label="Name" htmlFor="cs-name" error={submitted ? nameErr : ''}>
-          <TextInput id="cs-name" value={name} error={submitted && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} />
+        <FormField label="Name" htmlFor="cs-name" error={nameTouched ? nameErr : ''}>
+          <TextInput id="cs-name" value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} onBlur={() => setNameTouched(true)} />
         </FormField>
         {existing && (
           <AlertPicker
+            compact
             alerts={alerts}
             value={alertIds}
             groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
@@ -233,162 +241,144 @@ const ChannelForm = ({ existing, taken, alerts, sets, defaultId, onBack, onSave,
             onApply={setAlertIds}
           />
         )}
-        <label className="al-check" title={isDefault ? 'This is already the default group. To change it, make another group the default.' : undefined}>
-          <input type="checkbox" checked={isDefault || makeDefault} disabled={isDefault} onChange={(e) => setMakeDefault(e.target.checked)} />
-          <span>
-            Use as the default group
-            <span className="al-check__help">Alerts notify the default group unless they choose another.</span>
-          </span>
-        </label>
+        <div className="al-field">
+          <span className="al-label">Recipient type</span>
+          <RadioGroup name="recipient-type" label="Recipient type" value={rtype} options={RECIPIENT_TYPES} onChange={(v) => setRtype(v as RecipientType)} />
+        </div>
 
-        <CardSection title="Email">
-          <ChipList items={emails} onRemove={(v) => setEmails(emails.filter((x) => x !== v))} />
+        {rtype === 'email' && (
           <FormField label="Add email address" htmlFor="cs-email" error={emailErr}>
-            <div className="al-addrow">
+            <div className="al-addrow" onKeyDown={onEnter(addEmail)}>
               <TextInput id="cs-email" value={emailIn} error={emailErr !== ''} placeholder="name@company.com" onChange={(v) => { setEmailIn(v); setEmailErr(''); }} />
-              <Button hierarchy="secondary-dark" className="al-add" onClick={addEmail}>
+              <Button hierarchy="primary" className="al-add" disabled={emailIn.trim() === ''} onClick={addEmail}>
                 Add
               </Button>
             </div>
           </FormField>
-        </CardSection>
+        )}
 
-        <CardSection
-          title="Slack"
-          description={
-            slackOn ? (
-              <>
-                Slack has been connected to <strong>{SLACK_WORKSPACE}</strong>.
-              </>
-            ) : (
-              'Connect Slack to send notifications to your Slack channels.'
-            )
-          }
-          action={slackOn ? <OverflowMenu label="Slack options" items={[{ label: 'Disconnect', danger: true, onSelect: () => setSlackOn(false) }]} /> : undefined}
-        >
-          {slackOn ? (
-            <>
-              <MultiSelect
+        {rtype === 'slack' &&
+          (slackOn ? (
+            <FormField label="Add Slack channel" htmlFor="cs-slack">
+              <Select
                 id="cs-slack"
-                label="Slack channels"
-                values={slack}
-                options={SLACK_CHANNELS}
-                noun="Slack channels"
-                emptyText="Choose a channel"
-                placeholder="Choose a channel"
-                max={SLACK_CHANNELS.length}
-                onChange={setSlack}
+                value=""
+                placeholder={SLACK_CHANNELS.every((c) => slack.includes(c)) ? 'All channels added' : 'Choose a channel'}
+                disabled={SLACK_CHANNELS.every((c) => slack.includes(c))}
+                options={SLACK_CHANNELS.filter((c) => !slack.includes(c)).map((c) => ({ value: c, label: c }))}
+                onChange={(v) => setSlack([...slack, v])}
               />
-              <p className="al-help al-help--body">If the Slack channel you’re looking for isn’t on the list, you can subscribe to it using this Slack command:</p>
-              <p className="al-command">{SLACK_COMMAND}</p>
-            </>
+              <p className="al-help">
+                Connected to <strong>{SLACK_WORKSPACE}</strong>. Channel not listed? Subscribe to it in Slack with <strong>{SLACK_COMMAND}</strong>.{' '}
+                <button type="button" className="al-link" onClick={() => setSlackOn(false)}>
+                  Disconnect Slack
+                </button>
+              </p>
+            </FormField>
           ) : (
-            <>
-              {slack.length > 0 && (
-                <>
-                  <ChipList items={slack} onRemove={(v) => setSlack(slack.filter((x) => x !== v))} />
-                  <p className="al-help">Notifications to these channels are paused until Slack is connected again.</p>
-                </>
-              )}
+            <div className="al-field">
+              <p className="al-help al-help--body">Connect Slack to send notifications to your Slack channels.</p>
               <Button hierarchy="secondary" size="small" className="al-start" onClick={() => setSlackOn(true)}>
                 Connect Slack
               </Button>
-            </>
-          )}
-        </CardSection>
-
-        <CardSection title="Webhook">
-          <ChipList items={webhooks} onRemove={(v) => setWebhooks(webhooks.filter((x) => x !== v))} />
-          <FormField label="Add webhook URL" htmlFor="cs-hook" error={hookErr}>
-            <div className="al-addrow">
-              <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
-              <Button hierarchy="secondary-dark" className="al-add" onClick={addHook}>
-                Add
-              </Button>
+              {slack.length > 0 && <p className="al-help">Notifications to this group’s Slack channels are paused until Slack is connected again.</p>}
             </div>
-          </FormField>
-          {webhooks.length > 0 && signingKey !== '' && (
-            <div className="al-key">
-              <p className="al-label">HTTP webhook signing key (optional)</p>
-              <div className="al-key__row">
-                <code className="al-key__value">{revealKey ? signingKey : `**********${signingKey.slice(-5)}`}</code>
-                <div className="al-key__actions">
-                  <button type="button" className="al-keybtn" aria-label="Copy signing key" title="Copy" onClick={copyKey}>
-                    <Icon name="ui/copy-gen2" />
-                  </button>
-                  <button type="button" className="al-keybtn" aria-label={revealKey ? 'Hide signing key' : 'Show signing key'} aria-pressed={revealKey} title={revealKey ? 'Hide' : 'Show'} onClick={() => setRevealKey(!revealKey)}>
-                    <EyeIcon off={revealKey} />
-                  </button>
-                  <button type="button" className="al-keybtn" aria-label="Regenerate signing key" title="Regenerate" onClick={() => setConfirmRegen(true)}>
-                    <Icon name="arrows/restart-gen1" />
-                  </button>
-                </div>
+          ))}
+
+        {rtype === 'webhook' && (
+          <>
+            <FormField label="Add webhook URL" htmlFor="cs-hook" error={hookErr}>
+              <div className="al-addrow" onKeyDown={onEnter(addHook)}>
+                <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
+                <Button hierarchy="primary" className="al-add" disabled={hookIn.trim() === ''} onClick={addHook}>
+                  Add
+                </Button>
               </div>
-              <p className="al-help" role="status">
-                {copied ? 'Copied to clipboard.' : 'This key is used to sign all HTTP payloads that we send to your webhook receivers.'}
-              </p>
-              {confirmRegen && (
-                <div className="al-key__confirm" role="alert">
-                  <p className="al-help al-help--body">Regenerate the key? The current key stops working, so update your webhook receivers with the new one.</p>
-                  <div className="al-key__confirm-actions">
-                    <Button
-                      hierarchy="secondary-dark"
-                      size="small"
-                      onClick={() => {
-                        setSigningKey(newKey());
-                        setRevealKey(true);
-                        setConfirmRegen(false);
-                      }}
-                    >
-                      Regenerate
-                    </Button>
-                    <Button hierarchy="tertiary" size="small" onClick={() => setConfirmRegen(false)}>
-                      Cancel
-                    </Button>
+            </FormField>
+            {webhooks.length > 0 && signingKey !== '' && (
+              <div className="al-key">
+                <p className="al-label">HTTP webhook signing key (optional)</p>
+                <div className="al-key__row">
+                  <code className="al-key__value">{revealKey ? signingKey : `**********${signingKey.slice(-5)}`}</code>
+                  <div className="al-key__actions">
+                    <button type="button" className="al-keybtn" aria-label="Copy signing key" title="Copy" onClick={copyKey}>
+                      <Icon name="ui/copy-gen2" />
+                    </button>
+                    <button type="button" className="al-keybtn" aria-label={revealKey ? 'Hide signing key' : 'Show signing key'} aria-pressed={revealKey} title={revealKey ? 'Hide' : 'Show'} onClick={() => setRevealKey(!revealKey)}>
+                      <EyeIcon off={revealKey} />
+                    </button>
+                    <button type="button" className="al-keybtn" aria-label="Regenerate signing key" title="Regenerate" onClick={() => setConfirmRegen(true)}>
+                      <Icon name="arrows/restart-gen1" />
+                    </button>
                   </div>
                 </div>
-              )}
-            </div>
-          )}
-        </CardSection>
-        {submitted && emptyErr && (
-          <p className="al-error" role="alert">
-            {emptyErr}
-          </p>
+                <p className="al-help" role="status">
+                  {copied ? 'Copied to clipboard.' : 'This key is used to sign all HTTP payloads that we send to your webhook receivers.'}
+                </p>
+                {confirmRegen && (
+                  <div className="al-key__confirm" role="alert">
+                    <p className="al-help al-help--body">Regenerate the key? The current key stops working, so update your webhook receivers with the new one.</p>
+                    <div className="al-key__confirm-actions">
+                      <Button
+                        hierarchy="secondary-dark"
+                        size="small"
+                        onClick={() => {
+                          setSigningKey(newKey());
+                          setRevealKey(true);
+                          setConfirmRegen(false);
+                        }}
+                      >
+                        Regenerate
+                      </Button>
+                      <Button hierarchy="tertiary" size="small" onClick={() => setConfirmRegen(false)}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         )}
 
+        <p className="al-recipients-count" role="status">
+          {total} {total === 1 ? 'recipient' : 'recipients'}
+        </p>
+        {total === 0 ? (
+          <p className="al-help al-recipients-hint">Add at least one recipient.</p>
+        ) : (
+          <div className="al-chips">
+            {emails.map((v) => (
+              <Tag key={`e:${v}`} onRemove={() => setEmails(emails.filter((x) => x !== v))}>
+                {v}
+              </Tag>
+            ))}
+            {slack.map((v) => (
+              <Tag key={`s:${v}`} onRemove={() => setSlack(slack.filter((x) => x !== v))}>
+                {v}
+              </Tag>
+            ))}
+            {webhooks.map((v) => (
+              <Tag key={`w:${v}`} onRemove={() => setWebhooks(webhooks.filter((x) => x !== v))}>
+                {v}
+              </Tag>
+            ))}
+          </div>
+        )}
       </div>
       <footer className="al-panel__foot">
-        {onDelete && (
-          <Button hierarchy="tertiary" onClick={onDelete}>
-            Delete group
-          </Button>
-        )}
         <div className="al-panel__actions">
-          <Button hierarchy="secondary" onClick={onBack}>
+          <Button hierarchy="tertiary" onClick={onBack}>
             Cancel
           </Button>
-          <Button hierarchy="primary" onClick={save}>
-            {existing ? 'Save changes' : 'Create'}
+          <Button hierarchy="primary" onClick={save} disabled={!valid}>
+            {existing ? 'Save' : 'Create'}
           </Button>
         </div>
       </footer>
     </>
   );
 };
-
-const ChipList = ({ items, onRemove }: { items: string[]; onRemove: (v: string) => void }) =>
-  items.length === 0 ? (
-    <p className="al-help">None yet.</p>
-  ) : (
-    <div className="al-chips">
-      {items.map((v) => (
-        <Tag key={v} onRemove={() => onRemove(v)}>
-          {v}
-        </Tag>
-      ))}
-    </div>
-  );
 
 /* ---------------- Webhook signing key helpers ---------------- */
 
