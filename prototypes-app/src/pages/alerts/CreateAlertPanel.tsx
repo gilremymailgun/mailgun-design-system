@@ -24,6 +24,7 @@ import {
   defaultConfig,
   typeById,
   SUBACCOUNT_LIMITS,
+  MAX_LIMITS,
 } from './data';
 import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, SourceFilter, TypeId, WatchId } from './data';
 import { useSlackConnection } from './useSlackConnection';
@@ -324,8 +325,8 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                 <div className="al-w-130">
                   <PercentInput id={`limit-${i}`} label={`Threshold ${i + 1}, percent`} value={v} error={shown('limits') !== ''} onChange={(x) => setLimit(i, x)} onBlur={() => touch('limits')} />
                 </div>
-                <button type="button" className="al-link al-link--muted" onClick={() => updateConfig({ limits: c.limits.filter((_, j) => j !== i) })}>
-                  Remove
+                <button type="button" className="al-icon-btn" aria-label={`Remove threshold ${i + 1}`} onClick={() => updateConfig({ limits: c.limits.filter((_, j) => j !== i) })}>
+                  <Icon name="ui/bin-gen2" size={24} />
                 </button>
               </div>
             ))}
@@ -333,7 +334,11 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               <div className="al-w-130">
                 <PercentInput id="limit-fixed" label="Final threshold, fixed at 100 percent" value="100" disabled onChange={() => undefined} />
               </div>
-              <span className="al-help al-help--inline">Always on. The limit applies here.</span>
+              {c.limits.length < MAX_LIMITS && (
+                <button type="button" className="al-icon-btn" aria-label="Add threshold" onClick={() => updateConfig({ limits: [...c.limits, ''] })}>
+                  <Icon name="feedback/add-circle-gen1" size={24} />
+                </button>
+              )}
             </div>
           </div>
           {shown('limits') && (
@@ -346,14 +351,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             <button type="button" className="al-link" onClick={() => updateConfig({ limits: [...LIMIT_REC] })} title="Use the recommended values">
               50%, 75%, 100%
             </button>
-            {c.limits.length < 2 && (
-              <>
-                {' '}
-                <button type="button" className="al-link" onClick={() => updateConfig({ limits: [...c.limits, ''] })}>
-                  Add value
-                </button>
-              </>
-            )}
           </p>
           {renderSubaccountLimits()}
         </CardSection>

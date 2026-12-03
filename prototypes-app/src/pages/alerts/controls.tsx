@@ -441,7 +441,7 @@ export const Switch = ({ checked, onChange, label, hideLabel }: SwitchProps) => 
 
 interface CardSectionProps {
   title: string;
-  /** One-line lead under the title, shown at the top of the card body. */
+  /** One-line definition shown under the title in the card header. */
   description?: ReactNode;
   /** Right-aligned header action, e.g. a tertiary "Clear" button. */
   action?: ReactNode;
@@ -451,11 +451,13 @@ interface CardSectionProps {
 export const CardSection = ({ title, description, action, children }: CardSectionProps) => (
   <section className="al-card">
     <div className="al-card__head">
-      <h2 className="al-card__title">{title}</h2>
+      <div className="al-card__heading">
+        <h2 className="al-card__title">{title}</h2>
+        {description && <p className="al-card__desc">{description}</p>}
+      </div>
       {action}
     </div>
     <div className="al-card__body">
-      {description && <p className="al-help al-help--lead">{description}</p>}
       {children}
     </div>
   </section>
