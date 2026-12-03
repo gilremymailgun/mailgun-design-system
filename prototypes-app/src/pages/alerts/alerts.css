@@ -366,3 +366,23 @@
 .al-source-groups { display: flex; flex-direction: column; gap: 12px; }
 .al-source-group { display: flex; flex-direction: column; gap: 6px; }
 .al-source-group__label { font-size: 14px; line-height: 20px; color: #626c73; }
+
+/* Notification groups list (Figma 20:5593) */
+.al-panel__head--display h1 { font-size: 20px; line-height: 24px; font-weight: 400; color: #272f36; }
+.al-intro { margin: 0; padding: 14px 0; font-size: 14px; line-height: 21px; color: #272f36; }
+.al-pick-row { align-items: center; padding: 0; border-top: 0; gap: 12px; }
+.al-pick-row:first-child, .al-pick-row:last-child { padding: 0; }
+.al-pick-row__text { gap: 4px; }
+.al-pick-row__name .al-link { line-height: 24px; letter-spacing: -0.14px; }
+.al-default-tag { padding: 4px 8px; border-radius: 12px; background: #c7e5ff; color: #131b20; font-size: 12px; line-height: 14px; letter-spacing: -0.12px; vertical-align: baseline; }
+.al-pick-row__meta { gap: 0 4px; font-size: 14px; line-height: 20px; color: #272f36; }
+.al-pick-row__meta .al-pick-row__desc { font-size: 14px; line-height: 20px; color: #272f36; }
+.al-pick-row .al-picker { font-size: 14px; }
+.al-pick-row .al-picker__trigger { gap: 0; }
+.al-picker__used { color: #272f36; font-weight: 400; margin-right: 4px; }
+.al-picker__trigger > span:nth-of-type(2) { color: #0d68d1; }
+.al-picker__caret { margin-left: 2px; color: #0d68d1; }
+.al-picker__caret.is-open { transform: rotate(180deg); }
+.al-pick-row .al-ovf__btn { padding: 8px; color: #131b20; }
+.al-card__head .al-add { align-self: center; }
+.al-intro { padding-top: 4px; }

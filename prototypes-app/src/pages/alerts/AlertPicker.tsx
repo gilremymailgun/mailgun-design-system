@@ -77,8 +77,19 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
         </>
       )}
       <button type="button" className="al-link al-picker__trigger" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => (open ? close() : openMenu())}>
-        {label}
-        <Icon name={open ? 'navigate/chevron-up-gen2' : 'navigate/chevron-down-gen2'} />
+        {compact ? (
+          <>
+            <span className="al-picker__used">Used by</span> <span>{count}</span>
+            <svg className={`al-picker__caret${open ? ' is-open' : ''}`} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5z" fill="currentColor" />
+            </svg>
+          </>
+        ) : (
+          <>
+            {label}
+            <Icon name={open ? 'navigate/chevron-up-gen2' : 'navigate/chevron-down-gen2'} />
+          </>
+        )}
       </button>
       {open && (
         <div className="al-picker__panel" id={panelId} role="dialog" aria-label="Alerts using this group">

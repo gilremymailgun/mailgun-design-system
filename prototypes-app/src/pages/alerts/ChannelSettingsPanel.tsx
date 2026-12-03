@@ -49,17 +49,18 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
       <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Notification groups">
         {view.kind === 'list' ? (
           <>
-            <header className="al-panel__head">
+            <header className="al-panel__head al-panel__head--display">
               <h1>Notification groups</h1>
             </header>
             <div className="al-panel__body">
-              <p className="al-help al-help--lead">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once.</p>
+              <p className="al-intro">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once.</p>
               <CardSection
                 title="Groups"
                 action={
-                  <Button hierarchy="secondary-dark" size="small" onClick={() => setView({ kind: 'form', id: null })}>
+                  <button type="button" className="al-add" onClick={() => setView({ kind: 'form', id: null })}>
+                    <Icon name="navigate/plus-gen2" />
                     Create group
-                  </Button>
+                  </button>
                 }
               >
                 {[...sets].sort((a, b) => Number(b.id === defaultId) - Number(a.id === defaultId)).map((s) => (
