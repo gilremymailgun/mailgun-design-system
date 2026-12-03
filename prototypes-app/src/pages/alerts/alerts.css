@@ -297,7 +297,7 @@
 /* Long values (webhook URLs, emails) wrap inside their tag instead of overflowing the panel */
 .al-chips, .al-dest__row dd { min-width: 0; max-width: 100%; }
 .al-chips .mg-tag, .al-dest__row .mg-tag { max-width: 100%; height: auto; min-height: 22px; white-space: normal; overflow-wrap: anywhere; text-align: left; justify-content: flex-start; align-items: flex-start; padding: 4px 8px; }
-.al-chips .mg-tag__remove, .al-dest__row .mg-tag__remove { flex-shrink: 0; }
+.al-chips .mg-tag__remove, .al-dest__row .mg-tag__remove { flex-shrink: 0; margin-top: 5px; }
 
 /* ---- "Used by" dropdown with checkboxes ---- */
 .al-picker { position: relative; font-size: 14px; line-height: 20px; padding: 0 2px; }
@@ -390,3 +390,14 @@
 /* Group form (Figma 25:8887 / 25:8905) */
 .al-recipients-count { margin: 0; font-size: 14px; line-height: 24px; font-weight: 500; letter-spacing: -0.14px; color: #272f36; }
 .al-recipients-hint { margin-top: -8px; }
+
+/* Group form boxes (Figma 26:9668 / 26:9346) */
+.al-box { border: 1px solid #9ea9b0; border-radius: 4px; background: #fff; }
+.al-box__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; padding: 16px 24px; border-bottom: 1px solid #dce2e5; }
+.al-box__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: #272f36; }
+.al-box__body { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px; }
+.al-connected { margin: 0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; color: #000; }
+.al-connected strong { font-weight: 500; }
+.al-callout { padding: 12px; border: 1px solid #9ea9b0; border-radius: 8px; background: #ebeef0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; color: #272f36; }
+.al-callout p { margin: 0; }
+.al-callout__command { font-weight: 500; line-height: 24px; }
