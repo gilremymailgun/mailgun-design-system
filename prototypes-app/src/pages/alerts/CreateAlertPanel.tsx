@@ -74,6 +74,7 @@ const validate = (d: Draft): Problem[] => {
   const p: Problem[] = [];
   if (d.name.trim() === '') p.push({ key: 'name', message: 'Name your alert.' });
   if (d.typeId === 'rate') {
+    if (d.config.sources.length === 0) p.push({ key: 'sources', message: 'Select at least one source.' });
     if (d.config.value.trim() === '') p.push({ key: 'value', message: 'Enter a value.' });
     else if (!isNum(d.config.value) || num(d.config.value) <= 0 || num(d.config.value) > 100)
       p.push({ key: 'value', message: 'Enter a number between 0 and 100.' });
@@ -364,7 +365,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     if (draft.typeId !== 'rate') return null;
     return (
       <CardSection title="Filter" description="Which sources this alert monitors.">
-        <SourcePicker sources={draft.config.sources} onChange={(sources) => updateConfig({ sources })} />
+        <SourcePicker sources={draft.config.sources} error={shown('sources')} onTouch={() => touch('sources')} onChange={(sources) => updateConfig({ sources })} />
       </CardSection>
     );
   };
@@ -547,7 +548,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               Cancel
             </Button>
             {step === 'form' && (
-              <Button hierarchy="primary" onClick={save}>
+              <Button hierarchy="primary" onClick={save} disabled={problems.length > 0}>
                 {mode === 'edit' ? 'Save' : 'Create alerts'}
               </Button>
             )}

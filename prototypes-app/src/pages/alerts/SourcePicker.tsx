@@ -8,6 +8,9 @@ import type { SourceFilter, WatchId } from './data';
 
 interface SourcePickerProps {
   sources: SourceFilter[];
+  /** Shown under the labels once the user has opened the list and left without picking. */
+  error?: string;
+  onTouch?: () => void;
   onChange: (next: SourceFilter[]) => void;
 }
 
@@ -15,7 +18,7 @@ type Entry = { kind: 'all' } | { kind: 'item'; value: string };
 
 /** Filter picker: choose a source type, then pick "All" or specific values from that type's list.
  *  Everything picked, across types, shows as removable labels underneath. */
-export const SourcePicker = ({ sources, onChange }: SourcePickerProps) => {
+export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourcePickerProps) => {
   const [type, setType] = useState<WatchId>('domain');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -32,6 +35,7 @@ export const SourcePicker = ({ sources, onChange }: SourcePickerProps) => {
   const full = picked.length >= MAX_WATCH;
 
   const close = (refocus: boolean) => {
+    onTouch?.();
     setOpen(false);
     setQuery('');
     if (refocus) fieldRef.current?.focus();
@@ -72,8 +76,7 @@ export const SourcePicker = ({ sources, onChange }: SourcePickerProps) => {
     const s = sources.find((x) => x.type === t);
     if (!s) return;
     if (s.values.length > 1) onChange(sources.map((x) => (x.type === t ? { ...x, values: x.values.filter((v) => v !== value) } : x)));
-    else if (sources.length > 1) onChange(sources.filter((x) => x.type !== t));
-    else onChange([{ type: t, values: [] }]);
+    else onChange(sources.filter((x) => x.type !== t));
   };
   const removeAll = (t: WatchId) => onChange(sources.filter((x) => x.type !== t));
 
@@ -122,12 +125,13 @@ export const SourcePicker = ({ sources, onChange }: SourcePickerProps) => {
         <div
           id="watchValues"
           ref={fieldRef}
-          className={`al-input al-multi${open ? ' is-open' : ''}`}
+          className={`al-input al-multi${open ? ' is-open' : ''}${error ? ' is-error' : ''}`}
           role="combobox"
           aria-label={w.label}
           tabIndex={0}
           aria-haspopup="listbox"
           aria-expanded={open}
+          aria-invalid={error ? true : undefined}
           aria-controls={listId}
           onClick={() => (open ? close(false) : setOpen(true))}
           onKeyDown={onFieldKeyDown}
@@ -186,16 +190,16 @@ export const SourcePicker = ({ sources, onChange }: SourcePickerProps) => {
           </div>
         )}
       </div>
+      {sources.length > 0 && (
       <div className="al-source-groups">
         {sources.map((s) => {
           const sw = WATCH[s.type];
-          const sole = sources.length === 1 && s.values.length === 0;
           return (
             <div className="al-source-group" key={s.type}>
               {multi && <span className="al-source-group__label">{sw.label}</span>}
               <div className="al-chips">
                 {s.values.length === 0 ? (
-                  <Tag onRemove={sole ? undefined : () => removeAll(s.type)}>All {sw.plural}</Tag>
+                  <Tag onRemove={() => removeAll(s.type)}>All {sw.plural}</Tag>
                 ) : (
                   s.values.map((v) => (
                     <Tag key={v} onRemove={() => removeValue(s.type, v)}>
@@ -208,6 +212,12 @@ export const SourcePicker = ({ sources, onChange }: SourcePickerProps) => {
           );
         })}
       </div>
+      )}
+      {error && (
+        <p className="al-error" role="alert">
+          {error}
+        </p>
+      )}
       {multi && <p className="al-help">This alert monitors sources that match any of the above.</p>}
     </div>
   );
