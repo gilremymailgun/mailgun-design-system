@@ -74,6 +74,8 @@ export const EVENT_LABEL: Record<EventMode, string> = { both: 'Listed or deliste
 /** Recommended Postmaster spam rate thresholds, in percent. */
 export const PM_REC: Record<'pmdom' | 'pmfbl', string> = { pmdom: '0.3', pmfbl: '3' };
 export const LIMIT_REC = ['50', '75'];
+/** Most editable thresholds before the fixed 100% one. */
+export const MAX_LIMITS = 4;
 
 /* ---------------- Alert model ---------------- */
 
