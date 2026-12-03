@@ -246,7 +246,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           <FormField label="Metric" htmlFor="metric">
             <Select
               id="metric"
-              className="al-w-260"
               value={c.metric}
               options={METRIC_IDS.map((k) => ({ value: k, label: METRICS[k].label }))}
               onChange={(v) => updateConfig({ metric: v as MetricId, value: METRICS[v as MetricId].def })}
@@ -267,7 +266,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               />
             </FormField>
           </div>
-          <p className="al-help">
+          <p className="al-help al-help--rec">
             {m.rec === null ? (
               'No recommended value for this metric.'
             ) : (
@@ -291,7 +290,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               <PercentInput id="pmValue" value={c.pmValue} error={shown('pm') !== ''} onChange={(v) => updateConfig({ pmValue: v })} onBlur={() => touch('pm')} />
             </div>
           </FormField>
-          <p className="al-help">
+          <p className="al-help al-help--rec">
             Recommended:{' '}
             <button type="button" className="al-link" onClick={() => updateConfig({ pmValue: rec })} title="Use the recommended value">
               {rec}%
@@ -346,7 +345,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               {shown('limits')}
             </p>
           )}
-          <p className="al-help">
+          <p className="al-help al-help--rec">
             Recommended:{' '}
             <button type="button" className="al-link" onClick={() => updateConfig({ limits: [...LIMIT_REC] })} title="Use the recommended values">
               50%, 75%, 100%
@@ -410,7 +409,8 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           })}
           {sources.length > 1 && <p className="al-help">This alert monitors sources that match any of the above.</p>}
           {free.length > 0 && (
-            <button type="button" className="al-link al-link--bold al-link--start" onClick={() => setSources([...sources, { type: free[0], values: [] }])}>
+            <button type="button" className="al-add" onClick={() => setSources([...sources, { type: free[0], values: [] }])}>
+              <Icon name="navigate/plus-gen2" />
               Add source type
             </button>
           )}
@@ -423,22 +423,20 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
   const renderChannels = () => (
     <CardSection title="Notify" description="Where notifications are sent.">
-      <Select
-        id="channel"
-        value={draft.channelId}
-        options={[
-          ...channelSets.map((s) => ({ value: s.id, label: s.id === defaultChannelId ? `${s.name} (default)` : s.name })),
-          { value: CUSTOM_CHANNEL, label: 'Custom for this alert only' },
-        ]}
-        onChange={(v) => update({ channelId: v })}
-      />
+      <FormField label="Notification" htmlFor="channel">
+        <Select
+          id="channel"
+          value={draft.channelId}
+          options={[
+            ...channelSets.map((s) => ({ value: s.id, label: s.id === defaultChannelId && s.name !== 'Default' ? `${s.name} (default)` : s.name })),
+            { value: CUSTOM_CHANNEL, label: 'Custom for this alert only' },
+          ]}
+          onChange={(v) => update({ channelId: v })}
+        />
+      </FormField>
       {draft.channelId !== CUSTOM_CHANNEL && selectedSet && (
         <>
-          <dl className="al-dest">
-            <DestRow label="Email" values={selectedSet.emails} />
-            <DestRow label="Slack" values={selectedSet.slack} />
-            <DestRow label="Webhook" values={selectedSet.webhooks} />
-          </dl>
+          <Recipients set={selectedSet} />
           <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
             Manage notification groups
           </button>
@@ -617,17 +615,23 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 const renderBold = (text: string) =>
   text.split('**').map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
 
-const DestRow = ({ label, values }: { label: string; values: string[] }) =>
-  values.length === 0 ? null : (
-    <div className="al-dest__row">
-      <dt>{label}</dt>
-      <dd>
-        {values.map((v) => (
-          <Tag key={v}>{v}</Tag>
-        ))}
-      </dd>
+/** Recipients of a notification group as flat chips; the rest collapse into "+N more". */
+const RECIPIENTS_SHOWN = 4;
+const Recipients = ({ set }: { set: ChannelSet }) => {
+  const all = [...set.emails, ...set.slack, ...set.webhooks];
+  if (all.length === 0) return null;
+  const extra = all.length - RECIPIENTS_SHOWN;
+  return (
+    <div className="al-recipients">
+      {all.slice(0, RECIPIENTS_SHOWN).map((v) => (
+        <span className="al-recipient" key={v}>
+          {v}
+        </span>
+      ))}
+      {extra > 0 && <span className="al-recipient">+{extra} more</span>}
     </div>
   );
+};
 
 interface EmailChipsProps {
   emails: string[];
