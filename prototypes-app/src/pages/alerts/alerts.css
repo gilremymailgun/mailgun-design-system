@@ -67,8 +67,9 @@
 .al-switch:focus-visible .al-switch__track { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1454a8; }
 
 /* ---- Links, chips ---- */
-.al-link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: #1454a8; cursor: pointer; text-decoration: underline; }
-.al-link--bold { font-weight: 500; text-decoration: none; }
+.al-link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: #1454a8; cursor: pointer; text-decoration: none; }
+.al-link:hover, .al-link:focus-visible { text-decoration: underline; }
+.al-link--bold { font-weight: 500; }
 .al-link--muted { color: #626c73; }
 .al-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
