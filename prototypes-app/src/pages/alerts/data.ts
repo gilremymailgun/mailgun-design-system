@@ -110,7 +110,7 @@ export const defaultConfig = (typeId: TypeId = 'rate'): AlertConfig => ({
   metric: 'complaint',
   value: METRICS.complaint.def,
   period: '1h',
-  sources: [{ type: 'domain', values: [] }],
+  sources: [],
   event: 'both',
   pmValue: typeId === 'pmdom' ? PM_REC.pmdom : PM_REC.pmfbl,
   limits: [...LIMIT_REC],
