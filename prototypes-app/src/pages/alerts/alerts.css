@@ -236,7 +236,9 @@
 .al-start { align-self: flex-start; }
 
 /* ---- Webhook signing key ---- */
-.al-key { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.al-key { display: flex; flex-direction: column; gap: 0; }
+.al-key .al-help { margin: 0; }
+.al-key > .al-label { font-weight: 700; line-height: 24px; }
 .al-key__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .al-key__value { font-family: inherit; font-size: 14px; line-height: 22px; color: #272f36; overflow-wrap: anywhere; min-width: 0; }
 .al-key__actions { display: flex; gap: 4px; flex: none; }
