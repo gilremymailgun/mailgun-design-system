@@ -361,3 +361,8 @@
 /* Notify: recipients as flat gray chips */
 .al-recipients { display: flex; flex-wrap: wrap; gap: 8px; }
 .al-recipient { display: inline-block; max-width: 100%; padding: 4px 8px; border-radius: 4px; background: #dce2e5; color: #4b575e; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; overflow-wrap: anywhere; }
+
+/* Filter: picked sources as removable labels under the pickers */
+.al-source-groups { display: flex; flex-direction: column; gap: 12px; }
+.al-source-group { display: flex; flex-direction: column; gap: 6px; }
+.al-source-group__label { font-size: 14px; line-height: 20px; color: #626c73; }

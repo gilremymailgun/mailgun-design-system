@@ -10,7 +10,6 @@ import {
   CUSTOM_CHANNEL,
   EVENT_LABEL,
   LIMIT_REC,
-  MAX_WATCH,
   METRICS,
   METRIC_IDS,
   PERIODS,
@@ -18,15 +17,14 @@ import {
   SINGLE_TYPES,
   SLACK_CHANNELS,
   SLACK_COMMAND,
-  WATCH,
-  WATCH_IDS,
   conditionSentence,
   defaultConfig,
   typeById,
   SUBACCOUNT_LIMITS,
   MAX_LIMITS,
 } from './data';
-import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, SourceFilter, TypeId, WatchId } from './data';
+import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId } from './data';
+import { SourcePicker } from './SourcePicker';
 import { useSlackConnection } from './useSlackConnection';
 import { CardSection, FormField, MultiSelect, PercentInput, RadioGroup, Select, TextInput } from './controls';
 
@@ -364,57 +362,9 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
   const renderFilter = () => {
     if (draft.typeId !== 'rate') return null;
-    const sources = draft.config.sources;
-    const used = sources.map((x) => x.type);
-    const free = WATCH_IDS.filter((k) => !used.includes(k));
-    const setSources = (next: SourceFilter[]) => updateConfig({ sources: next });
-    const patchRow = (i: number, patch: Partial<SourceFilter>) => setSources(sources.map((x, j) => (j === i ? { ...x, ...patch } : x)));
     return (
       <CardSection title="Filter" description="Which sources this alert monitors.">
-        <div className="al-sources">
-          {sources.map((src, i) => {
-            const w = WATCH[src.type];
-            return (
-              <div className="al-source" key={src.type}>
-                <div className="al-source__head">
-                  <FormField label="Source" htmlFor={`watchType-${i}`}>
-                    <Select
-                      id={`watchType-${i}`}
-                      value={src.type}
-                      options={WATCH_IDS.filter((k) => k === src.type || !used.includes(k)).map((k) => ({ value: k, label: WATCH[k].label }))}
-                      onChange={(v) => patchRow(i, { type: v as WatchId, values: [] })}
-                    />
-                  </FormField>
-                  {sources.length > 1 && (
-                    <button type="button" className="al-link al-link--bold al-source__remove" onClick={() => setSources(sources.filter((_, j) => j !== i))} aria-label={`Remove ${w.label} filter`}>
-                      Remove
-                    </button>
-                  )}
-                </div>
-                <div className="al-field">
-                  <MultiSelect
-                    key={src.type}
-                    id={`watchValues-${i}`}
-                    label={w.label}
-                    values={src.values}
-                    options={w.items}
-                    allLabel={`All ${w.plural}`}
-                    placeholder={`Pick ${w.plural}`}
-                    max={MAX_WATCH}
-                    onChange={(values) => patchRow(i, { values })}
-                  />
-                </div>
-              </div>
-            );
-          })}
-          {sources.length > 1 && <p className="al-help">This alert monitors sources that match any of the above.</p>}
-          {free.length > 0 && (
-            <button type="button" className="al-add" onClick={() => setSources([...sources, { type: free[0], values: [] }])}>
-              <Icon name="navigate/plus-gen2" />
-              Add source type
-            </button>
-          )}
-        </div>
+        <SourcePicker sources={draft.config.sources} onChange={(sources) => updateConfig({ sources })} />
       </CardSection>
     );
   };
