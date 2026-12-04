@@ -231,7 +231,7 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
           </div>
           <div className="al-box__body">
             <RadioGroup name="recipient-type" label="Recipient type" value={rtype} options={RECIPIENT_TYPES} onChange={(v) => setRtype(v as RecipientType)} />
-            {slackOn && rtype !== 'webhook' && (
+            {slackOn && rtype === 'slack' && (
               <p className="al-connected">
                 Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, "")}</strong> Slack workspace
               </p>
