@@ -5,7 +5,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--ref-spacing-4px);
-  height: 22px;
+  /* 4px + 22px line + 4px = 30px, as in the Figma Tag */
+  min-height: 30px;
   padding: 4px 8px;
   border-radius: var(--ref-radius-s);
   background: var(--comp-tag-color-enabled-background-initial);
@@ -39,11 +40,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* 4px flex gap + 4px margin = 8px between the label and the remove icon */
-  margin-left: 4px;
+  /* Pill spec: padding 4px 8px, plus 8px of padding-left on the dismiss icon.
+     The -4px margin cancels the flex gap so the label-to-icon distance is exactly that padding. */
+  box-sizing: content-box;
+  margin-left: -4px;
   width: 12px;
   height: 12px;
-  padding: 0;
+  padding: 0 0 0 8px;
   border: none;
   background: none;
   color: var(--comp-tag-color-enabled-icon-initial);
