@@ -407,8 +407,6 @@
 .al-callout p { margin: 0; }
 .al-callout__command { font-weight: 500; line-height: 24px; }
 
-/* Recap: values still missing */
-.al-blank { padding: 0 4px; border-radius: 2px; background: #fff; color: #8f3d1f; font-weight: 500; text-decoration: underline dotted; text-underline-offset: 3px; }
-
 /* Recap: no leading icon, so the sentence gets the full width (state is shown by the banner colour and the blanks) */
 .al-panel__summary .mg-banner__icon { display: none; }
+.al-link--inline { font-size: inherit; line-height: inherit; }

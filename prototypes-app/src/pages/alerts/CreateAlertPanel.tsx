@@ -152,12 +152,18 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     setStep('form');
   };
 
+  /** Scrolls to and focuses the field behind a recap link or a failed save. */
+  const focusField = (key: string) => {
+    const sel = key === 'sources' ? '#watchValues' : `[data-field="${key}"] input:not([type="radio"]), [data-field="${key}"] button`;
+    const target = document.querySelector<HTMLElement>(sel);
+    target?.scrollIntoView({ block: 'center' });
+    target?.focus();
+  };
+
   const save = () => {
     setSubmitted(true);
     if (problems.length > 0) {
-      const first = problems[0].key;
-      const target = document.querySelector<HTMLElement>(`[data-field="${first}"] input, [data-field="${first}"] button`);
-      target?.focus();
+      focusField(problems[0].key);
       return;
     }
     const channelId = draft.channelId;
@@ -414,7 +420,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const who =
     draft.channelId === CUSTOM_CHANNEL
       ? draft.custom.emails.length + draft.custom.slack.length + draft.custom.webhooks.length === 0
-        ? '[[add a recipient]]'
+        ? '[[add a recipient|custom]]'
         : '**custom recipients**'
       : `the **${selectedSet?.name ?? 'Default'}** group`;
 
@@ -501,9 +507,10 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <footer className="al-panel__foot">
           {step === 'form' && (
             <div className="al-panel__summary">
-              <Banner type={problems.length > 0 ? 'warning' : 'info'}>
+              <Banner type="info">
                 {renderRecap(
-                  `${draft.name.trim() === '' ? '[[name this alert]]' : `**${draft.name.trim()}**`} will notify ${who} ${conditionSentence(draft.typeId, draft.config)}`,
+                  `${draft.name.trim() === '' ? '[[name this alert|name]]' : `**${draft.name.trim()}**`} will notify ${who} ${conditionSentence(draft.typeId, draft.config)}`,
+                  focusField,
                 )}
               </Banner>
             </div>
@@ -528,19 +535,20 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
 /* ---------------- Small pieces ---------------- */
 
-/** Renders the recap: **bold** for chosen values, [[blank]] for values still missing. */
-const renderRecap = (text: string) =>
-  text.split(/(\*\*.+?\*\*|\[\[.+?\]\])/).map((part, i) =>
-    part.startsWith('**') ? (
-      <strong key={i}>{part.slice(2, -2)}</strong>
-    ) : part.startsWith('[[') ? (
-      <span className="al-blank" key={i}>
-        {part.slice(2, -2)}
-      </span>
-    ) : (
-      part
-    ),
-  );
+/** Renders the recap: **bold** for chosen values, [[label|field]] for values still missing (a link to that field). */
+const renderRecap = (text: string, onFocus: (key: string) => void) =>
+  text.split(/(\*\*.+?\*\*|\[\[.+?\]\])/).map((part, i) => {
+    if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith('[[')) {
+      const [label, key] = part.slice(2, -2).split('|');
+      return (
+        <button type="button" className="al-link al-link--inline" key={i} onClick={() => onFocus(key)}>
+          [{label}]
+        </button>
+      );
+    }
+    return part;
+  });
 
 /** Recipients of a notification group as flat chips; the rest collapse into "+N more". */
 const RECIPIENTS_SHOWN = 4;
