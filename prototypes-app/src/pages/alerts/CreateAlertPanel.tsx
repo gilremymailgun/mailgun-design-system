@@ -382,7 +382,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const selectedSet = channelSets.find((s) => s.id === draft.channelId);
 
   const renderChannels = () => (
-    <CardSection title="Notifications" description="Where notifications are sent.">
+    <CardSection title="Notifications" description="Where alerts are sent.">
       <FormField label="Notification group" htmlFor="channel">
         <Select
           id="channel"
