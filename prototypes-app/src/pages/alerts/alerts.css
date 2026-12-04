@@ -91,8 +91,8 @@
 .al-link--start { align-self: flex-start; }
 .al-custom { display: flex; flex-direction: column; gap: 16px; }
 .al-custom__section { display: flex; flex-direction: column; gap: 16px; }
-.al-custom__section + .al-custom__section { padding-top: 16px; border-top: 1px solid #dce2e5; }
-.al-recipients-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: #272f36; }
+.al-custom__section--tight { gap: 8px; }
+.al-recipients-title { margin: 0; font-size: 14px; line-height: 22px; font-weight: 500; color: #272f36; }
 
 /* ---- Side panel ---- */
 .al-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(39, 47, 54, 0.4); display: flex; justify-content: flex-end; }

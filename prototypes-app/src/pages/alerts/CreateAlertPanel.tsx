@@ -27,6 +27,7 @@ import {
 import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId } from './data';
 import { SourcePicker } from './SourcePicker';
 import { useSlackConnection } from './useSlackConnection';
+import { SigningKey, newKey } from './SigningKey';
 import { CardSection, FormField, PercentInput, RadioGroup, Select, TextInput } from './controls';
 
 /* Create / edit alert in a side panel. Step 1 picks a type (create only), step 2 is the form. */
@@ -379,7 +380,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           value={draft.channelId}
           options={[
             ...channelSets.map((s) => ({ value: s.id, label: s.id === defaultChannelId && s.name !== 'Default' ? `${s.name} (default)` : s.name })),
-            { value: CUSTOM_CHANNEL, label: 'Custom for this alert only' },
+            { value: CUSTOM_CHANNEL, label: 'Custom for this notification only' },
           ]}
           onChange={(v) => update({ channelId: v })}
         />
@@ -570,6 +571,7 @@ const CustomRecipients = ({ value, slackOn, onChange, onOpenChannelSettings }: C
   const [hookIn, setHookIn] = useState('');
   const [emailErr, setEmailErr] = useState('');
   const [hookErr, setHookErr] = useState('');
+  const [signingKey, setSigningKey] = useState(() => newKey());
   const total = value.emails.length + value.slack.length + value.webhooks.length;
 
   const addEmail = () => {
@@ -653,12 +655,15 @@ const CustomRecipients = ({ value, slackOn, onChange, onOpenChannelSettings }: C
             </div>
           </FormField>
         )}
+        {type === 'webhook' && <SigningKey value={signingKey} onChange={setSigningKey} />}
       </div>
-      <div className="al-custom__section">
+      <div className="al-custom__section al-custom__section--tight">
         <p className="al-recipients-title" role="status">
           Recipients ({total})
         </p>
-        {total > 0 && (
+        {total === 0 ? (
+          <p className="al-help al-help--body">No alerts will be sent</p>
+        ) : (
           <div className="al-chips">
             {value.emails.map((v) => (
               <Tag key={`e:${v}`} onRemove={() => onChange({ ...value, emails: value.emails.filter((x) => x !== v) })}>
