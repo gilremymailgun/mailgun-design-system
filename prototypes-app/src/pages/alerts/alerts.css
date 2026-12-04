@@ -274,6 +274,7 @@
 .al-type__icon[data-group="Usage"] { background: var(--ref-color-honey-200); }
 .al-type__icon[data-group="Reputation"] { background: var(--ref-color-pumpkin-200); }
 .al-type__icon[data-group="Insights"] { background: var(--ref-color-raspberry-200); }
+.al-type__icon[data-type="pmdom"], .al-type__icon[data-type="pmfbl"] { background: var(--ref-color-violet-200); }
 .al-type__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .al-type__name { font-size: 14px; line-height: 20px; font-weight: 500; }
 .al-type__desc { font-size: 13px; line-height: 18px; color: #626c73; }
