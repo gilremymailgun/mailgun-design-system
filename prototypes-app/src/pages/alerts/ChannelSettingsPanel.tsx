@@ -286,20 +286,17 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
               Recipients ({total})
             </h2>
             {total > 0 && (
-              <OverflowMenu
-                label="Recipients options"
-                items={[
-                  {
-                    label: 'Remove all recipients',
-                    danger: true,
-                    onSelect: () => {
-                      setEmails([]);
-                      setSlack([]);
-                      setWebhooks([]);
-                    },
-                  },
-                ]}
-              />
+              <button
+                type="button"
+                className="al-link"
+                onClick={() => {
+                  setEmails([]);
+                  setSlack([]);
+                  setWebhooks([]);
+                }}
+              >
+                Clear all
+              </button>
             )}
           </div>
           <div className="al-box__body">
