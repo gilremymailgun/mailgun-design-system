@@ -37,7 +37,7 @@ const prototypes: PrototypeLink[] = [
   {
     href: '/alerts',
     title: 'Alerts',
-    description: 'Unified alerts: list, create and edit alerts in a side panel, and manage Notifications.',
+    description: 'Unified alerts: list, create and edit alerts in a side panel, and manage alert settings.',
   },
   {
     href: '/customizable-dashboard',
