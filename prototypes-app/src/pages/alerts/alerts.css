@@ -417,3 +417,21 @@
 /* Merged recipients card (Figma 26:9668) */
 .al-box__label { margin: 0; font-size: 14px; line-height: 24px; font-weight: 500; color: #272f36; }
 .al-connected-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Notification groups list (Figma 40:11716) */
+.al-groups { display: flex; flex-direction: column; gap: 8px; }
+.al-groups__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 0 8px; }
+.al-groups__label { margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.6px; text-transform: uppercase; color: #626c73; }
+.al-groups__list { display: flex; flex-direction: column; }
+.al-grp { display: flex; align-items: center; gap: 12px; padding: 12px 8px; border-top: 1px solid #dce2e5; }
+.al-grp:first-child { border-top: 0; }
+.al-grp__tile { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 4px; background: var(--ref-color-neutral-100); color: var(--ref-color-neutral-800); }
+.al-grp__tile--default { background: var(--ref-color-ocean-100); }
+.al-grp__text { position: relative; flex: 1; min-width: 0; }
+.al-grp__name { margin: 0; font-size: 14px; line-height: 20px; }
+.al-grp__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 14px; line-height: 20px; letter-spacing: -0.14px; color: #626c73; }
+.al-grp__meta .al-picker { position: static; padding: 0; margin: 0; font-size: 14px; }
+.al-grp__meta .al-picker__trigger { display: inline-flex; align-items: center; gap: 4px; }
+.al-grp__meta .al-picker__used { margin: 0; color: #626c73; font-weight: 400; }
+.al-grp__meta .al-picker__trigger svg { width: 16px; height: 16px; }
+.al-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

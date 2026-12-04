@@ -4,7 +4,7 @@ import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
 import { SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
-import { CardSection, FormField, OverflowMenu, RadioGroup, Select, TextInput } from './controls';
+import { FormField, OverflowMenu, RadioGroup, Select, TextInput } from './controls';
 import { useSlackConnection } from './useSlackConnection';
 import { AlertPicker } from './AlertPicker';
 import { SigningKey, newKey } from './SigningKey';
@@ -56,53 +56,56 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
             </header>
             <div className="al-panel__body">
               <p className="al-intro">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once.</p>
-              <CardSection
-                title="Groups"
-                action={
-                  <button type="button" className="al-ghost" onClick={() => setView({ kind: 'form', id: null })}>
-                    <Icon name="navigate/plus-gen2" />
+              <section className="al-groups" aria-labelledby="groups-label">
+                <div className="al-groups__head">
+                  <h2 className="al-groups__label" id="groups-label">
+                    Groups
+                  </h2>
+                  <Button hierarchy="secondary-dark" size="small" onClick={() => setView({ kind: 'form', id: null })}>
                     Create group
-                  </button>
-                }
-              >
-                {[...sets].sort((a, b) => Number(b.id === defaultId) - Number(a.id === defaultId)).map((s) => (
-                  <div className="al-pick-row" key={s.id}>
-                    <div className="al-pick-row__text">
-                      <p className="al-pick-row__name">
-                        <button type="button" className="al-link al-link--bold" onClick={() => setView({ kind: 'form', id: s.id })}>
-                          {s.name}
-                        </button>
-                        {s.id === defaultId && <span className="al-default-tag">Default</span>}
-                      </p>
-                      <div className="al-pick-row__meta">
-                        <span className="al-pick-row__desc">
-                          {destinationCount(s)} {destinationCount(s) === 1 ? 'recipient' : 'recipients'}
-                        </span>
-                        <span className="al-pick-row__dot" aria-hidden="true">
-                          ·
-                        </span>
-                        <AlertPicker
-                        compact
-                        alerts={alerts}
-                        value={usedBy(s.id).map((a) => a.id)}
-                        groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
-                        locked={s.id === defaultId ? (a) => a.channelId === s.id : undefined}
-                        lockedReason={LOCKED_REASON}
-                        onApply={(ids) => onAssign(s.id, ids)}
-                        />
+                  </Button>
+                </div>
+                <div className="al-groups__list">
+                  {[...sets].sort((a, b) => Number(b.id === defaultId) - Number(a.id === defaultId)).map((s) => (
+                    <div className="al-grp" key={s.id}>
+                      <span className={`al-grp__tile${s.id === defaultId ? ' al-grp__tile--default' : ''}`} title={s.id === defaultId ? 'Default group' : undefined} aria-hidden="true">
+                        <BellIcon />
+                      </span>
+                      <div className="al-grp__text">
+                        <p className="al-grp__name">
+                          <button type="button" className="al-link al-link--bold" onClick={() => setView({ kind: 'form', id: s.id })}>
+                            {s.name}
+                          </button>
+                          {s.id === defaultId && <span className="al-sr"> (default group)</span>}
+                        </p>
+                        <div className="al-grp__meta">
+                          <span>
+                            {destinationCount(s)} {destinationCount(s) === 1 ? 'recipient' : 'recipients'}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <AlertPicker
+                            compact
+                            alerts={alerts}
+                            value={usedBy(s.id).map((a) => a.id)}
+                            groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
+                            locked={s.id === defaultId ? (a) => a.channelId === s.id : undefined}
+                            lockedReason={LOCKED_REASON}
+                            onApply={(ids) => onAssign(s.id, ids)}
+                          />
+                        </div>
                       </div>
+                      <OverflowMenu
+                        label={`More actions for ${s.name}`}
+                        items={[
+                          { label: 'Edit', onSelect: () => setView({ kind: 'form', id: s.id }) },
+                          ...(s.id !== defaultId ? [{ label: 'Make default', onSelect: () => onDefaultChange(s.id) }] : []),
+                          ...(s.id !== defaultId ? [{ label: 'Delete', danger: true, onSelect: () => deleteSet(s.id) }] : []),
+                        ]}
+                      />
                     </div>
-                    <OverflowMenu
-                      label={`More actions for ${s.name}`}
-                      items={[
-                        { label: 'Edit', onSelect: () => setView({ kind: 'form', id: s.id }) },
-                        ...(s.id !== defaultId ? [{ label: 'Make default', onSelect: () => onDefaultChange(s.id) }] : []),
-                        ...(s.id !== defaultId ? [{ label: 'Delete', danger: true, onSelect: () => deleteSet(s.id) }] : []),
-                      ]}
-                    />
-                  </div>
-                ))}
-              </CardSection>
+                  ))}
+                </div>
+              </section>
             </div>
             <footer className="al-panel__foot">
               <div className="al-panel__actions">
@@ -333,3 +336,10 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
     </>
   );
 };
+
+const BellIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 3.5a5.5 5.5 0 0 0-5.5 5.5v3.2c0 .7-.3 1.4-.8 1.9L4.5 15.3a.8.8 0 0 0 .6 1.3h13.8a.8.8 0 0 0 .6-1.3l-1.2-1.2a2.7 2.7 0 0 1-.8-1.9V9A5.5 5.5 0 0 0 12 3.5z" />
+    <path d="M10 18h4a2 2 0 0 1-4 0z" />
+  </svg>
+);

@@ -66,7 +66,7 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
   const selectAll = () => setDraft((d) => Array.from(new Set([...d, ...visible.map((a) => a.id)])));
   const clear = () => setDraft((d) => d.filter((id) => alerts.some((a) => a.id === id && locked?.(a))));
 
-  const count = `${value.length} ${value.length === 1 ? 'alert' : 'alerts'}`;
+  const count = `${value.length} ${value.length <= 1 ? 'alert' : 'alerts'}`;
   const label = compact ? `Used by ${count}` : value.length === 0 ? 'No alerts' : count;
 
   return (
@@ -80,9 +80,7 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
         {compact ? (
           <>
             <span className="al-picker__used">Used by</span> <span>{count}</span>
-            <svg className={`al-picker__caret${open ? ' is-open' : ''}`} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 10l5 5 5-5z" fill="currentColor" />
-            </svg>
+            <Icon name={open ? 'navigate/chevron-up-gen2' : 'navigate/chevron-down-gen2'} />
           </>
         ) : (
           <>
