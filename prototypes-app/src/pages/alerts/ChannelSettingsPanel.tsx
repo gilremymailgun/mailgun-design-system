@@ -207,7 +207,7 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
           </button>
         )}
         <FormField label="Name" htmlFor="cs-name" error={nameTouched ? nameErr : ''}>
-          <TextInput id="cs-name" value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={setName} onBlur={() => setNameTouched(true)} />
+          <TextInput id="cs-name" value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={(v) => { setName(v); setNameTouched(false); }} onBlur={() => setNameTouched(true)} />
         </FormField>
 
         <section className="al-box" aria-labelledby="box-add">

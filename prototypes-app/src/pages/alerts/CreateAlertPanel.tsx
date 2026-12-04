@@ -113,7 +113,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const [step, setStep] = useState<'pick' | 'form'>(mode === 'edit' || preset ? 'form' : 'pick');
   const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined, defaultChannelId), ...preset, config: cloneConfig(preset.config) } : draftFrom(initial, defaultChannelId)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [submitted, setSubmitted] = useState(false);
   const [pickQuery, setPickQuery] = useState('');
   const [slackOn] = useSlackConnection();
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -133,11 +132,13 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const updateConfig = (patch: Partial<AlertConfig>) => setDraft((d) => ({ ...d, config: { ...d.config, ...patch } }));
   const touch = (key: string) => setTouched((t) => ({ ...t, [key]: true }));
+  /** Errors show on blur only; editing a field clears its error until the next blur. */
+  const untouch = (key: string) => setTouched((t) => (t[key] ? { ...t, [key]: false } : t));
 
   const problems = validate(draft);
   const shown = (key: string): string => {
     const p = problems.find((x) => x.key === key);
-    return p && (touched[key] || submitted) ? p.message : '';
+    return p && touched[key] ? p.message : '';
   };
 
   const pickType = (typeId: TypeId) => {
@@ -148,7 +149,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       config: defaultConfig(typeId),
     }));
     setTouched({});
-    setSubmitted(false);
     setStep('form');
   };
 
@@ -161,8 +161,8 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   };
 
   const save = () => {
-    setSubmitted(true);
     if (problems.length > 0) {
+      problems.forEach((x) => touch(x.key));
       focusField(problems[0].key);
       return;
     }
@@ -259,7 +259,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           <div className="al-row">
             <FormField label="Is above" htmlFor="value" error={shown('value')} className="al-w-130">
               <div data-field="value">
-                <PercentInput id="value" value={c.value} error={shown('value') !== ''} onChange={(v) => updateConfig({ value: v })} onBlur={() => touch('value')} />
+                <PercentInput id="value" value={c.value} error={shown('value') !== ''} onChange={(v) => { updateConfig({ value: v }); untouch('value'); }} onBlur={() => touch('value')} />
               </div>
             </FormField>
             <FormField label="In the last" htmlFor="period">
@@ -292,7 +292,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <CardSection title="Condition" description="Trigger alert when this happens">
           <FormField label="Spam rate is at or above" htmlFor="pmValue" error={shown('pm')} className="al-w-130">
             <div data-field="pm">
-              <PercentInput id="pmValue" value={c.pmValue} error={shown('pm') !== ''} onChange={(v) => updateConfig({ pmValue: v })} onBlur={() => touch('pm')} />
+              <PercentInput id="pmValue" value={c.pmValue} error={shown('pm') !== ''} onChange={(v) => { updateConfig({ pmValue: v }); untouch('pm'); }} onBlur={() => touch('pm')} />
             </div>
           </FormField>
           <p className="al-help al-help--rec">
@@ -319,7 +319,10 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       );
     }
     if (draft.typeId === 'limit') {
-      const setLimit = (i: number, v: string) => updateConfig({ limits: c.limits.map((x, j) => (j === i ? v : x)) });
+      const setLimit = (i: number, v: string) => {
+        updateConfig({ limits: c.limits.map((x, j) => (j === i ? v : x)) });
+        untouch('limits');
+      };
       return (
         <CardSection title="Condition" description="Trigger alert when this happens">
           <p className="al-help al-help--lead">A subaccount&apos;s usage reaches these shares of its monthly limit.</p>
@@ -329,7 +332,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                 <div className="al-w-130">
                   <PercentInput id={`limit-${i}`} label={`Threshold ${i + 1}, percent`} value={v} error={shown('limits') !== ''} onChange={(x) => setLimit(i, x)} onBlur={() => touch('limits')} />
                 </div>
-                <button type="button" className="al-icon-btn" aria-label={`Remove threshold ${i + 1}`} onClick={() => updateConfig({ limits: c.limits.filter((_, j) => j !== i) })}>
+                <button type="button" className="al-icon-btn" aria-label={`Remove threshold ${i + 1}`} onClick={() => { updateConfig({ limits: c.limits.filter((_, j) => j !== i) }); untouch('limits'); }}>
                   <Icon name="ui/bin-gen2" size={24} />
                 </button>
               </div>
@@ -339,7 +342,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                 <PercentInput id="limit-fixed" label="Final threshold, fixed at 100 percent" value="100" disabled onChange={() => undefined} />
               </div>
               {c.limits.length < MAX_LIMITS && (
-                <button type="button" className="al-icon-btn" aria-label="Add threshold" onClick={() => updateConfig({ limits: [...c.limits, ''] })}>
+                <button type="button" className="al-icon-btn" aria-label="Add threshold" onClick={() => { updateConfig({ limits: [...c.limits, ''] }); untouch('limits'); }}>
                   <Icon name="feedback/add-circle-gen1" size={24} />
                 </button>
               )}
@@ -371,7 +374,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     if (draft.typeId !== 'rate') return null;
     return (
       <CardSection title="Filter" description="Which sources this alert monitors.">
-        <SourcePicker sources={draft.config.sources} error={shown('sources')} onTouch={() => touch('sources')} onChange={(sources) => updateConfig({ sources })} />
+        <SourcePicker sources={draft.config.sources} error={shown('sources')} onTouch={() => touch('sources')} onChange={(sources) => { updateConfig({ sources }); untouch('sources'); }} />
       </CardSection>
     );
   };
@@ -404,7 +407,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           <CustomRecipients
             value={draft.custom}
             slackOn={slackOn}
-            onChange={(custom) => update({ custom })}
+            onChange={(custom) => { update({ custom }); untouch('custom'); }}
             onOpenChannelSettings={onOpenChannelSettings}
           />
           {shown('custom') && (
@@ -486,7 +489,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             value={draft.name}
             error={shown('name') !== ''}
             placeholder={draft.typeId === 'rate' ? 'For example: High complaint rate, marketing' : 'Alert name'}
-            onChange={(v) => update({ name: v })}
+            onChange={(v) => { update({ name: v }); untouch('name'); }}
             onBlur={() => touch('name')}
           />
         </div>
