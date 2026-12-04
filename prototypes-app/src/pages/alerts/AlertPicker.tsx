@@ -125,6 +125,9 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
             })}
           </ul>
           <div className="al-picker__foot">
+            <Button hierarchy="tertiary" size="small" onClick={close}>
+              Cancel
+            </Button>
             <Button
               hierarchy="primary"
               size="small"
@@ -134,9 +137,6 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
               }}
             >
               Apply
-            </Button>
-            <Button hierarchy="tertiary" size="small" onClick={close}>
-              Cancel
             </Button>
           </div>
         </div>
