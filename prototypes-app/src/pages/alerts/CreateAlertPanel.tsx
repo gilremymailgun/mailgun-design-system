@@ -724,9 +724,9 @@ const GROUP_PATHS: Record<GroupId, string> = {
 
 // Email validation types get an envelope-with-check glyph, in the same 18px line style as the group icons.
 const VALIDATION_PATH = 'M9.5 12.5H3.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V9 M2.8 4.8L8.5 9l5.7-4.2 M11 13.8l1.8 1.8 3.2-3.6';
-// Spam rate types (Google Postmaster) get a flag, with their own violet tile (see alerts.css).
-const FLAG_PATH = 'M4.5 15.5V2.8 M4.5 3.5h8.5l-1.8 3.3 1.8 3.3H4.5';
-const TYPE_PATHS: Partial<Record<TypeId, string>> = { bulk: VALIDATION_PATH, preview: VALIDATION_PATH, pmdom: FLAG_PATH, pmfbl: FLAG_PATH };
+// Spam rate types (Google Postmaster) get a "ban" glyph, with their own red tile (see alerts.css).
+const SPAM_PATH = 'M9 2.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M4.4 4.4l9.2 9.2';
+const TYPE_PATHS: Partial<Record<TypeId, string>> = { bulk: VALIDATION_PATH, preview: VALIDATION_PATH, pmdom: SPAM_PATH, pmfbl: SPAM_PATH };
 
 const GroupIcon = ({ group, typeId }: { group: GroupId; typeId?: TypeId }) => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
