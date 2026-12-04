@@ -33,7 +33,7 @@ interface TableProps<T> {
   description?: string;
   search?: { value: string; placeholder: string; onChange: (v: string) => void };
   /** Filters button with a popover panel. `active` is the number of filters applied. */
-  filters?: { active: number; panel: ReactNode };
+  filters?: { active: number; panel: ReactNode; /** Applied filters, shown as removable pills under the search row. */ chips?: ReactNode };
   /** Buttons on the opposite side of the search, e.g. the page CTAs. */
   toolbarActions?: ReactNode;
   action?: ReactNode;
@@ -79,6 +79,7 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
               {toolbarActions && <div className="tbl__toolbar-actions">{toolbarActions}</div>}
             </div>
           )}
+          {filters?.chips && <div className="tbl__chips">{filters.chips}</div>}
         </div>
       )}
 
