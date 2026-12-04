@@ -318,7 +318,7 @@
 .al-picker__name { font-weight: 700; overflow-wrap: anywhere; }
 .al-picker__meta { color: #626c73; font-size: 13px; }
 .al-picker__empty { padding: 12px 0; color: #626c73; }
-.al-picker__foot { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eef1f3; }
+.al-picker__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px; border-top: 1px solid #eef1f3; }
 
 /* ---- Groups list and default group ---- */
 .al-pick-row { align-items: flex-start; }
