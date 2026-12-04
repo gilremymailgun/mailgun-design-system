@@ -105,7 +105,6 @@ export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourceP
   };
 
   const fieldText = isAll ? `All ${w.plural}` : picked.length > 0 ? `${picked.length} selected (max ${MAX_WATCH})` : `Select ${w.plural}`;
-  const multi = sources.length > 1;
 
   return (
     <div className="al-sources">
@@ -218,7 +217,6 @@ export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourceP
           {error}
         </p>
       )}
-      {multi && <p className="al-help">This alert monitors sources that match any of the above.</p>}
     </div>
   );
 };
