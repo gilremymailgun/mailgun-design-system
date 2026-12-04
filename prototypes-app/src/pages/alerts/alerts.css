@@ -435,3 +435,11 @@
 .al-grp__meta .al-picker__used { margin: 0; color: #626c73; font-weight: 400; }
 .al-grp__meta .al-picker__trigger svg { width: 16px; height: 16px; }
 .al-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Alert settings list, round 2 (Figma 47:12890): bold section title, "+ Create", each group in its own bordered card */
+.al-groups__head { align-items: center; padding: 0; }
+.al-groups__label { margin: 0; font-size: 14px; line-height: 24px; font-weight: 700; letter-spacing: -0.14px; text-transform: none; color: #272f36; }
+.al-groups { gap: 16px; }
+.al-groups__list { gap: 16px; }
+.al-grp { padding: 16px 12px; border: 1px solid #9ea9b0; border-radius: 4px; }
+.al-grp:first-child { border-top: 1px solid #9ea9b0; }
