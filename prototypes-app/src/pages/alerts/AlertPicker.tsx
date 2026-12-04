@@ -104,7 +104,7 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
             </button>
           </div>
           <ul className="al-picker__list">
-            {visible.length === 0 && <li className="al-picker__empty">No alerts match.</li>}
+            {visible.length === 0 && <li className="al-picker__empty">{alerts.length === 0 ? 'You haven’t created any alert' : 'No alerts match.'}</li>}
             {visible.map((a) => {
               const checked = draft.includes(a.id);
               const isLocked = !!locked?.(a);

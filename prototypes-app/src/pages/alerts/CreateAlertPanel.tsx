@@ -486,6 +486,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <div data-field="name">
           <TextInput
             id="name"
+            autoFocus={mode !== 'edit'}
             value={draft.name}
             error={shown('name') !== ''}
             placeholder={draft.typeId === 'rate' ? 'For example: High complaint rate, marketing' : 'Alert name'}
