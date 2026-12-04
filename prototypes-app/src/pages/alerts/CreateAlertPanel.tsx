@@ -602,7 +602,7 @@ const CustomRecipients = ({ value, slackOn, onChange, onOpenChannelSettings }: C
     <>
       <div className="al-custom__section">
         <RadioGroup name="custom-type" label="Recipient type" value={type} options={CUSTOM_TYPES} onChange={(v) => setType(v as CustomType)} />
-        {slackOn && type !== 'webhook' && (
+        {slackOn && type === 'slack' && (
           <p className="al-connected">
             Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
           </p>
