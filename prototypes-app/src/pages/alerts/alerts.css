@@ -80,7 +80,7 @@
 .al-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 8px 24px; border-bottom: 1px solid #dce2e5; }
 .al-card__heading { display: flex; flex-direction: column; min-width: 0; }
 .al-card__desc { margin: 0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; color: #626c73; }
-.al-card__title { margin: 0; letter-spacing: -0.14px; font-size: 14px; line-height: 24px; font-weight: 500; color: #272f36; }
+.al-card__title { margin: 0; letter-spacing: -0.14px; font-size: 14px; line-height: 24px; font-weight: 700; color: #272f36; }
 .al-card__body { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 24px; }
 
 /* ---- Destinations, summary ---- */
@@ -402,7 +402,7 @@
 /* Group form boxes (Figma 26:9668 / 26:9346) */
 .al-box { border: 1px solid #9ea9b0; border-radius: 4px; background: #fff; }
 .al-box__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; padding: 16px 24px; border-bottom: 1px solid #dce2e5; }
-.al-box__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: #272f36; }
+.al-box__title { margin: 0; font-size: 14px; line-height: 24px; letter-spacing: -0.14px; font-weight: 700; color: #272f36; }
 .al-box__body { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px; }
 .al-connected { margin: 0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; color: #000; }
 .al-connected strong { font-weight: 500; }
