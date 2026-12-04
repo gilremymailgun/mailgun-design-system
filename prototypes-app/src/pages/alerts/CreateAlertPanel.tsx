@@ -382,14 +382,14 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const selectedSet = channelSets.find((s) => s.id === draft.channelId);
 
   const renderChannels = () => (
-    <CardSection title="Notifications" description="Where alerts are sent.">
-      <FormField label="Notification group" htmlFor="channel">
+    <CardSection title="Recipients" description="Who is notified.">
+      <FormField label="Recipient group" htmlFor="channel">
         <Select
           id="channel"
           value={draft.channelId}
           options={[
             ...channelSets.map((s) => ({ value: s.id, label: s.id === defaultChannelId && s.name !== 'Default' ? `${s.name} (default)` : s.name })),
-            { value: CUSTOM_CHANNEL, label: 'Custom for this notification only' },
+            { value: CUSTOM_CHANNEL, label: 'Custom for this alert only' },
           ]}
           onChange={(v) => update({ channelId: v })}
         />
@@ -398,7 +398,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <>
           <Recipients set={selectedSet} />
           <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
-            Manage notification groups
+            Manage recipient groups
           </button>
         </>
       )}
@@ -554,7 +554,7 @@ const renderRecap = (text: string, onFocus: (key: string) => void) =>
     return part;
   });
 
-/** Recipients of a notification group as flat chips; the rest collapse into "+N more". */
+/** Recipients of a group as flat chips; the rest collapse into "+N more". */
 const RECIPIENTS_SHOWN = 4;
 const Recipients = ({ set }: { set: ChannelSet }) => {
   const all = [...set.emails, ...set.slack, ...set.webhooks];
@@ -663,7 +663,7 @@ const CustomRecipients = ({ value, slackOn, onChange, onOpenChannelSettings }: C
             <p className="al-help">
               Slack isn’t connected.{' '}
               <button type="button" className="al-link" onClick={onOpenChannelSettings}>
-                Connect it in Notification groups
+                Connect it in Alert settings
               </button>
             </p>
           ))}
@@ -684,7 +684,7 @@ const CustomRecipients = ({ value, slackOn, onChange, onOpenChannelSettings }: C
           Recipients ({total})
         </p>
         {total === 0 ? (
-          <p className="al-help al-help--body">No alerts will be sent</p>
+          <p className="al-help al-help--body">Nothing will be sent until you add a recipient</p>
         ) : (
           <div className="al-chips">
             {value.emails.map((v) => (

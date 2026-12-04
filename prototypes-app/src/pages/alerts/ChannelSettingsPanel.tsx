@@ -10,7 +10,7 @@ import { AlertPicker } from './AlertPicker';
 import { SigningKey, newKey } from './SigningKey';
 import { Icon } from '@ds/icons/Icon';
 
-/* Manage Notification groups in a side panel: a list of groups, then an edit / create form. */
+/* Alert settings side panel: manage recipient groups: a list of groups, then an edit / create form. */
 
 interface Props {
   sets: ChannelSet[];
@@ -24,7 +24,7 @@ interface Props {
   onAssign: (setId: string, alertIds: string[]) => void;
 }
 
-const LOCKED_REASON = 'Every alert needs a group. To change the notification group, edit the alert or select it from a different group.';
+const LOCKED_REASON = 'Every alert needs a group. To change the recipient group, edit the alert or select it from a different group.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
 
@@ -48,18 +48,18 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
 
   return (
     <div className="al-overlay al-overlay--top" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Notification groups">
+      <aside className="al-panel" role="dialog" aria-modal="true" aria-label="Alert settings">
         {view.kind === 'list' ? (
           <>
             <header className="al-panel__head al-panel__head--display">
-              <h1>Notification groups</h1>
+              <h1>Alert settings</h1>
             </header>
             <div className="al-panel__body">
               <p className="al-intro">Create groups of emails, Slack channels and webhooks so an alert can notify all of its recipients at once.</p>
               <section className="al-groups" aria-labelledby="groups-label">
                 <div className="al-groups__head">
                   <h2 className="al-groups__label" id="groups-label">
-                    Groups
+                    Recipient groups
                   </h2>
                   <Button hierarchy="secondary-dark" size="small" onClick={() => setView({ kind: 'form', id: null })}>
                     Create group
@@ -277,11 +277,11 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
                 </>
               ) : (
                 <>
-                  <p className="al-help al-help--body">Connect Slack to send notifications to your Slack channels.</p>
+                  <p className="al-help al-help--body">Connect Slack to send alerts to your Slack channels.</p>
                   <Button hierarchy="secondary" size="small" className="al-start" onClick={() => setSlackOn(true)}>
                     Connect Slack
                   </Button>
-                  {slack.length > 0 && <p className="al-help">Notifications to this group’s Slack channels are paused until Slack is connected again.</p>}
+                  {slack.length > 0 && <p className="al-help">Alerts to this group’s Slack channels are paused until Slack is connected again.</p>}
                 </>
               ))}
 
