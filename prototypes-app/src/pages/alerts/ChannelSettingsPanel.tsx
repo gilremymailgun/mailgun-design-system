@@ -210,19 +210,37 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
           <TextInput id="cs-name" autoFocus={!existing} value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={(v) => { setName(v); setNameTouched(false); }} onBlur={() => setNameTouched(true)} />
         </FormField>
 
-        <section className="al-box" aria-labelledby="box-add">
+        <section className="al-box" aria-labelledby="box-recipients">
           <div className="al-box__head">
-            <h2 className="al-box__title" id="box-add">
-              Add recipients
+            <h2 className="al-box__title" id="box-recipients" role="status">
+              Recipients ({total})
             </h2>
-            {slackOn && <OverflowMenu label="Add recipients options" items={[{ label: 'Disconnect Slack', danger: true, onSelect: () => setSlackOn(false) }]} />}
+            {total > 0 && (
+              <button
+                type="button"
+                className="al-link"
+                onClick={() => {
+                  setEmails([]);
+                  setSlack([]);
+                  setWebhooks([]);
+                }}
+              >
+                Clear all
+              </button>
+            )}
           </div>
           <div className="al-box__body">
+            <p className="al-box__label">Add recipients</p>
             <RadioGroup name="recipient-type" label="Recipient type" value={rtype} options={RECIPIENT_TYPES} onChange={(v) => setRtype(v as RecipientType)} />
             {slackOn && rtype === 'slack' && (
-              <p className="al-connected">
-                Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, "")}</strong> Slack workspace
-              </p>
+              <div className="al-connected-row">
+                <p className="al-connected">
+                  Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
+                </p>
+                <button type="button" className="al-link" onClick={() => setSlackOn(false)}>
+                  Disconnect
+                </button>
+              </div>
             )}
 
             {rtype === 'email' && (
@@ -277,29 +295,6 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
                 <SigningKey value={signingKey} onChange={setSigningKey} />
               </>
             )}
-          </div>
-        </section>
-
-        <section className="al-box" aria-labelledby="box-recipients">
-          <div className="al-box__head">
-            <h2 className="al-box__title" id="box-recipients" role="status">
-              Recipients ({total})
-            </h2>
-            {total > 0 && (
-              <button
-                type="button"
-                className="al-link"
-                onClick={() => {
-                  setEmails([]);
-                  setSlack([]);
-                  setWebhooks([]);
-                }}
-              >
-                Clear all
-              </button>
-            )}
-          </div>
-          <div className="al-box__body">
             {total === 0 ? (
               <p className="al-help">Add at least one recipient.</p>
             ) : (
@@ -323,6 +318,7 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
             )}
           </div>
         </section>
+
       </div>
       <footer className="al-panel__foot">
         <div className="al-panel__actions">

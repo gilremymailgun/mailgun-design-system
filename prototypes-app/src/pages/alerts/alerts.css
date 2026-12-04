@@ -411,3 +411,7 @@
 /* Recap: no leading icon, so the sentence gets the full width (state is shown by the banner colour and the blanks) */
 .al-panel__summary .mg-banner__icon { display: none; }
 .al-link--inline { font-size: inherit; line-height: inherit; }
+
+/* Merged recipients card (Figma 26:9668) */
+.al-box__label { margin: 0; font-size: 14px; line-height: 24px; font-weight: 500; color: #272f36; }
+.al-connected-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
