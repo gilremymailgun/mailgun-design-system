@@ -406,3 +406,6 @@
 .al-callout { padding: 12px; border: 1px solid #9ea9b0; border-radius: 8px; background: #ebeef0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; color: #272f36; }
 .al-callout p { margin: 0; }
 .al-callout__command { font-weight: 500; line-height: 24px; }
+
+/* Recap: values still missing */
+.al-blank { padding: 0 4px; border-radius: 2px; background: #fff; color: #8f3d1f; font-weight: 500; text-decoration: underline dotted; text-underline-offset: 3px; }

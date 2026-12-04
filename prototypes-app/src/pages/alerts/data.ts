@@ -173,6 +173,12 @@ export const limitValues = (cfg: AlertConfig): number[] =>
     .sort((a, b) => a - b)
     .concat([100]);
 
+/** Value for the recap: **bold** when it is a usable percentage, otherwise a [[blank]] marker the recap renders as a gap. */
+const pctOrBlank = (v: string): string => {
+  const n = Number(v.trim());
+  return v.trim() !== '' && !Number.isNaN(n) && n > 0 && n <= 100 ? `**${v.trim()}%**` : '[[enter a value]]';
+};
+
 /** Condition for the table. Read straight after the Type column, e.g. "Domain blocklist" then "Is listed or delisted". */
 export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
   switch (typeId) {
@@ -204,12 +210,12 @@ export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
 export const conditionSentence = (typeId: TypeId, cfg: AlertConfig): string => {
   switch (typeId) {
     case 'rate':
-      return `when the **${lower(METRICS[cfg.metric].label)}** is above **${cfg.value.trim() === '' ? 'your value' : `${cfg.value}%`}** in the last **${PERIODS[cfg.period]}**, across **${scopeText(cfg)}**.`;
+      return `when the **${lower(METRICS[cfg.metric].label)}** is above ${pctOrBlank(cfg.value)} in the last **${PERIODS[cfg.period]}**, across ${cfg.sources.length === 0 ? '[[select a source]]' : `**${scopeText(cfg)}**`}.`;
     case 'pmdom':
     case 'pmfbl':
-      return `when the ${typeId === 'pmdom' ? 'domain' : 'feedback-loop'} spam rate reaches **${cfg.pmValue.trim() === '' ? 'your value' : `${cfg.pmValue}%`}** or more, across all Postmaster domains.`;
+      return `when the ${typeId === 'pmdom' ? 'domain' : 'feedback-loop'} spam rate reaches ${pctOrBlank(cfg.pmValue)} or more, across all Postmaster domains.`;
     case 'limit':
-      return `when a subaccount's usage reaches **${joinOr(limitValues(cfg).map((n) => `${n}%`))}** of its monthly limit.`;
+      return `when a subaccount's usage reaches ${cfg.limits.some((v) => v.trim() !== '') ? `**${joinOr(limitValues(cfg).map((n) => `${n}%`))}**` : '[[add a value]]'} of its monthly limit.`;
     case 'domain':
     case 'ip': {
       const noun = typeId === 'domain' ? 'domain' : 'IP';

@@ -412,13 +412,11 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   );
 
   const who =
-    draft.channelId === CUSTOM_CHANNEL ? (
-      <strong>custom recipients</strong>
-    ) : (
-      <>
-        the <strong>{selectedSet?.name ?? 'Default'}</strong> group
-      </>
-    );
+    draft.channelId === CUSTOM_CHANNEL
+      ? draft.custom.emails.length + draft.custom.slack.length + draft.custom.webhooks.length === 0
+        ? '[[add a recipient]]'
+        : '**custom recipients**'
+      : `the **${selectedSet?.name ?? 'Default'}** group`;
 
   const renderSubaccountLimits = () => {
     const withLimit = SUBACCOUNT_LIMITS.filter((x) => x.limit !== null).length;
@@ -503,8 +501,10 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <footer className="al-panel__foot">
           {step === 'form' && (
             <div className="al-panel__summary">
-              <Banner type="info">
-                This alert will notify {who} {renderBold(conditionSentence(draft.typeId, draft.config))}
+              <Banner type={problems.length > 0 ? 'warning' : 'info'}>
+                {renderRecap(
+                  `${draft.name.trim() === '' ? '[[name this alert]]' : `**${draft.name.trim()}**`} will notify ${who} ${conditionSentence(draft.typeId, draft.config)}`,
+                )}
               </Banner>
             </div>
           )}
@@ -528,9 +528,19 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
 
 /* ---------------- Small pieces ---------------- */
 
-/** Renders **bold** markers from conditionSentence. */
-const renderBold = (text: string) =>
-  text.split('**').map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
+/** Renders the recap: **bold** for chosen values, [[blank]] for values still missing. */
+const renderRecap = (text: string) =>
+  text.split(/(\*\*.+?\*\*|\[\[.+?\]\])/).map((part, i) =>
+    part.startsWith('**') ? (
+      <strong key={i}>{part.slice(2, -2)}</strong>
+    ) : part.startsWith('[[') ? (
+      <span className="al-blank" key={i}>
+        {part.slice(2, -2)}
+      </span>
+    ) : (
+      part
+    ),
+  );
 
 /** Recipients of a notification group as flat chips; the rest collapse into "+N more". */
 const RECIPIENTS_SHOWN = 4;
