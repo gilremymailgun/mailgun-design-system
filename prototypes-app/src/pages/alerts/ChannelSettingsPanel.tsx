@@ -19,7 +19,6 @@ interface Props {
   onClose: () => void;
   /** Group used by alerts that do not choose another. */
   defaultId: string;
-  onDefaultChange: (id: string) => void;
   /** Sets which alerts use a group: listed alerts move to it, others that used it fall back to the Default group. */
   onAssign: (setId: string, alertIds: string[]) => void;
 }
@@ -30,7 +29,7 @@ const URL_RE = /^https?:\/\/\S+$/i;
 
 type View = { kind: 'list' } | { kind: 'form'; id: string | null };
 
-export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultId, onDefaultChange, onAssign }: Props) => {
+export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultId, onAssign }: Props) => {
   const [view, setView] = useState<View>({ kind: 'list' });
 
   useEffect(() => {
@@ -98,7 +97,6 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                         label={`More actions for ${s.name}`}
                         items={[
                           { label: 'Edit', onSelect: () => setView({ kind: 'form', id: s.id }) },
-                          ...(s.id !== defaultId ? [{ label: 'Make default', onSelect: () => onDefaultChange(s.id) }] : []),
                           ...(s.id !== defaultId ? [{ label: 'Delete', danger: true, onSelect: () => deleteSet(s.id) }] : []),
                         ]}
                       />
@@ -122,6 +120,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
           <ChannelForm
             key={view.id ?? 'new'}
             existing={view.id ? sets.find((s) => s.id === view.id) : undefined}
+            isDefault={view.id === defaultId}
             taken={sets.filter((s) => s.id !== view.id).map((s) => s.name.toLowerCase())}
             onBack={() => setView({ kind: 'list' })}
             onSave={(set) => {
@@ -137,6 +136,8 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
 
 interface FormProps {
   existing?: ChannelSet;
+  /** The default group keeps its name. */
+  isDefault?: boolean;
   taken: string[];
   onBack: () => void;
   onSave: (set: ChannelSet) => void;
@@ -149,7 +150,7 @@ const RECIPIENT_TYPES: Array<{ value: RecipientType; label: string }> = [
   { value: 'webhook', label: 'Webhook' },
 ];
 
-const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
+const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) => {
   const [name, setName] = useState(existing?.name ?? '');
   const [nameTouched, setNameTouched] = useState(false);
   const [rtype, setRtype] = useState<RecipientType>('email');
@@ -210,7 +211,7 @@ const ChannelForm = ({ existing, taken, onBack, onSave }: FormProps) => {
           </button>
         )}
         <FormField label="Name" htmlFor="cs-name" error={nameTouched ? nameErr : ''}>
-          <TextInput id="cs-name" autoFocus={!existing} value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={(v) => { setName(v); setNameTouched(false); }} onBlur={() => setNameTouched(true)} />
+          <TextInput id="cs-name" disabled={isDefault} autoFocus={!existing} value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={(v) => { setName(v); setNameTouched(false); }} onBlur={() => setNameTouched(true)} />
         </FormField>
 
         <section className="al-box" aria-labelledby="box-recipients">
