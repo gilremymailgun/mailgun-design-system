@@ -142,6 +142,8 @@
 .tbl__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.16px; }
 .tbl__desc { margin: 8px 0 0; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; }
 .tbl__filters { display: flex; gap: 8px; align-items: center; }
+.tbl__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tbl__chips .mg-tag, .tbl__chips .mg-tag__remove { color: var(--ref-color-neutral-700); }
 .tbl__search { display: flex; align-items: center; gap: 8px; width: 254px; height: 38px; box-sizing: border-box; padding: 0 16px; border: 1px solid #9ea9b0; border-radius: 4px; background: #fff; }
 .tbl__search:focus-within { border-color: #1454a8; box-shadow: 0 0 0 1px #1454a8; }
 .tbl__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #272f36; }

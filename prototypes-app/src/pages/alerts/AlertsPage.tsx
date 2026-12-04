@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
 import { Button } from '@ds/components/Button/Button';
+import { Tag } from '@ds/components/Tag/Tag';
 import { Pagination } from '@ds/components/Pagination/Pagination';
 import type { PageSize } from '@ds/components/Pagination/Pagination';
 import { Toast } from '@ds/components/Toast/Toast';
@@ -91,6 +92,20 @@ export const AlertsPage = () => {
           rowLabel={(a) => a.name}
           filters={{
             active: (typeFilter !== 'all' ? 1 : 0) + (status !== 'all' ? 1 : 0) + (channelFilter !== 'all' ? 1 : 0),
+            chips:
+              typeFilter !== 'all' || status !== 'all' || channelFilter !== 'all' ? (
+                <>
+                  {typeFilter !== 'all' && (
+                    <Tag onRemove={() => { setTypeFilter('all'); setPage(1); }}>Alert type: {typeById(typeFilter).name}</Tag>
+                  )}
+                  {status !== 'all' && (
+                    <Tag onRemove={() => { setStatus('all'); setPage(1); }}>Status: {status === 'on' ? 'Active' : 'Paused'}</Tag>
+                  )}
+                  {channelFilter !== 'all' && (
+                    <Tag onRemove={() => { setChannelFilter('all'); setPage(1); }}>Notification: {channelName(sets, channelFilter)}</Tag>
+                  )}
+                </>
+              ) : undefined,
             panel: (
               <div className="al-filters">
                 <FormField label="Alert type" htmlFor="f-type">
