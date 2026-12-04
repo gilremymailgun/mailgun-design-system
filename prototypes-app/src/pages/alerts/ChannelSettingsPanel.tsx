@@ -61,8 +61,8 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                   <h2 className="al-groups__label" id="groups-label">
                     Recipient groups
                   </h2>
-                  <Button hierarchy="secondary-dark" size="small" onClick={() => setView({ kind: 'form', id: null })}>
-                    Create group
+                  <Button hierarchy="secondary" size="small" iconPosition="leading" icon={<Icon name="navigate/plus-gen2" />} onClick={() => setView({ kind: 'form', id: null })}>
+                    Create
                   </Button>
                 </div>
                 <div className="al-groups__list">
