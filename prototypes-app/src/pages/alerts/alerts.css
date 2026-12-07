@@ -450,3 +450,15 @@
 .tbl__check { display: block; width: 16px; height: 16px; margin: 0; accent-color: #1454a8; cursor: pointer; }
 .tbl__table tbody tr[data-selected] .tbl__td { background: #f1f7fe; }
 .tbl__bulk-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 140px; }
+
+/* ---- Alert type picker: same card treatment as the recipient groups list ---- */
+.al-types { display: flex; flex-direction: column; gap: 16px; }
+.al-types > li + li { border-top: 0; }
+.al-types .al-type { padding: 16px 12px; border: 1px solid #9ea9b0; border-radius: 4px; background: #fff; }
+.al-types .al-type:hover { background: #eef3fa; border-color: #1454a8; }
+.al-types .al-type[aria-disabled="true"]:hover { background: #fff; border-color: #9ea9b0; }
+.al-types .al-type__icon { border-radius: 4px; }
+.al-types .al-type__name { font-weight: 700; letter-spacing: -0.14px; }
+.al-types .al-type__desc { font-size: 14px; line-height: 20px; letter-spacing: -0.14px; }
+.al-panel__body--pick { gap: 0; }
+.al-panel__body--pick .al-plabel { margin: 24px 0 16px; font-size: 14px; line-height: 24px; letter-spacing: -0.14px; text-transform: none; color: #272f36; }
