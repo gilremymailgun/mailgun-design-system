@@ -12,6 +12,7 @@ import {
   DEFAULT_CHANNEL,
   STARTER_ALERTS,
   channelName,
+  channelsLabel,
   conditionShort,
   typeById,
 } from './data';
@@ -37,7 +38,7 @@ const navProps = { defaultActive: 'none' as const };
 type Panel = { mode: 'create'; preset?: Preset } | { mode: 'edit'; alert: Alert } | null;
 
 export const AlertsPage = () => {
-  const [alerts, setAlerts] = useSessionState<Alert[]>('mg-alerts-prototype:alerts', []);
+  const [alerts, setAlerts] = useSessionState<Alert[]>('mg-alerts-prototype:alerts:v2', []);
   const [sets, setSets] = useSessionState<ChannelSet[]>('mg-alerts-prototype:channel-sets:v3', CHANNEL_SETS);
   const [defaultId] = useSessionState<string>('mg-alerts-prototype:default-group:v1', DEFAULT_CHANNEL);
   const [channelsOpen, setChannelsOpen] = useState(false);
@@ -53,7 +54,7 @@ export const AlertsPage = () => {
   const rows = alerts.filter((a) => {
     if (typeFilter !== 'all' && a.typeId !== typeFilter) return false;
     if (status !== 'all' && a.enabled !== (status === 'on')) return false;
-    if (channelFilter !== 'all' && a.channelId !== channelFilter) return false;
+    if (channelFilter !== 'all' && !a.channelIds.includes(channelFilter)) return false;
     const q = query.trim().toLowerCase();
     return q === '' || `${a.name} ${typeById(a.typeId).name}`.toLowerCase().includes(q);
   });
@@ -171,7 +172,7 @@ export const AlertsPage = () => {
             },
             { id: 'type', header: 'Type', sortValue: (a) => typeById(a.typeId).name.toLowerCase(), cell: (a) => typeById(a.typeId).name },
             { id: 'cond', header: 'Condition', sortValue: (a) => conditionShort(a.typeId, a.config), cell: (a) => <span className="al-cond">{conditionShort(a.typeId, a.config)}</span> },
-            { id: 'ch', header: 'Recipient group', sortValue: (a) => channelName(sets, a.channelId), cell: (a) => channelName(sets, a.channelId) },
+            { id: 'ch', header: 'Recipient group', sortValue: (a) => channelsLabel(sets, a.channelIds), cell: (a) => <span title={a.channelIds.map((id) => channelName(sets, id)).join(', ')}>{channelsLabel(sets, a.channelIds)}</span> },
             {
               id: 'on',
               header: 'Status',
@@ -253,8 +254,15 @@ export const AlertsPage = () => {
           onClose={() => setChannelsOpen(false)}
           defaultId={defaultId}
           onAssign={(setId, ids) =>
+            // Listed alerts send to this group too; the others stop using it. An alert never ends up with no group.
             setAlerts((list) =>
-              list.map((a) => (ids.includes(a.id) ? { ...a, channelId: setId } : a.channelId === setId ? { ...a, channelId: defaultId } : a)),
+              list.map((a) => {
+                const has = a.channelIds.includes(setId);
+                const want = ids.includes(a.id);
+                if (has === want) return a;
+                const next = want ? [...a.channelIds, setId] : a.channelIds.filter((c) => c !== setId);
+                return { ...a, channelIds: next.length > 0 ? next : [defaultId] };
+              }),
             )
           }
         />}

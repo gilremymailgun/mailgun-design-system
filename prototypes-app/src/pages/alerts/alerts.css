@@ -468,3 +468,5 @@
 /* Recipient group and alert type cards: 8px radius */
 .al-grp { border-radius: 8px; }
 .al-types .al-type { border-radius: 8px; }
+
+.al-tag--default { background: var(--ref-color-ocean-100); }

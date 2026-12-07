@@ -19,11 +19,11 @@ interface Props {
   onClose: () => void;
   /** Group used by alerts that do not choose another. */
   defaultId: string;
-  /** Sets which alerts use a group: listed alerts move to it, others that used it fall back to the Default group. */
+  /** Sets which alerts use a group: listed alerts add it, the others drop it. An alert left with no group falls back to the Default group. */
   onAssign: (setId: string, alertIds: string[]) => void;
 }
 
-const LOCKED_REASON = 'Every alert needs a group. To change the recipient group, edit the alert or select it from a different group.';
+const LOCKED_REASON = 'Every alert needs a group. Add this alert to another group first, or edit the alert.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
 
@@ -38,10 +38,10 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const usedBy = (id: string) => alerts.filter((a) => a.channelId === id);
-  /** Deleting a group sends the alerts that used it back to the default group. */
+  const usedBy = (id: string) => alerts.filter((a) => a.channelIds.includes(id));
+  /** Deleting a group removes it from every alert; an alert left with no group goes back to the Default group. */
   const deleteSet = (id: string) => {
-    onAssign(defaultId, [...usedBy(defaultId), ...usedBy(id)].map((a) => a.id));
+    onAssign(id, []);
     onChange(sets.filter((x) => x.id !== id));
   };
 
@@ -86,8 +86,8 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                             compact
                             alerts={alerts}
                             value={usedBy(s.id).map((a) => a.id)}
-                            groupName={(a) => sets.find((x) => x.id === a.channelId)?.name ?? 'another group'}
-                            locked={s.id === defaultId ? (a) => a.channelId === s.id : undefined}
+                            groupName={(a) => a.channelIds.map((c) => sets.find((x) => x.id === c)?.name ?? 'another group').join(', ')}
+                            locked={s.id === defaultId ? (a) => a.channelIds.length === 1 && a.channelIds[0] === s.id : undefined}
                             lockedReason={LOCKED_REASON}
                             onApply={(ids) => onAssign(s.id, ids)}
                           />
