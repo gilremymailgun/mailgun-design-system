@@ -477,8 +477,10 @@
 /* A toast over a side panel sits above the panel footer so it never covers the buttons */
 .al-overlay ~ * .mg-toast, body:has(.al-overlay) .mg-toast { bottom: 96px; }
 
-/* Custom tooltip (not the browser's title tooltip) */
-.al-tip { position: fixed; z-index: 400; max-width: 240px; transform: translateY(8px); padding: 8px 12px; border-radius: 4px; background: #272f36; color: #fff; font-size: 13px; line-height: 18px; letter-spacing: -0.1px; pointer-events: none; }
-.al-tip::after { content: ''; position: absolute; left: 12px; bottom: 100%; border: 5px solid transparent; border-bottom-color: #272f36; }
-.al-tip[data-above] { transform: translateY(calc(-100% - 8px)); }
-.al-tip[data-above]::after { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #272f36; }
+/* Tooltip, from the design system's Tooltip (Figma 3266:27223): #4b575e, 14/22, 4px radius, 8px 24px padding, 8px arrow */
+.al-tip { position: fixed; z-index: 400; max-width: 280px; transform: translateY(9px); padding: 8px 24px; border-radius: 4px; background: #4b575e; color: #fff; font-size: 14px; line-height: 22px; letter-spacing: -0.14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); pointer-events: none; }
+.al-tip::after { content: ''; position: absolute; left: 7px; bottom: 100%; width: 9px; height: 5px; background: #4b575e; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.al-tip[data-above] { transform: translateY(calc(-100% - 9px)); }
+.al-tip[data-above]::after { bottom: auto; top: 100%; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* A disabled checkbox swallows mouse events; let the row receive them so the tooltip opens the moment the pointer is over the box. */
+.al-picker__item[data-locked] input { pointer-events: none; }

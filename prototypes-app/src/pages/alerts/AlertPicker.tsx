@@ -29,11 +29,12 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
   const ref = useRef<HTMLDivElement>(null);
   const tipId = useId();
   const [tip, setTip] = useState<{ x: number; y: number; above: boolean } | null>(null);
-  const showTip = (el: HTMLElement) => {
-    const r = el.getBoundingClientRect();
-    // Below the row by default so it never covers the search box; above only when there is no room.
-    const above = r.bottom + 96 > window.innerHeight;
-    setTip({ x: r.left + 24, y: above ? r.top : r.bottom, above });
+  // Anchored to the checkbox: the arrow points at its centre. Below by default so it never covers the search box.
+  const showTip = (row: HTMLElement) => {
+    const box = row.querySelector('input');
+    const r = (box ?? row).getBoundingClientRect();
+    const above = r.bottom + 100 > window.innerHeight;
+    setTip({ x: r.left + r.width / 2 - 11.5, y: above ? r.top : r.bottom, above });
   };
   const searchRef = useRef<HTMLInputElement>(null);
   const panelId = useId();
