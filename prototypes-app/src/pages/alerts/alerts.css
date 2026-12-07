@@ -469,7 +469,6 @@
 .al-grp { border-radius: 8px; }
 .al-types .al-type { border-radius: 8px; }
 
-.al-tag--default { background: var(--ref-color-ocean-100); }
 
 /* Custom recipients: a divided section under the group chips, not a nested card */
 .al-custom { padding-top: 16px; border-top: 1px solid #dce2e5; }
