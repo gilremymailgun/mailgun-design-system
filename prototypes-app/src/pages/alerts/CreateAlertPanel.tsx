@@ -111,7 +111,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   const [draft, setDraft] = useState<Draft>(() => (preset ? { ...draftFrom(undefined, defaultChannelId), ...preset, config: cloneConfig(preset.config) } : draftFrom(initial, defaultChannelId)));
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [pickQuery, setPickQuery] = useState('');
-  const [slackOn] = useSlackConnection();
+  const [slackOn, setSlackOn] = useSlackConnection();
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -380,7 +380,8 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
   };
   const removeGroup = (id: string) => {
     const channelIds = draft.channelIds.filter((x) => x !== id);
-    update({ channelIds });
+    // Removing the Custom chip also discards what was typed for this alert.
+    update(id === CUSTOM_CHANNEL ? { channelIds, custom: { emails: [], slack: [], webhooks: [] } } : { channelIds });
     if (channelIds.length === 0) touch('groups');
   };
   const addable = [
@@ -388,6 +389,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     ...(draft.channelIds.includes(CUSTOM_CHANNEL) ? [] : [{ value: CUSTOM_CHANNEL, label: 'Custom for this alert only' }]),
   ];
   const customOn = draft.channelIds.includes(CUSTOM_CHANNEL);
+  const customCount = draft.custom.emails.length + draft.custom.slack.length + draft.custom.webhooks.length;
 
   const renderChannels = () => (
     <CardSection title="Recipients" description="Where alerts are sent.">
@@ -400,17 +402,22 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         <div className="al-chips">
           {draft.channelIds.map((id) => (
             <Tag key={id} className={id === defaultChannelId ? 'al-tag--default' : undefined} onRemove={() => removeGroup(id)}>
-              {id === CUSTOM_CHANNEL ? 'Custom recipients' : groupName(id)}
+              {id === CUSTOM_CHANNEL ? `Custom (${customCount})` : groupName(id)}
             </Tag>
           ))}
         </div>
       )}
       {draft.channelIds.length > 1 && <p className="al-help">Someone in more than one group gets a single message.</p>}
+      <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
+        Manage recipient groups
+      </button>
       {customOn && (
         <div className="al-custom" data-field="custom">
+          <h3 className="al-custom__title">Custom recipients ({customCount})</h3>
           <CustomRecipients
             value={draft.custom}
             slackOn={slackOn}
+            onDisconnect={() => setSlackOn(false)}
             onChange={(custom) => { update({ custom }); untouch('custom'); }}
             onOpenChannelSettings={onOpenChannelSettings}
           />
@@ -421,9 +428,6 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           )}
         </div>
       )}
-      <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
-        Manage recipient groups
-      </button>
     </CardSection>
   );
 
@@ -575,12 +579,13 @@ const CUSTOM_TYPES: { value: CustomType; label: string }[] = [
 interface CustomRecipientsProps {
   value: CustomDest;
   slackOn: boolean;
+  onDisconnect: () => void;
   onChange: (v: CustomDest) => void;
   onOpenChannelSettings: () => void;
 }
 
 /** Same layout as "Add recipients" + "Recipients (N)" in the Create group form. */
-const CustomRecipients = ({ value, slackOn, onChange, onOpenChannelSettings }: CustomRecipientsProps) => {
+const CustomRecipients = ({ value, slackOn, onDisconnect, onChange, onOpenChannelSettings }: CustomRecipientsProps) => {
   const [type, setType] = useState<CustomType>('email');
   const [emailIn, setEmailIn] = useState('');
   const [hookIn, setHookIn] = useState('');
@@ -620,9 +625,14 @@ const CustomRecipients = ({ value, slackOn, onChange, onOpenChannelSettings }: C
       <div className="al-custom__section">
         <RadioGroup name="custom-type" label="Recipient type" value={type} options={CUSTOM_TYPES} onChange={(v) => setType(v as CustomType)} />
         {slackOn && type === 'slack' && (
-          <p className="al-connected">
-            Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
-          </p>
+          <div className="al-connected-row">
+            <p className="al-connected">
+              Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
+            </p>
+            <button type="button" className="al-link" onClick={onDisconnect}>
+              Disconnect
+            </button>
+          </div>
         )}
         {type === 'email' && (
           <FormField label="Add email address" htmlFor="custom-email" error={emailErr}>
