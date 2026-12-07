@@ -102,7 +102,8 @@ export interface Alert {
   id: string;
   name: string;
   typeId: TypeId;
-  channelId: string;
+  /** Recipient groups this alert sends to (at least one). May include CUSTOM_CHANNEL. */
+  channelIds: string[];
   enabled: boolean;
   updated: string;
   config: AlertConfig;
@@ -146,6 +147,10 @@ export const CHANNEL_SETS: ChannelSet[] = [
 
 export const channelName = (sets: ChannelSet[], id: string): string =>
   id === CUSTOM_CHANNEL ? 'Custom' : sets.find((c) => c.id === id)?.name ?? 'Default';
+
+/** Table label: up to two group names, then "+N". */
+export const channelsLabel = (sets: ChannelSet[], ids: string[]): string =>
+  `${ids.slice(0, 2).map((id) => channelName(sets, id)).join(', ')}${ids.length > 2 ? ` +${ids.length - 2}` : ''}`;
 
 export const destinationCount = (c: ChannelSet): number => c.emails.length + c.slack.length + c.webhooks.length;
 
@@ -233,13 +238,13 @@ export const conditionSentence = (typeId: TypeId, cfg: AlertConfig): string => {
 const cfg = (typeId: TypeId, patch: Partial<AlertConfig> = {}): AlertConfig => ({ ...defaultConfig(typeId), ...patch });
 
 export const SAMPLE_ALERTS: Alert[] = [
-  { id: 'a1', name: 'Complaints, marketing domains', typeId: 'rate', channelId: 'deliv', enabled: true, updated: 'Nov 24, 2026', config: cfg('rate', { metric: 'complaint', value: '0.06', sources: [{ type: 'domain', values: ['news.acme.com', 'promo.acme.com'] }] }) },
-  { id: 'a2', name: 'Hard bounces, all domains', typeId: 'rate', channelId: DEFAULT_CHANNEL, enabled: true, updated: 'Nov 20, 2026', config: cfg('rate', { metric: 'hard', value: '2', period: '24h' }) },
-  { id: 'a3', name: 'Temp fails, dedicated pool', typeId: 'rate', channelId: 'oncall', enabled: false, updated: 'Nov 12, 2026', config: cfg('rate', { metric: 'temp', value: '5', sources: [{ type: 'pool', values: ['dedicated-eu'] }] }) },
-  { id: 'a4', name: 'Domain blocklist', typeId: 'domain', channelId: DEFAULT_CHANNEL, enabled: true, updated: 'Oct 30, 2026', config: cfg('domain') },
-  { id: 'a7', name: 'Google postmaster: Domain spam rate', typeId: 'pmdom', channelId: 'deliv', enabled: true, updated: 'Oct 18, 2026', config: cfg('pmdom') },
-  { id: 'a8', name: 'Inbox placement: Seed list', typeId: 'seed', channelId: DEFAULT_CHANNEL, enabled: false, updated: 'Sep 29, 2026', config: cfg('seed') },
-  { id: 'a9', name: 'Subaccount Feature Limit Alert', typeId: 'limit', channelId: 'owners', enabled: true, updated: 'Sep 2, 2026', config: cfg('limit') },
+  { id: 'a1', name: 'Complaints, marketing domains', typeId: 'rate', channelIds: ['deliv'], enabled: true, updated: 'Nov 24, 2026', config: cfg('rate', { metric: 'complaint', value: '0.06', sources: [{ type: 'domain', values: ['news.acme.com', 'promo.acme.com'] }] }) },
+  { id: 'a2', name: 'Hard bounces, all domains', typeId: 'rate', channelIds: [DEFAULT_CHANNEL], enabled: true, updated: 'Nov 20, 2026', config: cfg('rate', { metric: 'hard', value: '2', period: '24h' }) },
+  { id: 'a3', name: 'Temp fails, dedicated pool', typeId: 'rate', channelIds: ['oncall'], enabled: false, updated: 'Nov 12, 2026', config: cfg('rate', { metric: 'temp', value: '5', sources: [{ type: 'pool', values: ['dedicated-eu'] }] }) },
+  { id: 'a4', name: 'Domain blocklist', typeId: 'domain', channelIds: [DEFAULT_CHANNEL], enabled: true, updated: 'Oct 30, 2026', config: cfg('domain') },
+  { id: 'a7', name: 'Google postmaster: Domain spam rate', typeId: 'pmdom', channelIds: ['deliv'], enabled: true, updated: 'Oct 18, 2026', config: cfg('pmdom') },
+  { id: 'a8', name: 'Inbox placement: Seed list', typeId: 'seed', channelIds: [DEFAULT_CHANNEL], enabled: false, updated: 'Sep 29, 2026', config: cfg('seed') },
+  { id: 'a9', name: 'Subaccount Feature Limit Alert', typeId: 'limit', channelIds: ['owners'], enabled: true, updated: 'Sep 2, 2026', config: cfg('limit') },
 ];
 
 /** Types that can be added only once (everything except Sending rate, which can have many). */

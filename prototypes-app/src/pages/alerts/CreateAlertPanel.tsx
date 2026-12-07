@@ -43,7 +43,7 @@ interface Draft {
   typeId: TypeId;
   name: string;
   config: AlertConfig;
-  channelId: string;
+  channelIds: string[];
   custom: CustomDest;
   enabled: boolean;
 }
@@ -94,7 +94,8 @@ const validate = (d: Draft): Problem[] => {
     else if (bad) p.push({ key: 'limits', message: 'Each value must be a number above 0 and below 100.' });
     else if (new Set(filled.map(num)).size !== filled.length) p.push({ key: 'limits', message: 'Values must be different.' });
   }
-  if (d.channelId === CUSTOM_CHANNEL && d.custom.emails.length === 0 && d.custom.slack.length === 0 && d.custom.webhooks.length === 0)
+  if (d.channelIds.length === 0) p.push({ key: 'groups', message: 'Choose at least one group.' });
+  if (d.channelIds.includes(CUSTOM_CHANNEL) && d.custom.emails.length === 0 && d.custom.slack.length === 0 && d.custom.webhooks.length === 0)
     p.push({ key: 'custom', message: 'Add at least one recipient.' });
   return p;
 };
@@ -105,7 +106,7 @@ const draftFrom = (a: Alert | undefined, defaultChannelId: string): Draft => ({
   typeId: a?.typeId ?? 'rate',
   name: a?.name ?? '',
   config: a ? cloneConfig(a.config) : defaultConfig('rate'),
-  channelId: a?.channelId ?? defaultChannelId,
+  channelIds: a?.channelIds ?? [defaultChannelId],
   custom: { emails: [], slack: [], webhooks: [] },
   enabled: a?.enabled ?? true,
 });
@@ -167,13 +168,12 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       focusField(problems[0].key);
       return;
     }
-    const channelId = draft.channelId;
     onSave(
       {
         id: initial?.id ?? `a${Date.now()}`,
         name: draft.name.trim(),
         typeId: draft.typeId,
-        channelId,
+        channelIds: draft.channelIds,
         enabled: draft.enabled,
         updated: 'Today',
         config: draft.config,
@@ -376,30 +376,41 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     );
   };
 
-  const selectedSet = channelSets.find((s) => s.id === draft.channelId);
+  const groupName = (id: string) => channelSets.find((s) => s.id === id)?.name ?? 'Default';
+  const addGroup = (id: string) => {
+    if (id === '' || draft.channelIds.includes(id)) return;
+    update({ channelIds: [...draft.channelIds, id] });
+    untouch('groups');
+  };
+  const removeGroup = (id: string) => {
+    const channelIds = draft.channelIds.filter((x) => x !== id);
+    update({ channelIds });
+    if (channelIds.length === 0) touch('groups');
+  };
+  const addable = [
+    ...channelSets.filter((s) => !draft.channelIds.includes(s.id)).map((s) => ({ value: s.id, label: s.id === defaultChannelId && s.name !== 'Default' ? `${s.name} (default)` : s.name })),
+    ...(draft.channelIds.includes(CUSTOM_CHANNEL) ? [] : [{ value: CUSTOM_CHANNEL, label: 'Custom for this alert only' }]),
+  ];
+  const customOn = draft.channelIds.includes(CUSTOM_CHANNEL);
 
   const renderChannels = () => (
-    <CardSection title="Recipients" description="Who is notified.">
-      <FormField label="Recipient group" htmlFor="channel">
-        <Select
-          id="channel"
-          value={draft.channelId}
-          options={[
-            ...channelSets.map((s) => ({ value: s.id, label: s.id === defaultChannelId && s.name !== 'Default' ? `${s.name} (default)` : s.name })),
-            { value: CUSTOM_CHANNEL, label: 'Custom for this alert only' },
-          ]}
-          onChange={(v) => update({ channelId: v })}
-        />
+    <CardSection title="Recipients" description="Where alerts are sent.">
+      <FormField label="Recipient groups" htmlFor="channel" error={shown('groups')}>
+        <div data-field="groups">
+          <Select id="channel" value="" placeholder={addable.length === 0 ? 'All groups added' : 'Add a group'} disabled={addable.length === 0} options={addable} onChange={addGroup} />
+        </div>
       </FormField>
-      {draft.channelId !== CUSTOM_CHANNEL && selectedSet && (
-        <>
-          <Recipients set={selectedSet} />
-          <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
-            Manage recipient groups
-          </button>
-        </>
+      {draft.channelIds.length > 0 && (
+        <div className="al-chips">
+          {draft.channelIds.map((id) => (
+            <Tag key={id} className={id === defaultChannelId ? 'al-tag--default' : undefined} onRemove={() => removeGroup(id)}>
+              {id === CUSTOM_CHANNEL ? 'Custom recipients' : groupName(id)}
+            </Tag>
+          ))}
+        </div>
       )}
-      {draft.channelId === CUSTOM_CHANNEL && (
+      {draft.channelIds.length > 1 && <p className="al-help">Someone in more than one group gets a single message.</p>}
+      {customOn && (
         <div className="al-custom" data-field="custom">
           <CustomRecipients
             value={draft.custom}
@@ -414,15 +425,21 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
           )}
         </div>
       )}
+      <button type="button" className="al-link al-link--start" onClick={onOpenChannelSettings}>
+        Manage recipient groups
+      </button>
     </CardSection>
   );
 
-  const who =
-    draft.channelId === CUSTOM_CHANNEL
-      ? draft.custom.emails.length + draft.custom.slack.length + draft.custom.webhooks.length === 0
-        ? '[[add a recipient|custom]]'
-        : '**custom recipients**'
-      : `the **${selectedSet?.name ?? 'Default'}** group`;
+  const who = (() => {
+    const groups = draft.channelIds.filter((id) => id !== CUSTOM_CHANNEL).map((id) => `**${groupName(id)}**`);
+    const list = groups.length > 1 ? `${groups.slice(0, -1).join(', ')} and ${groups[groups.length - 1]}` : groups[0];
+    const parts = [
+      groups.length === 0 ? '' : groups.length === 1 ? `the ${list} group` : `the ${list} groups`,
+      customOn ? (draft.custom.emails.length + draft.custom.slack.length + draft.custom.webhooks.length === 0 ? '[[add a recipient|custom]]' : '**custom recipients**') : '',
+    ].filter(Boolean);
+    return parts.length === 0 ? '[[choose a group|groups]]' : parts.join(' and ');
+  })();
 
   const renderSubaccountLimits = () => {
     const withLimit = SUBACCOUNT_LIMITS.filter((x) => x.limit !== null).length;
@@ -552,23 +569,6 @@ const renderRecap = (text: string, onFocus: (key: string) => void) =>
   });
 
 /** Recipients of a group as flat chips; the rest collapse into "+N more". */
-const RECIPIENTS_SHOWN = 4;
-const Recipients = ({ set }: { set: ChannelSet }) => {
-  const all = [...set.emails, ...set.slack, ...set.webhooks];
-  if (all.length === 0) return null;
-  const extra = all.length - RECIPIENTS_SHOWN;
-  return (
-    <div className="al-recipients">
-      {all.slice(0, RECIPIENTS_SHOWN).map((v) => (
-        <span className="al-recipient" key={v}>
-          {v}
-        </span>
-      ))}
-      {extra > 0 && <span className="al-recipient">+{extra} more</span>}
-    </div>
-  );
-};
-
 type CustomType = 'email' | 'slack' | 'webhook';
 const CUSTOM_TYPES: { value: CustomType; label: string }[] = [
   { value: 'email', label: 'Email' },
