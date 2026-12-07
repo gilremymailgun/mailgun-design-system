@@ -25,6 +25,8 @@ import './alerts.css';
 
 /* Alerts section: the Alerts list (with create / edit panel) and Channel settings. */
 
+const plural = (n: number) => `${n} ${n === 1 ? 'alert' : 'alerts'}`;
+
 const go = (path: string) => {
   window.location.hash = path;
 };
@@ -138,6 +140,11 @@ export const AlertsPage = () => {
               </div>
             ),
           }}
+          bulkActions={[
+            { label: 'Pause', onSelect: (ids) => { setAlerts((l) => l.map((a) => (ids.includes(a.id) ? { ...a, enabled: false } : a))); flash(`${plural(ids.length)} paused.`); } },
+            { label: 'Resume', onSelect: (ids) => { setAlerts((l) => l.map((a) => (ids.includes(a.id) ? { ...a, enabled: true } : a))); flash(`${plural(ids.length)} active again.`); } },
+            { label: 'Delete', onSelect: (ids) => { setAlerts((l) => l.filter((a) => !ids.includes(a.id))); flash(`${plural(ids.length)} deleted.`); } },
+          ]}
           toolbarActions={
             <>
               <Button hierarchy="secondary" onClick={() => setChannelsOpen(true)}>

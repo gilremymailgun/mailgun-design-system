@@ -443,3 +443,10 @@
 .al-groups__list { gap: 16px; }
 .al-grp { padding: 16px 12px; border: 1px solid #9ea9b0; border-radius: 4px; }
 .al-grp:first-child { border-top: 1px solid #9ea9b0; }
+
+/* ---- Table: multiple select and bulk Actions ---- */
+.tbl__th--check, .tbl__td--check { width: 16px; min-width: 0; padding-right: 0; }
+.tbl__th.tbl__th--check { min-width: 0; }
+.tbl__check { display: block; width: 16px; height: 16px; margin: 0; accent-color: #1454a8; cursor: pointer; }
+.tbl__table tbody tr[data-selected] .tbl__td { background: #f1f7fe; }
+.tbl__bulk-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 140px; }

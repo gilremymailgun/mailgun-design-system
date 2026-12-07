@@ -23,6 +23,12 @@ export interface RowAction<T> {
   onSelect: (row: T) => void;
 }
 
+export interface BulkAction {
+  label: string;
+  /** Receives the keys of the selected rows. */
+  onSelect: (keys: string[]) => void;
+}
+
 interface TableProps<T> {
   columns: TableColumn<T>[];
   rows: T[];
@@ -34,6 +40,8 @@ interface TableProps<T> {
   search?: { value: string; placeholder: string; onChange: (v: string) => void };
   /** Filters button with a popover panel. `active` is the number of filters applied. */
   filters?: { active: number; panel: ReactNode; /** Applied filters, shown as removable pills under the search row. */ chips?: ReactNode };
+  /** Adds a checkbox column (select all in the header) and an Actions button next to Filters. */
+  bulkActions?: BulkAction[];
   /** Buttons on the opposite side of the search, e.g. the page CTAs. */
   toolbarActions?: ReactNode;
   action?: ReactNode;
@@ -41,7 +49,8 @@ interface TableProps<T> {
   empty?: ReactNode;
 }
 
-export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, description, search, filters, toolbarActions, action, footer, empty }: TableProps<T>) => {
+export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, description, search, filters, bulkActions, toolbarActions, action, footer, empty }: TableProps<T>) => {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<{ id: string; dir: 'asc' | 'desc' } | null>(null);
   const col = columns.find((c) => c.id === sort?.id);
   const sorted =
@@ -51,6 +60,18 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
 
   const toggleSort = (id: string) =>
     setSort((s) => (s?.id === id ? (s.dir === 'asc' ? { id, dir: 'desc' } : null) : { id, dir: 'asc' }));
+
+  // Only rows on the current page count as selected.
+  const visibleKeys = rows.map(rowKey);
+  const selectedKeys = visibleKeys.filter((k) => selected.has(k));
+  const allSelected = visibleKeys.length > 0 && selectedKeys.length === visibleKeys.length;
+  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(visibleKeys));
+  const toggleRow = (k: string) =>
+    setSelected((cur) => {
+      const next = new Set(cur);
+      if (!next.delete(k)) next.add(k);
+      return next;
+    });
 
   const hasTools = Boolean(title || description || search || filters || toolbarActions || action);
 
@@ -76,6 +97,16 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
                 </div>
               )}
               {filters && <FiltersButton active={filters.active}>{filters.panel}</FiltersButton>}
+              {bulkActions && (
+                <BulkActionsButton
+                  actions={bulkActions}
+                  count={selectedKeys.length}
+                  onSelect={(a) => {
+                    a.onSelect(selectedKeys);
+                    setSelected(new Set());
+                  }}
+                />
+              )}
               {toolbarActions && <div className="tbl__toolbar-actions">{toolbarActions}</div>}
             </div>
           )}
@@ -90,6 +121,11 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
           <table className="tbl__table">
             <thead>
               <tr>
+                {bulkActions && (
+                  <th scope="col" className="tbl__th tbl__th--check">
+                    <Checkbox label="Select all alerts" checked={allSelected} indeterminate={selectedKeys.length > 0 && !allSelected} onChange={toggleAll} />
+                  </th>
+                )}
                 {columns.map((c, i) => {
                   const dir = sort?.id === c.id ? sort.dir : undefined;
                   return (
@@ -116,7 +152,12 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
             </thead>
             <tbody>
               {sorted.map((row) => (
-                <tr key={rowKey(row)}>
+                <tr key={rowKey(row)} data-selected={selected.has(rowKey(row)) || undefined}>
+                  {bulkActions && (
+                    <td className="tbl__td tbl__td--check">
+                      <Checkbox label={`Select ${rowLabel ? rowLabel(row) : 'row'}`} checked={selected.has(rowKey(row))} onChange={() => toggleRow(rowKey(row))} />
+                    </td>
+                  )}
                   {columns.map((c, i) => (
                     <td key={c.id} className={`tbl__td${i === 0 ? ' is-primary' : ''}${c.align === 'end' ? ' is-end' : ''}`}>
                       {c.cell(row)}
@@ -228,6 +269,71 @@ const FiltersButton = ({ active, children }: { active: number; children: ReactNo
         <div className="tbl__filterpanel" role="dialog" aria-label="Filters">
           {children}
         </div>
+      )}
+    </div>
+  );
+};
+
+const Checkbox = ({ label, checked, indeterminate, onChange }: { label: string; checked: boolean; indeterminate?: boolean; onChange: () => void }) => (
+  <input
+    type="checkbox"
+    className="tbl__check"
+    aria-label={label}
+    checked={checked}
+    ref={(el) => {
+      if (el) el.indeterminate = Boolean(indeterminate);
+    }}
+    onChange={onChange}
+  />
+);
+
+/** Actions menu for the selected rows. Disabled until at least one row is selected. */
+const BulkActionsButton = ({ actions, count, onSelect }: { actions: BulkAction[]; count: number; onSelect: (a: BulkAction) => void }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const disabled = count === 0;
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('mousedown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+  return (
+    <div className="tbl__filterwrap" ref={ref}>
+      <Button hierarchy="secondary" iconPosition="trailing" icon={<Icon name="navigate/chevron-down-gen2" />} disabled={disabled} onClick={() => setOpen((o) => !o)}>
+        Actions
+      </Button>
+      {open && (
+        <ul className="al-select__menu tbl__bulk-list" role="menu" aria-label={`Actions for ${count} selected`}>
+          {actions.map((a) => (
+            <li
+              key={a.label}
+              role="menuitem"
+              tabIndex={0}
+              className="al-select__option"
+              onClick={() => {
+                setOpen(false);
+                onSelect(a);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  setOpen(false);
+                  onSelect(a);
+                }
+              }}
+            >
+              {a.label}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
