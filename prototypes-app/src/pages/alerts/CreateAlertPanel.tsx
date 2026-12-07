@@ -25,7 +25,7 @@ import {
   SUBACCOUNT_LIMITS,
   MAX_LIMITS,
 } from './data';
-import type { Alert, AlertConfig, ChannelSet, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId } from './data';
+import type { Alert, AlertConfig, ChannelSet, CustomDest, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId } from './data';
 import { SourcePicker } from './SourcePicker';
 import { useSlackConnection } from './useSlackConnection';
 import { SigningKey, newKey } from './SigningKey';
@@ -33,11 +33,6 @@ import { CardSection, FormField, PercentInput, RadioGroup, Select, TextInput } f
 
 /* Create / edit alert in a side panel. Step 1 picks a type (create only), step 2 is the form. */
 
-interface CustomDest {
-  emails: string[];
-  slack: string[];
-  webhooks: string[];
-}
 
 interface Draft {
   typeId: TypeId;
@@ -107,7 +102,7 @@ const draftFrom = (a: Alert | undefined, defaultChannelId: string): Draft => ({
   name: a?.name ?? '',
   config: a ? cloneConfig(a.config) : defaultConfig('rate'),
   channelIds: a?.channelIds ?? [defaultChannelId],
-  custom: { emails: [], slack: [], webhooks: [] },
+  custom: a?.custom ?? { emails: [], slack: [], webhooks: [] },
   enabled: a?.enabled ?? true,
 });
 
@@ -174,6 +169,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         name: draft.name.trim(),
         typeId: draft.typeId,
         channelIds: draft.channelIds,
+        custom: draft.channelIds.includes(CUSTOM_CHANNEL) ? draft.custom : undefined,
         enabled: draft.enabled,
         updated: 'Today',
         config: draft.config,

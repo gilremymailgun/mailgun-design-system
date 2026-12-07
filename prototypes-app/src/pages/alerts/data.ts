@@ -98,12 +98,21 @@ export interface AlertConfig {
   limits: string[];
 }
 
+/** Recipients typed for one alert only (the "Custom for this alert only" option). */
+export interface CustomDest {
+  emails: string[];
+  slack: string[];
+  webhooks: string[];
+}
+
 export interface Alert {
   id: string;
   name: string;
   typeId: TypeId;
   /** Recipient groups this alert sends to (at least one). May include CUSTOM_CHANNEL. */
   channelIds: string[];
+  /** Set when channelIds includes CUSTOM_CHANNEL. */
+  custom?: CustomDest;
   enabled: boolean;
   updated: string;
   config: AlertConfig;
