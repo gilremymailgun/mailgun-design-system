@@ -330,7 +330,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
                   <PercentInput id={`limit-${i}`} label={`Threshold ${i + 1}, percent`} value={v} error={shown('limits') !== ''} onChange={(x) => setLimit(i, x)} onBlur={() => touch('limits')} />
                 </div>
                 <button type="button" className="al-icon-btn" aria-label={`Remove threshold ${i + 1}`} onClick={() => { updateConfig({ limits: c.limits.filter((_, j) => j !== i) }); untouch('limits'); }}>
-                  <Icon name="ui/bin-gen2" size={24} />
+                  <Icon name="ui/bin-gen2" size={16} />
                 </button>
               </div>
             ))}
@@ -340,7 +340,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               </div>
               {c.limits.length < MAX_LIMITS && (
                 <button type="button" className="al-icon-btn" aria-label="Add threshold" onClick={() => { updateConfig({ limits: [...c.limits, ''] }); untouch('limits'); }}>
-                  <Icon name="feedback/add-circle-gen1" size={24} />
+                  <Icon name="feedback/add-circle-gen1" size={16} />
                 </button>
               )}
             </div>
