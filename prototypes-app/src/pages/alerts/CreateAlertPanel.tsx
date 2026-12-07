@@ -89,7 +89,7 @@ const validate = (d: Draft): Problem[] => {
     else if (bad) p.push({ key: 'limits', message: 'Each value must be a number above 0 and below 100.' });
     else if (new Set(filled.map(num)).size !== filled.length) p.push({ key: 'limits', message: 'Values must be different.' });
   }
-  if (d.channelIds.length === 0) p.push({ key: 'groups', message: 'Choose at least one group.' });
+  if (d.channelIds.length === 0) p.push({ key: 'groups', message: 'Add a group or custom recipients.' });
   if (d.channelIds.includes(CUSTOM_CHANNEL) && d.custom.emails.length === 0 && d.custom.slack.length === 0 && d.custom.webhooks.length === 0)
     p.push({ key: 'custom', message: 'Add at least one recipient.' });
   return p;
