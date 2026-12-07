@@ -272,18 +272,14 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               />
             </FormField>
           </div>
-          <p className="al-help al-help--rec">
-            {m.rec === null ? (
-              'No recommended value for this metric.'
-            ) : (
-              <>
-                Recommended:{' '}
-                <button type="button" className="al-link" onClick={() => updateConfig({ value: m.rec ?? '' })} title="Use the recommended value">
-                  {m.rec}%
-                </button>
-              </>
-            )}
-          </p>
+          {m.rec !== null && (
+            <p className="al-help al-help--rec">
+              Recommended:{' '}
+              <button type="button" className="al-link" onClick={() => updateConfig({ value: m.rec ?? '' })} title="Use the recommended value">
+                {m.rec}%
+              </button>
+            </p>
+          )}
         </CardSection>
       );
     }
