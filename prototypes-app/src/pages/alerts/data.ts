@@ -52,6 +52,8 @@ export const METRICS: Record<MetricId, { label: string; def: string; rec: string
   hard: { label: 'Hard bounce rate', def: '2', rec: '2' },
   temp: { label: 'Temporary fail rate', def: '5', rec: '5' },
 };
+/** Delivery rate alerts when it drops, the other rates when they rise. */
+export const rateDirection = (m: MetricId): 'above' | 'below' => (m === 'delivery' ? 'below' : 'above');
 export const METRIC_IDS = Object.keys(METRICS) as MetricId[];
 
 export type PeriodId = '1h' | '24h';
@@ -183,7 +185,7 @@ const pctOrBlank = (v: string, key: string): string => {
 export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
   switch (typeId) {
     case 'rate':
-      return `${METRICS[cfg.metric].label} is above ${cfg.value || '?'}% in the last ${PERIODS[cfg.period]}`;
+      return `${METRICS[cfg.metric].label} is ${rateDirection(cfg.metric)} ${cfg.value || '?'}% in the last ${PERIODS[cfg.period]}`;
     case 'pmdom':
     case 'pmfbl':
       return `Is at or above ${cfg.pmValue || '?'}%`;
@@ -210,7 +212,7 @@ export const conditionShort = (typeId: TypeId, cfg: AlertConfig): string => {
 export const conditionSentence = (typeId: TypeId, cfg: AlertConfig): string => {
   switch (typeId) {
     case 'rate':
-      return `when the **${lower(METRICS[cfg.metric].label)}** is above ${pctOrBlank(cfg.value, 'value')} in the last **${PERIODS[cfg.period]}**, across ${cfg.sources.length === 0 ? '[[select a source|sources]]' : `**${scopeText(cfg)}**`}.`;
+      return `when the **${lower(METRICS[cfg.metric].label)}** is ${rateDirection(cfg.metric)} ${pctOrBlank(cfg.value, 'value')} in the last **${PERIODS[cfg.period]}**, across ${cfg.sources.length === 0 ? '[[select a source|sources]]' : `**${scopeText(cfg)}**`}.`;
     case 'pmdom':
     case 'pmfbl':
       return `when the ${typeId === 'pmdom' ? 'domain' : 'feedback-loop'} spam rate reaches ${pctOrBlank(cfg.pmValue, 'pm')} or more, across all Postmaster domains.`;

@@ -12,6 +12,7 @@ import {
   LIMIT_REC,
   METRICS,
   METRIC_IDS,
+  rateDirection,
   PERIODS,
   PM_REC,
   SINGLE_TYPES,
@@ -257,7 +258,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
             />
           </FormField>
           <div className="al-row">
-            <FormField label="Is above" htmlFor="value" error={shown('value')} className="al-w-130">
+            <FormField label={rateDirection(c.metric) === 'below' ? 'Is below' : 'Is above'} htmlFor="value" error={shown('value')} className="al-w-130">
               <div data-field="value">
                 <PercentInput id="value" value={c.value} error={shown('value') !== ''} onChange={(v) => { updateConfig({ value: v }); untouch('value'); }} onBlur={() => touch('value')} />
               </div>
