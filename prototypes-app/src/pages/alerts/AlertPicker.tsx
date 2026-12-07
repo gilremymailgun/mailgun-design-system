@@ -11,8 +11,6 @@ interface Props {
   alerts: Alert[];
   /** Ids of alerts that use the group. */
   value: string[];
-  /** Name of the group each alert currently belongs to (shown for alerts in another group). */
-  groupName: (alert: Alert) => string;
   /** Alerts that cannot be unchecked (the Default group keeps its alerts until they are moved elsewhere). */
   locked?: (alert: Alert) => boolean;
   /** Explains why a checkbox is disabled, in a tooltip on hover and keyboard focus. */
@@ -22,7 +20,7 @@ interface Props {
   compact?: boolean;
 }
 
-export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, onApply, compact }: Props) => {
+export const AlertPicker = ({ alerts, value, locked, lockedReason, onApply, compact }: Props) => {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(value);
   const [query, setQuery] = useState('');
@@ -132,7 +130,6 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
                       <span className="al-picker__name">{a.name}</span>
                       <span className="al-picker__meta">
                         {typeById(a.typeId).name}
-                        {!checked || !isLocked ? ` · ${value.includes(a.id) ? 'In this group' : `Now in ${groupName(a)}`}` : ''}
                       </span>
                     </span>
                   </label>
