@@ -15,7 +15,7 @@ interface Props {
   groupName: (alert: Alert) => string;
   /** Alerts that cannot be unchecked (the Default group keeps its alerts until they are moved elsewhere). */
   locked?: (alert: Alert) => boolean;
-  /** Hover text explaining why a checkbox is disabled. */
+  /** Explains why a checkbox is disabled, in a tooltip on hover and keyboard focus. */
   lockedReason?: string;
   onApply: (ids: string[]) => void;
   /** Inline form for list rows: the whole trigger reads "Used by 3 alerts". */
@@ -27,6 +27,14 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
   const [draft, setDraft] = useState<string[]>(value);
   const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement>(null);
+  const tipId = useId();
+  const [tip, setTip] = useState<{ x: number; y: number; above: boolean } | null>(null);
+  const showTip = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    // Below the row by default so it never covers the search box; above only when there is no room.
+    const above = r.bottom + 96 > window.innerHeight;
+    setTip({ x: r.left + 24, y: above ? r.top : r.bottom, above });
+  };
   const searchRef = useRef<HTMLInputElement>(null);
   const panelId = useId();
 
@@ -108,7 +116,16 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
               const isLocked = !!locked?.(a);
               return (
                 <li key={a.id}>
-                  <label className="al-picker__item" data-locked={isLocked || undefined} title={isLocked ? lockedReason : undefined}>
+                  <label
+                    className="al-picker__item"
+                    data-locked={isLocked || undefined}
+                    tabIndex={isLocked ? 0 : undefined}
+                    aria-describedby={isLocked && tip ? tipId : undefined}
+                    onMouseEnter={isLocked ? (e) => showTip(e.currentTarget) : undefined}
+                    onMouseLeave={isLocked ? () => setTip(null) : undefined}
+                    onFocus={isLocked ? (e) => showTip(e.currentTarget) : undefined}
+                    onBlur={isLocked ? () => setTip(null) : undefined}
+                  >
                     <input type="checkbox" checked={checked} disabled={isLocked} onChange={() => toggle(a.id)} />
                     <span className="al-picker__text">
                       <span className="al-picker__name">{a.name}</span>
@@ -122,6 +139,11 @@ export const AlertPicker = ({ alerts, value, groupName, locked, lockedReason, on
               );
             })}
           </ul>
+          {tip && lockedReason && (
+            <div id={tipId} role="tooltip" className="al-tip" data-above={tip.above || undefined} style={{ left: tip.x, top: tip.y }}>
+              {lockedReason}
+            </div>
+          )}
           <div className="al-picker__foot">
             <Button hierarchy="tertiary" size="small" onClick={close}>
               Cancel
