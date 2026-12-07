@@ -401,7 +401,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       {draft.channelIds.length > 0 && (
         <div className="al-chips">
           {draft.channelIds.map((id) => (
-            <Tag key={id} className={id === defaultChannelId ? 'al-tag--default' : undefined} onRemove={() => removeGroup(id)}>
+            <Tag key={id} onRemove={() => removeGroup(id)}>
               {id === CUSTOM_CHANNEL ? `Custom (${customCount})` : groupName(id)}
             </Tag>
           ))}
