@@ -470,3 +470,7 @@
 .al-types .al-type { border-radius: 8px; }
 
 .al-tag--default { background: var(--ref-color-ocean-100); }
+
+/* Custom recipients: a divided section under the group chips, not a nested card */
+.al-custom { padding-top: 16px; border-top: 1px solid #dce2e5; }
+.al-custom__title { margin: 0; font-size: 14px; line-height: 24px; font-weight: 700; letter-spacing: -0.14px; color: #272f36; }
