@@ -253,8 +253,11 @@ export const AlertsPage = () => {
           onChange={setSets}
           onClose={() => setChannelsOpen(false)}
           defaultId={defaultId}
-          onAssign={(setId, ids) =>
-            // Listed alerts send to this group too; the others stop using it. An alert never ends up with no group.
+          onAssign={(setId, ids) => {
+            // Listed alerts send to this group too; the others stop using it. An alert never ends up with no group:
+            // one left with none moves to the default group, and the person is told.
+            const moved = setId === defaultId ? [] : alerts.filter((a) => a.channelIds.length === 1 && a.channelIds[0] === setId && !ids.includes(a.id));
+            if (moved.length > 0) flash(`${plural(moved.length)} moved to the ${sets.find((x) => x.id === defaultId)?.name ?? 'Default'} group.`);
             setAlerts((list) =>
               list.map((a) => {
                 const has = a.channelIds.includes(setId);
@@ -263,8 +266,8 @@ export const AlertsPage = () => {
                 const next = want ? [...a.channelIds, setId] : a.channelIds.filter((c) => c !== setId);
                 return { ...a, channelIds: next.length > 0 ? next : [defaultId] };
               }),
-            )
-          }
+            );
+          }}
         />}
 
       {toast && (
