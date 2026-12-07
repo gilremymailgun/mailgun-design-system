@@ -413,7 +413,9 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       </button>
       {customOn && (
         <div className="al-custom" data-field="custom">
-          <h3 className="al-custom__title">Custom recipients ({customCount})</h3>
+          <h3 className="al-custom__title" role="status">
+            Custom recipients ({customCount})
+          </h3>
           <CustomRecipients
             value={draft.custom}
             slackOn={slackOn}
@@ -683,11 +685,8 @@ const CustomRecipients = ({ value, slackOn, onDisconnect, onChange, onOpenChanne
         {type === 'webhook' && <SigningKey value={signingKey} onChange={setSigningKey} />}
       </div>
       <div className="al-custom__section al-custom__section--tight">
-        <p className="al-recipients-title" role="status">
-          Recipients ({total})
-        </p>
         {total === 0 ? (
-          <p className="al-help al-help--body">Nothing will be sent until you add a recipient</p>
+          <p className="al-help al-help--body">No custom recipients yet.</p>
         ) : (
           <div className="al-chips">
             {value.emails.map((v) => (
