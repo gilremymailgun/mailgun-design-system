@@ -476,3 +476,9 @@
 
 /* A toast over a side panel sits above the panel footer so it never covers the buttons */
 .al-overlay ~ * .mg-toast, body:has(.al-overlay) .mg-toast { bottom: 96px; }
+
+/* Custom tooltip (not the browser's title tooltip) */
+.al-tip { position: fixed; z-index: 400; max-width: 240px; transform: translateY(8px); padding: 8px 12px; border-radius: 4px; background: #272f36; color: #fff; font-size: 13px; line-height: 18px; letter-spacing: -0.1px; pointer-events: none; }
+.al-tip::after { content: ''; position: absolute; left: 12px; bottom: 100%; border: 5px solid transparent; border-bottom-color: #272f36; }
+.al-tip[data-above] { transform: translateY(calc(-100% - 8px)); }
+.al-tip[data-above]::after { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #272f36; }

@@ -23,7 +23,7 @@ interface Props {
   onAssign: (setId: string, alertIds: string[]) => void;
 }
 
-const LOCKED_REASON = 'Every alert needs a group. Add this alert to another group first, or edit the alert.';
+const LOCKED_REASON = 'This is the alert’s only group. To remove it, add the alert to another group first.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
 
