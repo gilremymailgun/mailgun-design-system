@@ -462,3 +462,5 @@
 .al-types .al-type__desc { font-size: 14px; line-height: 20px; letter-spacing: -0.14px; }
 .al-panel__body--pick { gap: 0; }
 .al-panel__body--pick .al-plabel { margin: 24px 0 16px; font-size: 14px; line-height: 24px; letter-spacing: -0.14px; text-transform: none; color: #272f36; }
+.al-panel__body--pick > * { flex-shrink: 0; }
+.al-psearch { height: 40px; min-height: 40px; }
