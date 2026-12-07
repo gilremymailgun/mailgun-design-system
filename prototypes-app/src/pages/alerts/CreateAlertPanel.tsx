@@ -437,7 +437,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
         </p>
         <p className="al-help">
           {withLimit === 0
-            ? 'No alert will be triggered until at least one subaccount has a monthly limit.'
+            ? 'This alert will not be triggered until at least one subaccount has a monthly limit.'
             : 'Only subaccounts with a monthly limit can trigger this alert.'}
         </p>
         <button type="button" className="al-link al-link--bold al-link--start" onClick={() => undefined}>
