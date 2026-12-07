@@ -473,3 +473,6 @@
 /* Custom recipients: a divided section under the group chips, not a nested card */
 .al-custom { padding-top: 16px; border-top: 1px solid #dce2e5; }
 .al-custom__title { margin: 0; font-size: 14px; line-height: 24px; font-weight: 700; letter-spacing: -0.14px; color: #272f36; }
+
+/* A toast over a side panel sits above the panel footer so it never covers the buttons */
+.al-overlay ~ * .mg-toast, body:has(.al-overlay) .mg-toast { bottom: 96px; }
