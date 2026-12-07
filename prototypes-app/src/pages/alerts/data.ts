@@ -28,17 +28,17 @@ export interface AlertType {
 export const GROUPS: GroupId[] = ['Sending', 'Usage', 'Reputation', 'Placement and validation', 'Insights'];
 
 export const ALERT_TYPES: AlertType[] = [
-  { id: 'rate', group: 'Sending', name: 'Sending rate', desc: 'Complaint, delivery, bounce or temporary fail rate crosses a threshold', keywords: 'bounce complaint delivery deliverability fail rate' },
-  { id: 'limit', group: 'Usage', name: 'Subaccount usage limit', desc: 'A subaccount nears its monthly feature limit', keywords: 'usage quota cap subaccount limit' },
-  { id: 'domain', group: 'Reputation', name: 'Domain blocklist', desc: 'A monitored domain is listed or delisted', keywords: 'blacklist listed delisted dnsbl' },
-  { id: 'ip', group: 'Reputation', name: 'IP blocklist', desc: 'A monitored IP is listed or delisted', keywords: 'blacklist listed delisted dnsbl' },
-  { id: 'content', group: 'Reputation', name: 'Content blocklist', desc: 'A threat is detected in your content', when: 'a threat is detected in your content', keywords: 'malware phishing threat spam content' },
+  { id: 'rate', group: 'Sending', name: 'Sending rate', desc: 'Complaint, bounce, delivery or temporary fail rates reach a set limit', keywords: 'bounce complaint delivery deliverability fail rate' },
+  { id: 'limit', group: 'Usage', name: 'Subaccount usage limit', desc: 'Subaccount nears its monthly feature limit', keywords: 'usage quota cap subaccount limit' },
+  { id: 'domain', group: 'Reputation', name: 'Domain blocklist', desc: 'Monitored domain is listed or delisted', keywords: 'blacklist listed delisted dnsbl' },
+  { id: 'ip', group: 'Reputation', name: 'IP blocklist', desc: 'Monitored IP is listed or delisted', keywords: 'blacklist listed delisted dnsbl' },
+  { id: 'content', group: 'Reputation', name: 'Content blocklist', desc: 'Threat is detected in your content', when: 'a threat is detected in your content', keywords: 'malware phishing threat spam content' },
   { id: 'pmdom', group: 'Reputation', name: 'Google postmaster: Domain spam rate', desc: 'Domain spam rate reaches a threshold', keywords: 'gmail google postmaster spam reputation' },
   { id: 'pmfbl', group: 'Reputation', name: 'Google postmaster: FBL spam rate', desc: 'Feedback-loop spam rate reaches a threshold', keywords: 'gmail google postmaster spam feedback loop complaint' },
   { id: 'seed', group: 'Placement and validation', name: 'Inbox placement: Seed list', desc: 'Placement results change for a seed list', when: 'placement results change for a seed list', keywords: 'inbox spam folder placement seed' },
-  { id: 'bulk', group: 'Placement and validation', name: 'Validations: Bulk job', desc: 'A bulk validation job completes', when: 'a bulk validation job completes', keywords: 'validate verification email list' },
-  { id: 'preview', group: 'Placement and validation', name: 'Validations: Preview', desc: 'An email preview completes', when: 'an email preview completes', keywords: 'render email client preview' },
-  { id: 'insight', group: 'Insights', name: 'AI insight', desc: 'A critical insight is created', when: 'a critical insight is created', keywords: 'ai anomaly insight' },
+  { id: 'bulk', group: 'Placement and validation', name: 'Validations: Bulk job', desc: 'Bulk validation job completes', when: 'a bulk validation job completes', keywords: 'validate verification email list' },
+  { id: 'preview', group: 'Placement and validation', name: 'Validations: Preview', desc: 'Email preview completes', when: 'an email preview completes', keywords: 'render email client preview' },
+  { id: 'insight', group: 'Insights', name: 'AI insight', desc: 'Critical insight is created', when: 'a critical insight is created', keywords: 'ai anomaly insight' },
 ];
 
 export const typeById = (id: TypeId): AlertType => ALERT_TYPES.find((t) => t.id === id) ?? ALERT_TYPES[0];
