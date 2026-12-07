@@ -86,7 +86,6 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                             compact
                             alerts={alerts}
                             value={usedBy(s.id).map((a) => a.id)}
-                            groupName={(a) => a.channelIds.map((c) => sets.find((x) => x.id === c)?.name ?? 'another group').join(', ')}
                             locked={s.id === defaultId ? (a) => a.channelIds.length === 1 && a.channelIds[0] === s.id : undefined}
                             lockedReason={LOCKED_REASON}
                             onApply={(ids) => onAssign(s.id, ids)}
