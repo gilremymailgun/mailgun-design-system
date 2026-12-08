@@ -170,15 +170,24 @@
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: calc(100% - 7px) 55%, calc(100% - 3px) 55%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
 
-/* Email health score alert widget (alternate): leads with the change, like a credit score alert */
+/* Email health score alert widget (alternate): the change leads, with a 30-day trend line */
 .cd-ha { gap: 12px; }
-.cd-ha__chip { display: inline-flex; align-items: center; align-self: flex-start; gap: 4px; padding: 0 8px; border-radius: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.cd-ha__alert { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-left: 4px solid; border-radius: 4px; }
-.cd-ha__icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
-.cd-ha__msg { display: flex; flex-direction: column; min-width: 0; }
-.cd-ha__msg strong { font-size: 16px; line-height: 22px; font-weight: 700; }
-.cd-ha__msg span { color: #4b575e; }
-.cd-ha__trail { display: flex; align-items: center; gap: 8px; color: #4b575e; font-size: 18px; line-height: 24px; font-variant-numeric: tabular-nums; }
-.cd-ha__trail b { font-weight: 700; }
-.cd-ha__reason { color: #4b575e; border-top: 1px solid #dfe3e6; padding-top: 12px; }
+.cd-ha__row { display: flex; align-items: center; gap: 6px; }
+.cd-ha__delta { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.cd-ha__num { font-weight: 700; }
+.cd-ha--l .cd-ha__num { font-size: 64px; line-height: 64px; }
+.cd-ha--s .cd-ha__num { font-size: 40px; line-height: 44px; }
+.cd-ha__cap { color: #4b575e; }
+.cd-ha--s .cd-ha__cap { font-size: 13px; line-height: 16px; max-width: 64px; }
+.cd-ha__hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cd-ha__trend { display: flex; flex-direction: column; align-items: flex-end; flex: 0 1 150px; min-width: 0; width: 100%; font-size: 12px; line-height: 16px; color: #4b575e; }
+.cd-ha__trend .cd-ha__spark { width: 100%; }
+.cd-ha__spark { position: relative; width: 100%; }
+.cd-ha__spark svg { display: block; width: 100%; height: 100%; }
+.cd-ha__dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; }
+.cd-ha__now { color: #4b575e; }
+.cd-ha__now b { font-size: 18px; color: #272f36; font-variant-numeric: tabular-nums; }
+.cd-ha--l .cd-ha__now { border-top: 1px solid #dfe3e6; padding-top: 10px; }
+.cd-ha__band { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 4px; background: #f3f5f6; font-size: 13px; font-weight: 700; }
+.cd-ha__reason { color: #4b575e; }
 .cd-ha__reason b { color: #272f36; font-weight: 700; }

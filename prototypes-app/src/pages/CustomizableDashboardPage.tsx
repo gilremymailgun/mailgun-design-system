@@ -248,13 +248,14 @@ const CHANGE = {
   flat: { fg: '#4b575e', bg: '#f3f5f6', edge: '#b9c3c9' },
 };
 
+/* A 30-day series from the previous score to the current one, with a small steady wobble (sample data only). */
+const WOBBLE = [0, 0.6, -0.4, 0.5, 0, -0.6, 0.4, 0.3, -0.5, 0.2, 0.5, -0.3, 0, 0.4, -0.2, 0];
+const trendOf = (from: number, to: number): number[] =>
+  WOBBLE.map((w, i) => (i === WOBBLE.length - 1 ? to : from + ((to - from) * i) / (WOBBLE.length - 1) + w * Math.min(2, Math.abs(to - from) / 3 + 0.5)));
+
 const HealthAlertWidget = ({ size }: { size: Size }) => {
   const [domain, setDomain] = useState('all');
   const d = HEALTH_DOMAINS.find((x) => x[0] === domain);
-  const px = size === 's' ? 72 : 88;
-  const R = 30;
-  const C = 2 * Math.PI * R;
-  const SW = 7;
 
   const score: number | null = d ? d[1] : ACCOUNT_SCORE;
   const prev: number | null = d ? (PREV_SCORES[d[0]] ?? null) : ACCOUNT_PREV;
@@ -263,7 +264,6 @@ const HealthAlertWidget = ({ size }: { size: Size }) => {
   const change = score != null && prev != null ? score - prev : 0;
   const dir = change < 0 ? 'down' : change > 0 ? 'up' : 'flat';
   const c = CHANGE[dir];
-  const bandMoved = score != null && prev != null && toneOf(prev) !== toneOf(score);
 
   let reason: ReactNode = null;
   if (score != null) {
@@ -280,77 +280,62 @@ const HealthAlertWidget = ({ size }: { size: Size }) => {
     }
   }
 
-  const headline = score == null
-    ? 'Score not ready yet'
-    : prev == null
-      ? 'No previous score to compare'
-      : dir === 'flat' ? 'Your score is unchanged' : `Your score ${dir === 'down' ? 'dropped' : 'rose'} ${pts(Math.abs(change))}`;
-
-  const ring = (
-    <div className="cd-hs__ring" style={{ width: px, height: px }} role="img" aria-label={`${score ?? 'No'} score, ${t.label}`}>
-      <svg width={px} height={px} viewBox="0 0 72 72" aria-hidden="true">
-        <circle cx="36" cy="36" r={R} fill="none" stroke="#dfe3e6" strokeWidth={SW} />
-        <circle className="cd-hs__arc" cx="36" cy="36" r={R} fill="none" stroke={t.arc} strokeWidth={SW} strokeLinecap="round"
-          strokeDasharray={`${Math.max(((score ?? 0) / 100) * C - SW, 0.01)} ${C}`} strokeDashoffset={-SW / 2} transform="rotate(-90 36 36)" />
+  const hasChange = score != null && prev != null;
+  const trend = hasChange ? trendOf(prev, score) : [];
+  const lo = Math.min(...trend) - 1;
+  const hi = Math.max(...trend) + 1;
+  const sparkH = size === 's' ? 36 : 64;
+  const xy = trend.map((v, i) => [3 + (i * 94) / (trend.length - 1), 4 + (1 - (v - lo) / (hi - lo)) * (100 - 8)] as const);
+  const end = xy[xy.length - 1];
+  const spark = hasChange && (
+    <div className="cd-ha__spark" style={{ height: sparkH }}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Score over the last 30 days, from ${prev} to ${score}`}>
+        <polyline points={xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke="#b9c3c9" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      <span className="cd-hs__val" style={{ fontSize: size === 's' ? 24 : 28, lineHeight: size === 's' ? '30px' : '34px' }}>{score ?? '—'}</span>
+      <span className="cd-ha__dot" style={{ left: `${end[0]}%`, top: `${end[1]}%`, background: c.fg }} />
     </div>
   );
-
   const arrow = dir !== 'flat' && (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="currentColor" /></svg>
+    <svg width={size === 's' ? 16 : 28} height={size === 's' ? 16 : 28} viewBox="0 0 12 12" aria-hidden="true"><path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="currentColor" /></svg>
+  );
+  const delta = (
+    <div className="cd-ha__delta" style={{ color: c.fg }}>
+      {hasChange ? <>{arrow}<span className="cd-ha__num">{dir === 'flat' ? 'No change' : Math.abs(change)}</span></> : <span className="cd-ha__num">{'\u2014'}</span>}
+    </div>
+  );
+  const caption = hasChange
+    ? dir === 'flat' ? 'vs the previous 30 days' : size === 's' ? 'pts in 30 days' : `${Math.abs(change) === 1 ? 'point' : 'points'} ${dir === 'down' ? 'lower' : 'higher'} in 30 days`
+    : score == null ? 'Score not ready yet' : 'No previous score to compare';
+  const nowRow = score != null && (
+    <div className="cd-ha__now">Now <b>{score}</b>{size === 's' ? <>, <span style={{ color: t.fg, fontWeight: 700 }}>{t.label}</span></> : <span className="cd-ha__band" style={{ color: t.fg }}>{t.label}</span>}</div>
   );
 
   return (
-    <div className={`cd-w__body cd-hs cd-ha cd-ha--${size}`}>
+    <div className={`cd-w__body cd-hs cd-ha cd-ha--${size}`} role="status">
       {size === 's' ? (
-        <div className="cd-hs__top">
-          {ring}
-          <div className="cd-hs__txt">
-            {score != null && prev != null && (
-              <span className="cd-ha__chip" style={{ color: c.fg, background: c.bg }}>{arrow}{dir === 'flat' ? 'No change' : pts(Math.abs(change)).replace(' points', ' pts').replace(' point', ' pt')}</span>
-            )}
-            <span className="cd-hs__band" style={{ color: t.fg }}>{t.label}</span>
-            <div className="cd-hs__info">{prev != null && score != null ? <>Was <b>{prev}</b></> : null}</div>
-          </div>
-        </div>
+        <>
+          <div className="cd-ha__row">{delta}<span className="cd-ha__cap">{caption}</span></div>
+          {spark}
+          {nowRow}
+        </>
       ) : (
         <>
-          <div className="cd-ha__alert" role="status" style={{ background: c.bg, borderLeftColor: c.edge }}>
-            <span className="cd-ha__icon" style={{ background: c.fg }} aria-hidden="true">
-              {dir === 'flat' || score == null
-                ? <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>
-                : <svg width="14" height="14" viewBox="0 0 14 14"><path d={dir === 'down' ? 'M7 11.5 2 5.5h10z' : 'M7 2.5 12 8.5H2z'} fill="#fff" /></svg>}
-            </span>
-            <div className="cd-ha__msg">
-              <strong style={{ color: c.fg }}>{headline}</strong>
-              {score != null && prev != null && <span>vs the previous 30 days{bandMoved ? `, now ${TONE[tone].label}` : ''}</span>}
-            </div>
+          <div className="cd-ha__hero">
+            <div>{delta}<div className="cd-ha__cap">{caption}</div></div>
+            {spark && <div className="cd-ha__trend">{spark}<span>Last 30 days</span></div>}
           </div>
-          <div className="cd-hs__top">
-            {ring}
-            <div className="cd-hs__txt">
-              <span className="cd-hs__band" style={{ color: t.fg }}>{t.label}</span>
-              {score != null && prev != null ? (
-                <div className="cd-ha__trail" aria-label={`Previous score ${prev}, now ${score}`}>
-                  <span>{prev}</span>
-                  <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5h13m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  <b style={{ color: c.fg }}>{score}</b>
-                </div>
-              ) : (
-                <div className="cd-hs__info">{d ? `${d[2].toLocaleString('en-US')} of ${READY_AT.toLocaleString('en-US')} emails` : null}</div>
-              )}
-            </div>
-          </div>
+          {nowRow}
           {reason && <div className="cd-ha__reason">{reason}</div>}
         </>
       )}
-      <div className="cd-hs__sel">
-        <select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domain to monitor">
-          <option value="all">All domains</option>
-          {HEALTH_DOMAINS.map((x) => <option key={x[0]} value={x[0]}>{x[0]}</option>)}
-        </select>
-      </div>
+      {size === 'l' && (
+        <div className="cd-hs__sel">
+          <select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domain to monitor">
+            <option value="all">All domains</option>
+            {HEALTH_DOMAINS.map((x) => <option key={x[0]} value={x[0]}>{x[0]}</option>)}
+          </select>
+        </div>
+      )}
     </div>
   );
 };
