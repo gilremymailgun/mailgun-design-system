@@ -16,11 +16,13 @@ interface FormFieldProps {
   help?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Keep the label for screen readers only, when the surrounding heading and placeholder already say what the field is. */
+  hideLabel?: boolean;
 }
 
-export const FormField = ({ label, htmlFor, error, help, children, className }: FormFieldProps) => (
+export const FormField = ({ label, htmlFor, error, help, children, className, hideLabel }: FormFieldProps) => (
   <div className={`al-field${className ? ` ${className}` : ''}`}>
-    <label className="al-label" htmlFor={htmlFor}>
+    <label className={`al-label${hideLabel ? ' al-sr-only' : ''}`} htmlFor={htmlFor}>
       {label}
     </label>
     {children}
