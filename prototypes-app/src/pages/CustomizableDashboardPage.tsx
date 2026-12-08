@@ -68,7 +68,7 @@ const STACK_BELOW = 760;
 const dimsFor = (id: WidgetId, size: Size): { w: number; h: number } => {
   if (SIZED.includes(id)) {
     if (size === 's') return { w: 2, h: 3 };
-    return { w: 4, h: id === 'movers' || id === 'fixfirst' ? 8 : 6 };
+    return { w: 4, h: id === 'movers' || id === 'fixfirst' ? 8 : id === 'healthalert' ? 5 : 6 };
   }
   if (DEFS[id].type === 'm') return { w: 2, h: 3 };
   return { w: 4, h: id === 'overview' ? 6 : 4 };
@@ -300,7 +300,7 @@ const HealthAlertWidget = ({ size }: { size: Size }) => {
   );
   const delta = (
     <div className="cd-ha__delta" style={{ color: c.fg }}>
-      {hasChange ? <>{arrow}<span className="cd-ha__num">{dir === 'flat' ? 'No change' : Math.abs(change)}</span></> : <span className="cd-ha__num">{'\u2014'}</span>}
+      {hasChange ? <>{arrow}<span className="cd-ha__figure"><span className="cd-ha__num">{dir === 'flat' ? 'No change' : Math.abs(change)}</span>{size === 'l' && dir !== 'flat' && <span className="cd-ha__unit">pts</span>}</span></> : <span className="cd-ha__num">{'\u2014'}</span>}
     </div>
   );
   const caption = hasChange
@@ -321,19 +321,22 @@ const HealthAlertWidget = ({ size }: { size: Size }) => {
       ) : (
         <>
           <div className="cd-ha__hero">
-            <div>{delta}<div className="cd-ha__cap">{caption}</div></div>
+            <div className="cd-ha__lead">{delta}{(!hasChange || dir === 'flat') && <div className="cd-ha__cap">{caption}</div>}{nowRow}</div>
             {spark && <div className="cd-ha__trend">{spark}<span>Last 30 days</span></div>}
           </div>
-          {nowRow}
           {reason && <div className="cd-ha__reason">{reason}</div>}
         </>
       )}
       {size === 'l' && (
-        <div className="cd-hs__sel">
+        <div className="cd-hs__sel cd-ha__foot">
           <select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domain to monitor">
             <option value="all">All domains</option>
             {HEALTH_DOMAINS.map((x) => <option key={x[0]} value={x[0]}>{x[0]}</option>)}
           </select>
+          <a className="cd-ha__more" href="#/email-health-score">
+            See full report
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </a>
         </div>
       )}
     </div>
