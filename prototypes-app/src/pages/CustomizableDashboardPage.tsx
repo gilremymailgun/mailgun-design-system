@@ -16,7 +16,7 @@ const SHOW_BANNERS = false;
 
 type WidgetId =
   | 'delivery' | 'opened' | 'bounce' | 'failed' | 'clicked' | 'unsub' | 'complained'
-  | 'tickets' | 'overview' | 'account' | 'domains' | 'movers' | 'fixfirst' | 'health';
+  | 'tickets' | 'overview' | 'account' | 'domains' | 'movers' | 'fixfirst' | 'health' | 'healthalert';
 type Size = 's' | 'l';
 type Format = 'Number' | 'Bar' | 'Line' | 'List' | 'Summary';
 
@@ -41,15 +41,16 @@ const DEFS: Record<WidgetId, WidgetDef> = {
   account: { type: 'b', title: 'Mailgun', desc: 'Plan and usage.' },
   domains: { type: 'b', title: 'Sending domains', desc: 'Sending domains and their verification status.' },
   health: { type: 'b', title: 'Email health score', desc: 'Your account score, or the score of one domain you choose to monitor.' },
+  healthalert: { type: 'b', title: 'Email health score alert', desc: 'Tells you when your score goes up or down vs the previous 30 days, and what drove the change. Choose your account or one domain.' },
   fixfirst: { type: 'b', title: 'Fix these first', desc: 'Domains to work on first, ranked by how far they are below Healthy and how much email they deliver.' },
   movers: { type: 'b', title: 'Biggest movers', desc: 'Domains whose email health score changed the most vs the previous 30 days.' },
 };
 
 const SEND_IDS: WidgetId[] = ['overview', 'delivery', 'opened', 'clicked', 'bounce', 'failed', 'unsub', 'complained', 'domains'];
 const ACCOUNT_IDS: WidgetId[] = ['account', 'tickets'];
-const OPTIMIZE_IDS: WidgetId[] = ['health', 'fixfirst', 'movers'];
+const OPTIMIZE_IDS: WidgetId[] = ['health', 'healthalert', 'fixfirst', 'movers'];
 /* Widgets offered in a small (metric tile) and a large format. */
-const SIZED: WidgetId[] = ['health', 'fixfirst', 'movers'];
+const SIZED: WidgetId[] = ['health', 'healthalert', 'fixfirst', 'movers'];
 const LIBRARY: { cat: string; ids: WidgetId[] }[] = [
   { cat: 'Send', ids: SEND_IDS },
   { cat: 'Optimize', ids: OPTIMIZE_IDS },
@@ -58,7 +59,7 @@ const LIBRARY: { cat: string; ids: WidgetId[] }[] = [
 const ALL_IDS = LIBRARY.flatMap((g) => g.ids);
 /* A widget on the dashboard. The same widget can be added more than once, so each has its own key. */
 interface Item { key: string; id: WidgetId; size: Size; x: number; y: number; w: number; h: number }
-const MULTI: WidgetId[] = ['health'];
+const MULTI: WidgetId[] = ['health', 'healthalert'];
 
 /* Grid geometry: 12 columns. Every compact widget (metric tiles and small formats) is 2 x 3, the least height that fits the tightest one, so they line up; a full widget is 4 wide. */
 const ROW_H = 52;
@@ -84,7 +85,7 @@ const DEFAULT_LAYOUT: Item[] = (['delivery', 'opened', 'bounce', 'failed', 'clic
 const formatsOf = (id: WidgetId): Format[] => {
   if (id === 'overview') return ['Bar', 'Line'];
   if (id === 'domains' || id === 'tickets' || id === 'movers' || id === 'fixfirst') return ['List'];
-  if (id === 'health') return [];
+  if (id === 'health' || id === 'healthalert') return [];
   if (id === 'account') return ['Summary'];
   return ['Number', 'Bar', 'Line'];
 };
@@ -230,6 +231,130 @@ const HealthWidget = ({ size }: { size: Size }) => {
   );
 };
 
+/* Alternate Email health score widget, styled like a credit score alert: it leads with how the score changed
+   (up, down or unchanged) vs the previous 30 days, then what drove it. Previous scores are from the Email health score page. */
+const PREV_SCORES: Record<string, number> = {
+  'mg.acme.com': 93, 'news.acme.com': 92, 'receipts.acme.com': 96, 'alerts.acme.com': 86, 'hello.acme.com': 84, 'billing.acme.com': 97,
+  'eu.acme.com': 96, 'support.acme.com': 89, 'onboarding.acme.com': 94, 'digest.acme.com': 87, 'careers.acme.com': 94, 'events.acme.com': 80,
+  'promo.acme.com': 88, 'offers.acme.com': 80, 'partners.acme.com': 79, 'app.acme.com': 85, 'community.acme.com': 70, 'sales.acme.com': 83,
+  'winback.acme.com': 61, 'leads.acme.com': 58, 'survey.acme.com': 75, 'beta.acme.com': 66, 'promo-eu.acme.com': 52,
+};
+const SCORED_SENT_TOTAL = SCORED_DOMAINS.reduce((a, d) => a + d[2], 0);
+const ACCOUNT_PREV = Math.round(SCORED_DOMAINS.reduce((a, d) => a + (PREV_SCORES[d[0]] ?? (d[1] as number)) * d[2], 0) / SCORED_SENT_TOTAL);
+const pts = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
+const CHANGE = {
+  down: { fg: '#b3302f', bg: '#fdf0ef', edge: '#e24b4a' },
+  up: { fg: '#23613c', bg: '#edf7f0', edge: '#53bd69' },
+  flat: { fg: '#4b575e', bg: '#f3f5f6', edge: '#b9c3c9' },
+};
+
+const HealthAlertWidget = ({ size }: { size: Size }) => {
+  const [domain, setDomain] = useState('all');
+  const d = HEALTH_DOMAINS.find((x) => x[0] === domain);
+  const px = size === 's' ? 72 : 88;
+  const R = 30;
+  const C = 2 * Math.PI * R;
+  const SW = 7;
+
+  const score: number | null = d ? d[1] : ACCOUNT_SCORE;
+  const prev: number | null = d ? (PREV_SCORES[d[0]] ?? null) : ACCOUNT_PREV;
+  const tone: Tone = score == null ? 'none' : toneOf(score);
+  const t = TONE[tone];
+  const change = score != null && prev != null ? score - prev : 0;
+  const dir = change < 0 ? 'down' : change > 0 ? 'up' : 'flat';
+  const c = CHANGE[dir];
+  const bandMoved = score != null && prev != null && toneOf(prev) !== toneOf(score);
+
+  let reason: ReactNode = null;
+  if (score != null) {
+    if (!d) {
+      const mover = SCORED_DOMAINS
+        .map((x) => ({ name: x[0], delta: ((x[1] as number) - (PREV_SCORES[x[0]] ?? (x[1] as number))) * x[2] }))
+        .sort((a, b) => (change < 0 ? a.delta - b.delta : b.delta - a.delta))[0];
+      const moved = Math.abs((SCORED_DOMAINS.find((x) => x[0] === mover.name)?.[1] as number) - PREV_SCORES[mover.name]);
+      reason = change === 0 ? 'Your score is steady across all domains.' : <><b>{mover.name}</b>{` ${change < 0 ? 'fell' : 'rose'} ${pts(moved)}, the biggest effect on your account score.`}</>;
+    } else {
+      const counts = d[3] ?? [];
+      const top = counts.indexOf(Math.max(...counts));
+      reason = tone === 'ok' && change >= 0 ? 'No action needed.' : <><b>{MEASURES[top]}</b>{` cost ${pts(counts[top])}, your biggest drag.`}</>;
+    }
+  }
+
+  const headline = score == null
+    ? 'Score not ready yet'
+    : prev == null
+      ? 'No previous score to compare'
+      : dir === 'flat' ? 'Your score is unchanged' : `Your score ${dir === 'down' ? 'dropped' : 'rose'} ${pts(Math.abs(change))}`;
+
+  const ring = (
+    <div className="cd-hs__ring" style={{ width: px, height: px }} role="img" aria-label={`${score ?? 'No'} score, ${t.label}`}>
+      <svg width={px} height={px} viewBox="0 0 72 72" aria-hidden="true">
+        <circle cx="36" cy="36" r={R} fill="none" stroke="#dfe3e6" strokeWidth={SW} />
+        <circle className="cd-hs__arc" cx="36" cy="36" r={R} fill="none" stroke={t.arc} strokeWidth={SW} strokeLinecap="round"
+          strokeDasharray={`${Math.max(((score ?? 0) / 100) * C - SW, 0.01)} ${C}`} strokeDashoffset={-SW / 2} transform="rotate(-90 36 36)" />
+      </svg>
+      <span className="cd-hs__val" style={{ fontSize: size === 's' ? 24 : 28, lineHeight: size === 's' ? '30px' : '34px' }}>{score ?? '—'}</span>
+    </div>
+  );
+
+  const arrow = dir !== 'flat' && (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="currentColor" /></svg>
+  );
+
+  return (
+    <div className={`cd-w__body cd-hs cd-ha cd-ha--${size}`}>
+      {size === 's' ? (
+        <div className="cd-hs__top">
+          {ring}
+          <div className="cd-hs__txt">
+            {score != null && prev != null && (
+              <span className="cd-ha__chip" style={{ color: c.fg, background: c.bg }}>{arrow}{dir === 'flat' ? 'No change' : pts(Math.abs(change)).replace(' points', ' pts').replace(' point', ' pt')}</span>
+            )}
+            <span className="cd-hs__band" style={{ color: t.fg }}>{t.label}</span>
+            <div className="cd-hs__info">{prev != null && score != null ? <>Was <b>{prev}</b></> : null}</div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="cd-ha__alert" role="status" style={{ background: c.bg, borderLeftColor: c.edge }}>
+            <span className="cd-ha__icon" style={{ background: c.fg }} aria-hidden="true">
+              {dir === 'flat' || score == null
+                ? <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>
+                : <svg width="14" height="14" viewBox="0 0 14 14"><path d={dir === 'down' ? 'M7 11.5 2 5.5h10z' : 'M7 2.5 12 8.5H2z'} fill="#fff" /></svg>}
+            </span>
+            <div className="cd-ha__msg">
+              <strong style={{ color: c.fg }}>{headline}</strong>
+              {score != null && prev != null && <span>vs the previous 30 days{bandMoved ? `, now ${TONE[tone].label}` : ''}</span>}
+            </div>
+          </div>
+          <div className="cd-hs__top">
+            {ring}
+            <div className="cd-hs__txt">
+              <span className="cd-hs__band" style={{ color: t.fg }}>{t.label}</span>
+              {score != null && prev != null ? (
+                <div className="cd-ha__trail" aria-label={`Previous score ${prev}, now ${score}`}>
+                  <span>{prev}</span>
+                  <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5h13m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <b style={{ color: c.fg }}>{score}</b>
+                </div>
+              ) : (
+                <div className="cd-hs__info">{d ? `${d[2].toLocaleString('en-US')} of ${READY_AT.toLocaleString('en-US')} emails` : null}</div>
+              )}
+            </div>
+          </div>
+          {reason && <div className="cd-ha__reason">{reason}</div>}
+        </>
+      )}
+      <div className="cd-hs__sel">
+        <select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domain to monitor">
+          <option value="all">All domains</option>
+          {HEALTH_DOMAINS.map((x) => <option key={x[0]} value={x[0]}>{x[0]}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+};
+
 /* Show only the rows that fit completely in the widget, so large list widgets never scroll:
    resizing a widget taller reveals more rows, shorter hides them. Rows are measured in the DOM, so it
    keeps working if row heights change. */
@@ -312,6 +437,7 @@ const MoversLarge = () => {
 const WidgetBody = ({ id, size = 'l' }: { id: WidgetId; size?: Size }) => {
   const d = DEFS[id];
   if (id === 'health') return <HealthWidget size={size} />;
+  if (id === 'healthalert') return <HealthAlertWidget size={size} />;
   if (d.type === 'm') {
     return (
       <div className="cd-w__body">

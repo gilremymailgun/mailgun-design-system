@@ -169,3 +169,16 @@
 .cd-hs__sel select { appearance: none; -webkit-appearance: none; max-width: 100%; border: 0; background-color: transparent; color: #1976c9; font: inherit; font-weight: 600; padding: 2px 18px 2px 0; cursor: pointer; text-overflow: ellipsis;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: calc(100% - 7px) 55%, calc(100% - 3px) 55%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
+
+/* Email health score alert widget (alternate): leads with the change, like a credit score alert */
+.cd-ha { gap: 12px; }
+.cd-ha__chip { display: inline-flex; align-items: center; align-self: flex-start; gap: 4px; padding: 0 8px; border-radius: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cd-ha__alert { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-left: 4px solid; border-radius: 4px; }
+.cd-ha__icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.cd-ha__msg { display: flex; flex-direction: column; min-width: 0; }
+.cd-ha__msg strong { font-size: 16px; line-height: 22px; font-weight: 700; }
+.cd-ha__msg span { color: #4b575e; }
+.cd-ha__trail { display: flex; align-items: center; gap: 8px; color: #4b575e; font-size: 18px; line-height: 24px; font-variant-numeric: tabular-nums; }
+.cd-ha__trail b { font-weight: 700; }
+.cd-ha__reason { color: #4b575e; border-top: 1px solid #dfe3e6; padding-top: 12px; }
+.cd-ha__reason b { color: #272f36; font-weight: 700; }
