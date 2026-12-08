@@ -189,6 +189,8 @@ const RECIPIENT_TYPES: Array<{ value: RecipientType; label: string }> = [
 const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) => {
   const [name, setName] = useState(existing?.name ?? '');
   const [nameTouched, setNameTouched] = useState(false);
+  /** An empty name is only flagged once the user has typed in the field, so leaving it untouched never shifts the form while they click the recipient type. */
+  const [nameDirty, setNameDirty] = useState(false);
   const [rtype, setRtype] = useState<RecipientType>('email');
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
@@ -239,126 +241,130 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
       <header className="al-panel__head al-panel__head--display">
         <h1>{existing ? 'Edit group' : 'Create group'}</h1>
       </header>
-      <div className="al-panel__body">
+      <div className="al-panel__body al-panel__body--form">
         {existing && (
           <button type="button" className="al-link al-link--bold al-back al-back--icon" onClick={onBack}>
             <Icon name="navigate/chevron-left-gen2" />
             Back
           </button>
         )}
-        <FormField label="Name" htmlFor="cs-name" error={nameTouched ? nameErr : ''}>
-          <TextInput id="cs-name" disabled={isDefault} autoFocus={!existing} value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={(v) => { setName(v); setNameTouched(false); }} onBlur={() => setNameTouched(true)} />
-        </FormField>
+        <section className="al-box al-box--group" aria-label="Group details">
+          <div className="al-box__form">
+            <FormField label="Name" htmlFor="cs-name" error={nameTouched ? nameErr : ''}>
+              <TextInput id="cs-name" disabled={isDefault} autoFocus={!existing} value={name} error={nameTouched && nameErr !== ''} placeholder="For example: Deliverability team" onChange={(v) => { setName(v); setNameDirty(true); setNameTouched(false); }} onBlur={() => setNameTouched(nameDirty)} />
+            </FormField>
 
-        <section className="al-box" aria-labelledby="box-recipients">
-          <div className="al-box__head">
-            <h2 className="al-box__title" id="box-recipients" role="status">
-              Recipients ({total})
-            </h2>
-            {total > 0 && (
-              <button
-                type="button"
-                className="al-link"
-                onClick={() => {
-                  setEmails([]);
-                  setSlack([]);
-                  setWebhooks([]);
-                }}
-              >
-                Clear all
-              </button>
-            )}
-          </div>
-          <div className="al-box__body">
-            <p className="al-box__label">Add recipients</p>
-            <RadioGroup name="recipient-type" label="Recipient type" value={rtype} options={RECIPIENT_TYPES} onChange={(v) => setRtype(v as RecipientType)} />
-            {slackOn && rtype === 'slack' && (
-              <div className="al-connected-row">
-                <p className="al-connected">
-                  Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
-                </p>
-                <button type="button" className="al-link" onClick={() => setSlackOn(false)}>
-                  Disconnect
-                </button>
-              </div>
-            )}
-
-            {rtype === 'email' && (
-              <FormField label="Add email address" htmlFor="cs-email" error={emailErr}>
-                <div className="al-addrow" onKeyDown={onEnter(addEmail)}>
-                  <TextInput id="cs-email" value={emailIn} error={emailErr !== ''} placeholder="name@company.com" onChange={(v) => { setEmailIn(v); setEmailErr(''); }} />
-                  <Button hierarchy="primary" className="al-add" disabled={emailIn.trim() === ''} onClick={addEmail}>
-                    Add
-                  </Button>
+            <div className="al-addblock">
+              <h2 className="al-box__label">Add recipients</h2>
+              <RadioGroup name="recipient-type" label="Recipient type" value={rtype} options={RECIPIENT_TYPES} onChange={(v) => setRtype(v as RecipientType)} />
+              {slackOn && rtype === 'slack' && (
+                <div className="al-connected-row">
+                  <p className="al-connected">
+                    Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
+                  </p>
+                  <button type="button" className="al-link" onClick={() => setSlackOn(false)}>
+                    Disconnect
+                  </button>
                 </div>
-              </FormField>
-            )}
+              )}
 
-            {rtype === 'slack' &&
-              (slackOn ? (
-                <>
-                  <FormField label="Add Slack channel" htmlFor="cs-slack">
-                    <Select
-                      id="cs-slack"
-                      value=""
-                      placeholder={SLACK_CHANNELS.every((c) => slack.includes(c)) ? 'All channels added' : 'Choose a channel'}
-                      disabled={SLACK_CHANNELS.every((c) => slack.includes(c))}
-                      options={SLACK_CHANNELS.filter((c) => !slack.includes(c)).map((c) => ({ value: c, label: c }))}
-                      onChange={(v) => setSlack([...slack, v])}
-                    />
-                  </FormField>
-                  <div className="al-callout">
-                    <p>If the slack channel you’re looking for isn’t in the list, you can subscribe to it using this slack command:</p>
-                    <p className="al-callout__command">{SLACK_COMMAND}</p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="al-help al-help--body">Connect Slack to send alerts to your Slack channels.</p>
-                  <Button hierarchy="secondary" size="small" className="al-start" onClick={() => setSlackOn(true)}>
-                    Connect Slack
-                  </Button>
-                  {slack.length > 0 && <p className="al-help">Alerts to this group’s Slack channels are paused until Slack is connected again.</p>}
-                </>
-              ))}
-
-            {rtype === 'webhook' && (
-              <>
-                <FormField label="Webhook Post URL" htmlFor="cs-hook" error={hookErr}>
-                  <div className="al-addrow" onKeyDown={onEnter(addHook)}>
-                    <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://example.com" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
-                    <Button hierarchy="primary" className="al-add" disabled={hookIn.trim() === ''} onClick={addHook}>
+              {rtype === 'email' && (
+                <FormField label="Add email address" htmlFor="cs-email" error={emailErr} hideLabel>
+                  <div className="al-addrow" onKeyDown={onEnter(addEmail)}>
+                    <TextInput id="cs-email" value={emailIn} error={emailErr !== ''} placeholder="name@company.com" onChange={(v) => { setEmailIn(v); setEmailErr(''); }} />
+                    <Button hierarchy="primary" className="al-add" disabled={emailIn.trim() === ''} onClick={addEmail}>
                       Add
                     </Button>
                   </div>
                 </FormField>
-                <SigningKey value={signingKey} onChange={setSigningKey} />
-              </>
-            )}
-            {total === 0 ? (
-              <p className="al-help">Add at least one recipient.</p>
-            ) : (
-              <div className="al-chips">
-                {emails.map((v) => (
-                  <Tag key={`e:${v}`} onRemove={() => setEmails(emails.filter((x) => x !== v))}>
-                    {v}
-                  </Tag>
+              )}
+
+              {rtype === 'slack' &&
+                (slackOn ? (
+                  <>
+                    <FormField label="Add Slack channel" htmlFor="cs-slack" hideLabel>
+                      <Select
+                        id="cs-slack"
+                        value=""
+                        placeholder={SLACK_CHANNELS.every((c) => slack.includes(c)) ? 'All channels added' : 'Choose a channel'}
+                        disabled={SLACK_CHANNELS.every((c) => slack.includes(c))}
+                        options={SLACK_CHANNELS.filter((c) => !slack.includes(c)).map((c) => ({ value: c, label: c }))}
+                        onChange={(v) => setSlack([...slack, v])}
+                      />
+                    </FormField>
+                    <div className="al-callout">
+                      <p>If the slack channel you’re looking for isn’t in the list, you can subscribe to it using this slack command:</p>
+                      <p className="al-callout__command">{SLACK_COMMAND}</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="al-help al-help--body">Connect Slack to send alerts to your Slack channels.</p>
+                    <Button hierarchy="secondary" size="small" className="al-start" onClick={() => setSlackOn(true)}>
+                      Connect Slack
+                    </Button>
+                    {slack.length > 0 && <p className="al-help">Alerts to this group’s Slack channels are paused until Slack is connected again.</p>}
+                  </>
                 ))}
-                {slack.map((v) => (
-                  <Tag key={`s:${v}`} onRemove={() => setSlack(slack.filter((x) => x !== v))}>
-                    {v}
-                  </Tag>
-                ))}
-                {webhooks.map((v) => (
-                  <Tag key={`w:${v}`} onRemove={() => setWebhooks(webhooks.filter((x) => x !== v))}>
-                    {v}
-                  </Tag>
-                ))}
+
+              {rtype === 'webhook' && (
+                <>
+                  <FormField label="Webhook Post URL" htmlFor="cs-hook" error={hookErr} hideLabel>
+                    <div className="al-addrow" onKeyDown={onEnter(addHook)}>
+                      <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://example.com" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
+                      <Button hierarchy="primary" className="al-add" disabled={hookIn.trim() === ''} onClick={addHook}>
+                        Add
+                      </Button>
+                    </div>
+                  </FormField>
+                  <SigningKey value={signingKey} onChange={setSigningKey} />
+                </>
+              )}
+            </div>
+
+            <div className="al-recips">
+              <div className="al-recips__head">
+                <h2 className="al-box__title" id="box-recipients" role="status">
+                  Recipients ({total})
+                </h2>
+                {total > 0 && (
+                  <button
+                    type="button"
+                    className="al-link"
+                    onClick={() => {
+                      setEmails([]);
+                      setSlack([]);
+                      setWebhooks([]);
+                    }}
+                  >
+                    Clear all
+                  </button>
+                )}
               </div>
-            )}
+              {total === 0 ? (
+                <p className="al-help">Add at least one recipient.</p>
+              ) : (
+                <div className="al-chips">
+                  {emails.map((v) => (
+                    <Tag key={`e:${v}`} onRemove={() => setEmails(emails.filter((x) => x !== v))}>
+                      {v}
+                    </Tag>
+                  ))}
+                  {slack.map((v) => (
+                    <Tag key={`s:${v}`} onRemove={() => setSlack(slack.filter((x) => x !== v))}>
+                      {v}
+                    </Tag>
+                  ))}
+                  {webhooks.map((v) => (
+                    <Tag key={`w:${v}`} onRemove={() => setWebhooks(webhooks.filter((x) => x !== v))}>
+                      {v}
+                    </Tag>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </section>
-
       </div>
       <footer className="al-panel__foot">
         <div className="al-panel__actions">

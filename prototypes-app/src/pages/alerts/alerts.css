@@ -484,3 +484,16 @@
 .al-tip[data-above]::after { bottom: auto; top: 100%; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 /* A disabled checkbox swallows mouse events; let the row receive them so the tooltip opens the moment the pointer is over the box. */
 .al-picker__item[data-locked] input { pointer-events: none; }
+
+/* Group create/edit form (Figma 58:14354 / 58:14521): one card holding name, add-recipients and the recipients list */
+.al-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.al-panel__body--form { gap: 24px; }
+.al-box--group { border-color: #dce2e5; border-radius: 8px; }
+.al-box__form { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 24px; }
+.al-addblock { display: flex; flex-direction: column; gap: 8px; }
+.al-addblock .al-radios { gap: 8px; }
+.al-addblock .al-radio { min-height: 20px; line-height: 20px; }
+.al-recips { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; border-top: 1px solid #dce2e5; }
+.al-recips__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.al-recips .al-help { margin: 0; }
+.al-recips .mg-tag { background: var(--sys-color-feedback-info-subtle, #e0f1ff); color: #272f36; }
