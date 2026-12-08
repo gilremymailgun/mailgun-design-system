@@ -9,6 +9,7 @@ import { useSlackConnection } from './useSlackConnection';
 import { AlertPicker } from './AlertPicker';
 import { SigningKey, newKey } from './SigningKey';
 import { Icon } from '@ds/icons/Icon';
+import { Dialog } from '@ds/components/Dialog/Dialog';
 
 /* Alert settings side panel: manage recipient groups: a list of groups, then an edit / create form. */
 
@@ -31,6 +32,8 @@ type View = { kind: 'list' } | { kind: 'form'; id: string | null };
 
 export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultId, onAssign }: Props) => {
   const [view, setView] = useState<View>({ kind: 'list' });
+  /** Group waiting for the user to confirm its deletion. */
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -44,6 +47,12 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
     onAssign(id, []);
     onChange(sets.filter((x) => x.id !== id));
   };
+  /** Alerts that send only to this group: they would move to the Default group. Deleting a group nobody depends on needs no confirmation. */
+  const dependents = (id: string) => alerts.filter((a) => a.channelIds.length === 1 && a.channelIds[0] === id);
+  const requestDelete = (id: string) => (dependents(id).length > 0 ? setConfirmId(id) : deleteSet(id));
+  const confirming = confirmId ? sets.find((x) => x.id === confirmId) : undefined;
+  const confirmingAlerts = confirmId ? dependents(confirmId) : [];
+  const defaultName = sets.find((x) => x.id === defaultId)?.name ?? 'Default';
 
   return (
     <div className="al-overlay al-overlay--top" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -96,7 +105,7 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
                         label={`More actions for ${s.name}`}
                         items={[
                           { label: 'Edit', onSelect: () => setView({ kind: 'form', id: s.id }) },
-                          ...(s.id !== defaultId ? [{ label: 'Delete', danger: true, onSelect: () => deleteSet(s.id) }] : []),
+                          ...(s.id !== defaultId ? [{ label: 'Delete', danger: true, onSelect: () => requestDelete(s.id) }] : []),
                         ]}
                       />
                     </div>
@@ -129,6 +138,34 @@ export const ChannelSettingsPanel = ({ sets, alerts, onChange, onClose, defaultI
           />
         )}
       </aside>
+      {confirming && (
+        <Dialog
+          title="Are you sure?"
+          onClose={() => setConfirmId(null)}
+          actions={
+            <>
+              <Button hierarchy="tertiary" onClick={() => setConfirmId(null)}>Cancel</Button>
+              <Button
+                hierarchy="destructive"
+                onClick={() => {
+                  setConfirmId(null);
+                  deleteSet(confirming.id);
+                }}
+              >
+                Delete
+              </Button>
+            </>
+          }
+        >
+          <p style={{ margin: 0 }}>
+            {confirmingAlerts.length === 1 ? (
+              <>Deleting the <strong>"{confirming.name}"</strong> group means the <strong>"{confirmingAlerts[0].name}"</strong> alert will use the <strong>{defaultName}</strong> group instead, because it has no other recipients.</>
+            ) : (
+              <>Deleting the <strong>"{confirming.name}"</strong> group means <strong>{confirmingAlerts.length} alerts</strong> will use the <strong>{defaultName}</strong> group instead, because they have no other recipients.</>
+            )}
+          </p>
+        </Dialog>
+      )}
     </div>
   );
 };

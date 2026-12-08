@@ -27,6 +27,8 @@ export interface BulkAction {
   label: string;
   /** Receives the keys of the selected rows. */
   onSelect: (keys: string[]) => void;
+  /** Keep the rows selected after the action, e.g. when it opens a confirmation the user may cancel. */
+  keepSelection?: boolean;
 }
 
 interface TableProps<T> {
@@ -103,7 +105,7 @@ export const Table = <T,>({ columns, rows, rowKey, rowActions, rowLabel, title, 
                   count={selectedKeys.length}
                   onSelect={(a) => {
                     a.onSelect(selectedKeys);
-                    setSelected(new Set());
+                    if (!a.keepSelection) setSelected(new Set());
                   }}
                 />
               )}

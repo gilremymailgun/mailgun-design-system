@@ -1,0 +1,95 @@
+/* Giddyup Design System — Dialog (Figma: Patterns / Dialog overlay) */
+
+.mg-dialog__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ref-spacing-24px);
+  background: rgb(0 0 0 / 20%);
+}
+
+.mg-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 600px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ref-color-neutral-800);
+  border-radius: var(--ref-radius-s);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  font-family: var(--ref-font-family-font);
+  font-size: var(--ref-font-size-14);
+  line-height: 22px;
+  letter-spacing: -0.14px;
+}
+
+.mg-dialog__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 68px;
+  padding: 22px 60px 22px 60px; /* leaves room for the close button on both sides so the title stays centered */
+  box-sizing: border-box;
+  background: var(--ref-color-neutral-50);
+  border-bottom: 1px solid var(--ref-color-neutral-200);
+}
+
+.mg-dialog__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: -0.16px;
+}
+
+.mg-dialog__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ref-radius-s);
+  background: none;
+  color: var(--ref-color-neutral-700);
+  cursor: pointer;
+}
+
+.mg-dialog__close:hover { background: rgb(0 0 0 / 6%); }
+.mg-dialog__close:focus-visible { outline: 2px solid var(--ref-color-neutral-700); outline-offset: 1px; }
+
+.mg-dialog__body {
+  padding: 32px;
+  overflow: auto;
+}
+
+.mg-dialog__body > :first-child { margin-top: 0; }
+.mg-dialog__body > :last-child { margin-bottom: 0; }
+
+.mg-dialog__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-16px);
+  padding: 16px 32px;
+  border-top: 1px solid var(--ref-color-neutral-200);
+}
+
+.mg-dialog__left { margin-right: auto; }
+
+.mg-dialog__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-16px);
+  margin-left: auto;
+}
