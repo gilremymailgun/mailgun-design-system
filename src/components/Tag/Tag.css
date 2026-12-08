@@ -49,7 +49,7 @@
   padding: 0 0 0 8px;
   border: none;
   background: none;
-  color: var(--comp-tag-color-enabled-icon-initial);
+  color: var(--ref-color-neutral-950); /* dismiss icon is always neutral-950 (#14181c) */
   cursor: pointer;
   flex-shrink: 0;
 }
