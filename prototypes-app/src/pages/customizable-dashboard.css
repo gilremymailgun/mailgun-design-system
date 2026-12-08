@@ -208,7 +208,6 @@
 @container (max-width: 249px) {
   .cd-ha__hero { flex-direction: column; align-items: stretch; gap: 12px; }
   .cd-ha__main { justify-content: space-between; }
-  .cd-ha__nowside { display: flex; }
   .cd-ha__nowbelow { display: none; }
   .cd-ha__nowline { display: block; }
   .cd-ha__arrow { width: 16px; height: 16px; }
@@ -220,4 +219,3 @@
   .cd-ha__trendlbl, .cd-ha__reason, .cd-ha__more-long { display: none; }
   .cd-ha__more-short { display: inline; }
 }
-@container (max-width: 189px) { .cd-ha__nowside { display: none; } }
