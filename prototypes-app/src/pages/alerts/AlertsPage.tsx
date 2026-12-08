@@ -5,6 +5,7 @@ import { Tag } from '@ds/components/Tag/Tag';
 import { Pagination } from '@ds/components/Pagination/Pagination';
 import type { PageSize } from '@ds/components/Pagination/Pagination';
 import { Toast } from '@ds/components/Toast/Toast';
+import { Dialog } from '@ds/components/Dialog/Dialog';
 import { accountMenuWithAlerts } from './accountMenu';
 import {
   ALERT_TYPES,
@@ -46,6 +47,8 @@ export const AlertsPage = () => {
   const [query, setQuery] = useState('');
   const [panel, setPanel] = useState<Panel>(null);
   const [toast, setToast] = useState('');
+  /** Alerts waiting for the user to confirm their deletion. */
+  const [confirmDelete, setConfirmDelete] = useState<string[] | null>(null);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<'all' | 'on' | 'off'>('all');
   const [channelFilter, setChannelFilter] = useState('all');
@@ -65,10 +68,13 @@ export const AlertsPage = () => {
   };
 
   const toggle = (id: string, enabled: boolean) => setAlerts((list) => list.map((a) => (a.id === id ? { ...a, enabled } : a)));
-  const remove = (id: string) => {
-    setAlerts((list) => list.filter((a) => a.id !== id));
-    flash('Alert deleted.');
+  const confirmedDelete = () => {
+    const ids = confirmDelete ?? [];
+    setConfirmDelete(null);
+    setAlerts((list) => list.filter((a) => !ids.includes(a.id)));
+    flash(ids.length === 1 ? 'Alert deleted.' : `${plural(ids.length)} deleted.`);
   };
+  const deleting = confirmDelete ? alerts.filter((a) => confirmDelete.includes(a.id)) : [];
 
   const onSave = (alert: Alert, enabled: boolean) => {
     const exists = alerts.some((a) => a.id === alert.id);
@@ -144,7 +150,7 @@ export const AlertsPage = () => {
           bulkActions={[
             { label: 'Pause', onSelect: (ids) => { setAlerts((l) => l.map((a) => (ids.includes(a.id) ? { ...a, enabled: false } : a))); flash(`${plural(ids.length)} paused.`); } },
             { label: 'Resume', onSelect: (ids) => { setAlerts((l) => l.map((a) => (ids.includes(a.id) ? { ...a, enabled: true } : a))); flash(`${plural(ids.length)} active again.`); } },
-            { label: 'Delete', onSelect: (ids) => { setAlerts((l) => l.filter((a) => !ids.includes(a.id))); flash(`${plural(ids.length)} deleted.`); } },
+            { label: 'Delete', keepSelection: true, onSelect: (ids) => setConfirmDelete(ids) },
           ]}
           toolbarActions={
             <>
@@ -189,7 +195,7 @@ export const AlertsPage = () => {
           rowActions={(a) => [
             { label: 'Edit', onSelect: () => setPanel({ mode: 'edit', alert: a }) },
             { label: a.enabled ? 'Pause' : 'Resume', onSelect: () => { toggle(a.id, !a.enabled); flash(`${a.name} is ${a.enabled ? 'paused' : 'active again'}.`); } },
-            { label: 'Delete', onSelect: () => remove(a.id) },
+            { label: 'Delete', onSelect: () => setConfirmDelete([a.id]) },
           ]}
           empty={
             alerts.length === 0 ? (
@@ -269,6 +275,27 @@ export const AlertsPage = () => {
             );
           }}
         />}
+
+      {confirmDelete && (
+        <Dialog
+          title="Are you sure?"
+          onClose={() => setConfirmDelete(null)}
+          actions={
+            <>
+              <Button hierarchy="tertiary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
+              <Button hierarchy="destructive" onClick={confirmedDelete}>Delete</Button>
+            </>
+          }
+        >
+          <p style={{ margin: 0 }}>
+            {deleting.length === 1 ? (
+              <>Are you sure you want to delete your <strong>"{deleting[0].name}"</strong> alert?</>
+            ) : (
+              <>Are you sure you want to delete these <strong>{confirmDelete.length} alerts</strong>?</>
+            )}
+          </p>
+        </Dialog>
+      )}
 
       {toast && (
         <div className="al-toast">
