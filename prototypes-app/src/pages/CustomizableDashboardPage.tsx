@@ -282,8 +282,10 @@ const HealthAlertWidget = () => {
 
   const hasChange = score != null && prev != null;
   const trend = hasChange ? trendOf(prev, score) : [];
-  const lo = Math.min(...trend) - 1;
-  const hi = Math.max(...trend) + 1;
+  const mid = (Math.min(...trend) + Math.max(...trend)) / 2;
+  const half = Math.max((Math.max(...trend) - Math.min(...trend)) / 2 + 1, 4);
+  const lo = mid - half;
+  const hi = mid + half;
   const xy = trend.map((v, i) => [3 + (i * 94) / (trend.length - 1), 4 + (1 - (v - lo) / (hi - lo)) * (100 - 8)] as const);
   const end = xy[xy.length - 1];
   const spark = hasChange && (
@@ -307,11 +309,11 @@ const HealthAlertWidget = () => {
             <div className="cd-ha__delta" style={{ color: c.fg }}>
               {hasChange ? (
                 <>
-                  {dir !== 'flat' && (
-                    <svg className="cd-ha__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="currentColor" /></svg>
-                  )}
+                  <svg className="cd-ha__arrow" viewBox="0 0 12 12" aria-hidden="true">
+                    {dir === 'flat' ? <path d="M1.5 6h9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="currentColor" />}
+                  </svg>
                   <span className="cd-ha__figure">
-                    <span className="cd-ha__num">{dir === 'flat' ? 'No change' : Math.abs(change)}</span>
+                    <span className={`cd-ha__num${dir === 'flat' ? ' cd-ha__num--text' : ''}`}>{dir === 'flat' ? 'No change' : Math.abs(change)}</span>
                     {dir !== 'flat' && <span className="cd-ha__unit">pts</span>}
                   </span>
                 </>

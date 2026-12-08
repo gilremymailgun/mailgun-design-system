@@ -184,6 +184,7 @@
 .cd-ha__figure { display: flex; align-items: flex-start; gap: 4px; }
 .cd-ha__num { font-size: 64px; line-height: 64px; font-weight: 700; }
 .cd-ha__unit { font-size: 16px; line-height: 64px; font-weight: 700; }
+.cd-ha__num--text { font-size: 28px; line-height: 64px; white-space: nowrap; }
 .cd-ha__nowside { display: flex; flex-direction: column; gap: 8px; color: #4b575e; }
 .cd-ha__nowbelow { flex-direction: column; gap: 8px; margin-top: 8px; color: #4b575e; }
 .cd-ha__nowline { color: #4b575e; }
@@ -211,6 +212,7 @@
   .cd-ha__nowline { display: block; }
   .cd-ha__arrow { width: 16px; height: 16px; }
   .cd-ha__num { font-size: 40px; line-height: 44px; }
+  .cd-ha__num--text { font-size: 22px; line-height: 44px; }
   .cd-ha__unit { line-height: 44px; }
   .cd-ha__trend { flex: none; width: 100%; margin-top: 0; align-items: stretch; }
   .cd-ha__spark { height: 36px; }
