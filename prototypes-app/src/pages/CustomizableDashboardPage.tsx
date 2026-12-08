@@ -71,7 +71,7 @@ const dimsFor = (id: WidgetId, size: Size): { w: number; h: number } => {
     return { w: 4, h: id === 'movers' || id === 'fixfirst' ? 8 : 6 };
   }
   if (DEFS[id].type === 'm') return { w: 2, h: 3 };
-  return { w: 4, h: id === 'overview' ? 6 : id === 'healthalert' ? 5 : 4 };
+  return { w: 4, h: id === 'overview' ? 6 : 4 };
 };
 const COMPACT_H = 3;
 const LARGE_MIN_H = 5;

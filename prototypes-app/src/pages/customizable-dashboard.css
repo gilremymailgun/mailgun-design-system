@@ -172,7 +172,7 @@
 
 /* Email health score alert widget (alternate). The layout follows the widget's own width (container queries):
    3 col (wide, 330px+), 2 col (250-329px), 1 col (under 250px). The domain name pill-less band label is plain bold text. */
-.cd-ha { container-type: inline-size; gap: 16px; }
+.cd-ha { container-type: inline-size; gap: 10px; padding: 12px 16px; overflow: hidden; }
 .cd-ha__nowside, .cd-ha__nowbelow, .cd-ha__nowline, .cd-ha__more-short { display: none; }
 .cd-ha b { font-size: 18px; color: #272f36; font-variant-numeric: tabular-nums; }
 .cd-ha__bandtxt { font-weight: 700; }
@@ -186,7 +186,7 @@
 .cd-ha__unit { font-size: 16px; line-height: 64px; font-weight: 700; }
 .cd-ha__num--text { font-size: 28px; line-height: 64px; white-space: nowrap; }
 .cd-ha__nowside { display: flex; flex-direction: column; gap: 8px; color: #4b575e; }
-.cd-ha__nowbelow { flex-direction: column; gap: 8px; margin-top: 8px; color: #4b575e; }
+.cd-ha__nowbelow { flex-direction: row; align-items: center; gap: 8px; margin-top: 4px; color: #4b575e; }
 .cd-ha__nowline { color: #4b575e; }
 .cd-ha__cap { color: #4b575e; }
 .cd-ha__trend { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 150px; width: 150px; font-size: 12px; line-height: 16px; color: #4b575e; }
@@ -196,13 +196,14 @@
 .cd-ha__reason { background: #f7f9fa; border-radius: 8px; padding: 8px; color: #4b575e; line-height: 20px; }
 .cd-ha__reason b { font-size: inherit; color: #272f36; font-weight: 700; }
 .cd-ha__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.cd-ha__more { display: inline-flex; align-items: center; gap: 4px; color: #1976c9; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.cd-ha__foot select { flex: 1 1 0; min-width: 0; max-width: none; }
+.cd-ha__more { flex: none; display: inline-flex; align-items: center; gap: 4px; color: #1976c9; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .cd-ha__more:hover { text-decoration: underline; }
 @container (max-width: 329px) {
   .cd-ha__hero { align-items: flex-start; }
   .cd-ha__nowside { display: none; }
   .cd-ha__nowbelow { display: flex; }
-  .cd-ha__trend { margin-top: 20px; }
+  .cd-ha__trend { margin-top: 8px; }
 }
 @container (max-width: 249px) {
   .cd-ha__hero { flex-direction: column; align-items: stretch; gap: 12px; }
