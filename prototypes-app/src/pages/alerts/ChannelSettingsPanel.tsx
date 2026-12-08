@@ -191,6 +191,8 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
   const [nameTouched, setNameTouched] = useState(false);
   /** An empty name is only flagged once the user has typed in the field, so leaving it untouched never shifts the form while they click the recipient type. */
   const [nameDirty, setNameDirty] = useState(false);
+  /** Set when Create/Save is pressed with no recipient, so the empty state turns into an error. */
+  const [recipientsTried, setRecipientsTried] = useState(false);
   const [rtype, setRtype] = useState<RecipientType>('email');
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
@@ -205,6 +207,9 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
   const nameErr = name.trim() === '' ? 'Name this group.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
   const total = emails.length + slack.length + webhooks.length;
   const valid = nameErr === '' && total > 0;
+  useEffect(() => {
+    if (total > 0) setRecipientsTried(false);
+  }, [total]);
 
   const addEmail = () => {
     const v = emailIn.trim();
@@ -231,8 +236,22 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
     }
   };
 
+  /** Focuses the control that adds a recipient of the type currently shown. */
+  const focusAdder = () => {
+    const el = document.getElementById(rtype === 'email' ? 'cs-email' : rtype === 'webhook' ? 'cs-hook' : 'cs-slack') ?? document.querySelector<HTMLElement>('.al-start');
+    el?.scrollIntoView({ block: 'center' });
+    el?.focus();
+  };
+
   const save = () => {
-    if (!valid) return;
+    if (!valid) {
+      // The button stays enabled: show what is missing and move focus to the first field that needs it.
+      setNameTouched(true);
+      setRecipientsTried(true);
+      if (nameErr !== '' && !isDefault) document.getElementById('cs-name')?.focus();
+      else focusAdder();
+      return;
+    }
     onSave({ id: existing?.id ?? `set${Date.now()}`, name: name.trim(), emails, slack, webhooks, signingKey: webhooks.length > 0 ? signingKey : undefined });
   };
 
@@ -342,7 +361,9 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
                 )}
               </div>
               {total === 0 ? (
-                <p className="al-help">Add at least one recipient.</p>
+                <p className={recipientsTried ? 'al-error' : 'al-help'} role={recipientsTried ? 'alert' : undefined}>
+                  Add at least one recipient.
+                </p>
               ) : (
                 <div className="al-chips">
                   {emails.map((v) => (
@@ -371,7 +392,7 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
           <Button hierarchy="tertiary" onClick={onBack}>
             Cancel
           </Button>
-          <Button hierarchy="primary" onClick={save} disabled={!valid}>
+          <Button hierarchy="primary" onClick={save}>
             {existing ? 'Save' : 'Create'}
           </Button>
         </div>

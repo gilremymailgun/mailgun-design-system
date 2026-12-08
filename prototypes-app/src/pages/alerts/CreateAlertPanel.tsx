@@ -149,18 +149,28 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
     setStep('form');
   };
 
+  const fieldTarget = (key: string) =>
+    document.querySelector<HTMLElement>(key === 'sources' ? '#watchValues' : `[data-field="${key}"] input:not([type="radio"]), [data-field="${key}"] button`);
+
   /** Scrolls to and focuses the field behind a recap link or a failed save. */
   const focusField = (key: string) => {
-    const sel = key === 'sources' ? '#watchValues' : `[data-field="${key}"] input:not([type="radio"]), [data-field="${key}"] button`;
-    const target = document.querySelector<HTMLElement>(sel);
+    const target = fieldTarget(key);
     target?.scrollIntoView({ block: 'center' });
     target?.focus();
+  };
+
+  /** The first field with a problem, in the order the user sees them on screen. */
+  const focusFirstProblem = (keys: string[]) => {
+    const targets = keys.map(fieldTarget).filter((t): t is HTMLElement => t !== null);
+    targets.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    targets[0]?.scrollIntoView({ block: 'center' });
+    targets[0]?.focus();
   };
 
   const save = () => {
     if (problems.length > 0) {
       problems.forEach((x) => touch(x.key));
-      focusField(problems[0].key);
+      focusFirstProblem(problems.map((x) => x.key));
       return;
     }
     onSave(
@@ -541,7 +551,7 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
               Cancel
             </Button>
             {step === 'form' && (
-              <Button hierarchy="primary" onClick={save} disabled={problems.length > 0}>
+              <Button hierarchy="primary" onClick={save}>
                 {mode === 'edit' ? 'Save' : 'Create alert'}
               </Button>
             )}
