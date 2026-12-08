@@ -170,34 +170,51 @@
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: calc(100% - 7px) 55%, calc(100% - 3px) 55%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
 
-/* Email health score alert widget (alternate): the change leads, with a 30-day trend line */
-.cd-ha { gap: 12px; }
-.cd-ha__row { display: flex; align-items: center; gap: 6px; }
-.cd-ha__delta { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
-.cd-ha__num { font-weight: 700; }
-.cd-ha--l .cd-ha__num { font-size: 64px; line-height: 64px; }
-.cd-ha--s .cd-ha__num { font-size: 40px; line-height: 44px; }
-.cd-ha__cap { color: #4b575e; }
-.cd-ha--s .cd-ha__cap { font-size: 13px; line-height: 16px; max-width: 64px; }
+/* Email health score alert widget (alternate). The layout follows the widget's own width (container queries):
+   3 col (wide, 330px+), 2 col (250-329px), 1 col (under 250px). The domain name pill-less band label is plain bold text. */
+.cd-ha { container-type: inline-size; gap: 16px; }
+.cd-ha__nowside, .cd-ha__nowbelow, .cd-ha__nowline, .cd-ha__more-short { display: none; }
+.cd-ha b { font-size: 18px; color: #272f36; font-variant-numeric: tabular-nums; }
+.cd-ha__bandtxt { font-weight: 700; }
 .cd-ha__hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.cd-ha__trend { display: flex; flex-direction: column; align-items: flex-end; flex: 0 1 150px; min-width: 0; width: 100%; font-size: 12px; line-height: 16px; color: #4b575e; }
-.cd-ha__trend .cd-ha__spark { width: 100%; }
-.cd-ha__spark { position: relative; width: 100%; }
+.cd-ha__lead { display: flex; flex-direction: column; min-width: 0; }
+.cd-ha__main { display: flex; align-items: center; gap: 16px; }
+.cd-ha__delta { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.cd-ha__arrow { width: 28px; height: 28px; flex: none; }
+.cd-ha__figure { display: flex; align-items: flex-start; gap: 4px; }
+.cd-ha__num { font-size: 64px; line-height: 64px; font-weight: 700; }
+.cd-ha__unit { font-size: 16px; line-height: 64px; font-weight: 700; }
+.cd-ha__nowside { display: flex; flex-direction: column; gap: 8px; color: #4b575e; }
+.cd-ha__nowbelow { flex-direction: column; gap: 8px; margin-top: 8px; color: #4b575e; }
+.cd-ha__nowline { color: #4b575e; }
+.cd-ha__cap { color: #4b575e; }
+.cd-ha__trend { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 150px; width: 150px; font-size: 12px; line-height: 16px; color: #4b575e; }
+.cd-ha__spark { position: relative; width: 100%; height: 64px; }
 .cd-ha__spark svg { display: block; width: 100%; height: 100%; }
 .cd-ha__dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; }
-.cd-ha__now { color: #4b575e; }
-.cd-ha__now b { font-size: 18px; color: #272f36; font-variant-numeric: tabular-nums; }
-.cd-ha--l .cd-ha__now { border-top: 1px solid #dfe3e6; padding-top: 10px; }
-.cd-ha__band { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 4px; background: #f3f5f6; font-size: 13px; font-weight: 700; }
-.cd-ha__reason { color: #4b575e; }
-.cd-ha__reason b { color: #272f36; font-weight: 700; }
-.cd-ha--l { gap: 16px; }
-.cd-ha__figure { display: flex; align-items: flex-start; }
-.cd-ha__unit { font-size: 16px; line-height: 64px; font-weight: 700; }
-.cd-ha__lead { display: flex; flex-direction: column; }
-.cd-ha--l .cd-ha__now { border-top: 0; padding-top: 0; display: flex; align-items: center; gap: 8px; }
-.cd-ha--l .cd-ha__band { margin-left: 0; }
-.cd-ha--l .cd-ha__reason { background: #f7f9fa; border-radius: 8px; padding: 8px; line-height: 20px; }
+.cd-ha__reason { background: #f7f9fa; border-radius: 8px; padding: 8px; color: #4b575e; line-height: 20px; }
+.cd-ha__reason b { font-size: inherit; color: #272f36; font-weight: 700; }
 .cd-ha__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.cd-ha__more { display: inline-flex; align-items: center; gap: 4px; color: #1976c9; font-weight: 600; text-decoration: none; }
+.cd-ha__more { display: inline-flex; align-items: center; gap: 4px; color: #1976c9; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .cd-ha__more:hover { text-decoration: underline; }
+@container (max-width: 329px) {
+  .cd-ha__hero { align-items: flex-start; }
+  .cd-ha__nowside { display: none; }
+  .cd-ha__nowbelow { display: flex; }
+  .cd-ha__trend { margin-top: 20px; }
+}
+@container (max-width: 249px) {
+  .cd-ha__hero { flex-direction: column; align-items: stretch; gap: 12px; }
+  .cd-ha__main { justify-content: space-between; }
+  .cd-ha__nowside { display: flex; }
+  .cd-ha__nowbelow { display: none; }
+  .cd-ha__nowline { display: block; }
+  .cd-ha__arrow { width: 16px; height: 16px; }
+  .cd-ha__num { font-size: 40px; line-height: 44px; }
+  .cd-ha__unit { line-height: 44px; }
+  .cd-ha__trend { flex: none; width: 100%; margin-top: 0; align-items: stretch; }
+  .cd-ha__spark { height: 36px; }
+  .cd-ha__trendlbl, .cd-ha__reason, .cd-ha__more-long { display: none; }
+  .cd-ha__more-short { display: inline; }
+}
+@container (max-width: 189px) { .cd-ha__nowside { display: none; } }

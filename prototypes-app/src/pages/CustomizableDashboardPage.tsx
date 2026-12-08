@@ -50,7 +50,7 @@ const SEND_IDS: WidgetId[] = ['overview', 'delivery', 'opened', 'clicked', 'boun
 const ACCOUNT_IDS: WidgetId[] = ['account', 'tickets'];
 const OPTIMIZE_IDS: WidgetId[] = ['health', 'healthalert', 'fixfirst', 'movers'];
 /* Widgets offered in a small (metric tile) and a large format. */
-const SIZED: WidgetId[] = ['health', 'healthalert', 'fixfirst', 'movers'];
+const SIZED: WidgetId[] = ['health', 'fixfirst', 'movers'];
 const LIBRARY: { cat: string; ids: WidgetId[] }[] = [
   { cat: 'Send', ids: SEND_IDS },
   { cat: 'Optimize', ids: OPTIMIZE_IDS },
@@ -68,10 +68,10 @@ const STACK_BELOW = 760;
 const dimsFor = (id: WidgetId, size: Size): { w: number; h: number } => {
   if (SIZED.includes(id)) {
     if (size === 's') return { w: 2, h: 3 };
-    return { w: 4, h: id === 'movers' || id === 'fixfirst' ? 8 : id === 'healthalert' ? 5 : 6 };
+    return { w: 4, h: id === 'movers' || id === 'fixfirst' ? 8 : 6 };
   }
   if (DEFS[id].type === 'm') return { w: 2, h: 3 };
-  return { w: 4, h: id === 'overview' ? 6 : 4 };
+  return { w: 4, h: id === 'overview' ? 6 : id === 'healthalert' ? 5 : 4 };
 };
 const COMPACT_H = 3;
 const LARGE_MIN_H = 5;
@@ -253,7 +253,7 @@ const WOBBLE = [0, 0.6, -0.4, 0.5, 0, -0.6, 0.4, 0.3, -0.5, 0.2, 0.5, -0.3, 0, 0
 const trendOf = (from: number, to: number): number[] =>
   WOBBLE.map((w, i) => (i === WOBBLE.length - 1 ? to : from + ((to - from) * i) / (WOBBLE.length - 1) + w * Math.min(2, Math.abs(to - from) / 3 + 0.5)));
 
-const HealthAlertWidget = ({ size }: { size: Size }) => {
+const HealthAlertWidget = () => {
   const [domain, setDomain] = useState('all');
   const d = HEALTH_DOMAINS.find((x) => x[0] === domain);
 
@@ -284,61 +284,59 @@ const HealthAlertWidget = ({ size }: { size: Size }) => {
   const trend = hasChange ? trendOf(prev, score) : [];
   const lo = Math.min(...trend) - 1;
   const hi = Math.max(...trend) + 1;
-  const sparkH = size === 's' ? 36 : 64;
   const xy = trend.map((v, i) => [3 + (i * 94) / (trend.length - 1), 4 + (1 - (v - lo) / (hi - lo)) * (100 - 8)] as const);
   const end = xy[xy.length - 1];
   const spark = hasChange && (
-    <div className="cd-ha__spark" style={{ height: sparkH }}>
+    <div className="cd-ha__spark">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Score over the last 30 days, from ${prev} to ${score}`}>
-        <polyline points={xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke="#b9c3c9" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <polyline points={xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke={c.fg} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
       <span className="cd-ha__dot" style={{ left: `${end[0]}%`, top: `${end[1]}%`, background: c.fg }} />
     </div>
   );
-  const arrow = dir !== 'flat' && (
-    <svg width={size === 's' ? 16 : 28} height={size === 's' ? 16 : 28} viewBox="0 0 12 12" aria-hidden="true"><path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="currentColor" /></svg>
-  );
-  const delta = (
-    <div className="cd-ha__delta" style={{ color: c.fg }}>
-      {hasChange ? <>{arrow}<span className="cd-ha__figure"><span className="cd-ha__num">{dir === 'flat' ? 'No change' : Math.abs(change)}</span>{size === 'l' && dir !== 'flat' && <span className="cd-ha__unit">pts</span>}</span></> : <span className="cd-ha__num">{'\u2014'}</span>}
-    </div>
-  );
   const caption = hasChange
-    ? dir === 'flat' ? 'vs the previous 30 days' : size === 's' ? 'pts in 30 days' : `${Math.abs(change) === 1 ? 'point' : 'points'} ${dir === 'down' ? 'lower' : 'higher'} in 30 days`
+    ? dir === 'flat' ? 'vs the previous 30 days' : ''
     : score == null ? 'Score not ready yet' : 'No previous score to compare';
-  const nowRow = score != null && (
-    <div className="cd-ha__now">Now <b>{score}</b>{size === 's' ? <>, <span style={{ color: t.fg, fontWeight: 700 }}>{t.label}</span></> : <span className="cd-ha__band" style={{ color: t.fg }}>{t.label}</span>}</div>
-  );
+  const band = <span className="cd-ha__bandtxt" style={{ color: t.fg }}>{t.label}</span>;
 
   return (
-    <div className={`cd-w__body cd-hs cd-ha cd-ha--${size}`} role="status">
-      {size === 's' ? (
-        <>
-          <div className="cd-ha__row">{delta}<span className="cd-ha__cap">{caption}</span></div>
-          {spark}
-          {nowRow}
-        </>
-      ) : (
-        <>
-          <div className="cd-ha__hero">
-            <div className="cd-ha__lead">{delta}{(!hasChange || dir === 'flat') && <div className="cd-ha__cap">{caption}</div>}{nowRow}</div>
-            {spark && <div className="cd-ha__trend">{spark}<span>Last 30 days</span></div>}
+    <div className="cd-w__body cd-hs cd-ha" role="status">
+      <div className="cd-ha__hero">
+        <div className="cd-ha__lead">
+          <div className="cd-ha__main">
+            <div className="cd-ha__delta" style={{ color: c.fg }}>
+              {hasChange ? (
+                <>
+                  {dir !== 'flat' && (
+                    <svg className="cd-ha__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="currentColor" /></svg>
+                  )}
+                  <span className="cd-ha__figure">
+                    <span className="cd-ha__num">{dir === 'flat' ? 'No change' : Math.abs(change)}</span>
+                    {dir !== 'flat' && <span className="cd-ha__unit">pts</span>}
+                  </span>
+                </>
+              ) : <span className="cd-ha__figure"><span className="cd-ha__num">{'\u2014'}</span></span>}
+            </div>
+            {score != null && <div className="cd-ha__nowside"><span>Now <b>{score}</b></span>{band}</div>}
           </div>
-          {reason && <div className="cd-ha__reason">{reason}</div>}
-        </>
-      )}
-      {size === 'l' && (
-        <div className="cd-hs__sel cd-ha__foot">
-          <select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domain to monitor">
-            <option value="all">All domains</option>
-            {HEALTH_DOMAINS.map((x) => <option key={x[0]} value={x[0]}>{x[0]}</option>)}
-          </select>
-          <a className="cd-ha__more" href="#/email-health-score">
-            See full report
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </a>
+          {score != null && <div className="cd-ha__nowbelow"><span>Now <b>{score}</b></span>{band}</div>}
+          {caption && <div className="cd-ha__cap">{caption}</div>}
         </div>
-      )}
+        {spark && <div className="cd-ha__trend">{spark}<span className="cd-ha__trendlbl">Last 30 days</span></div>}
+      </div>
+      {score != null && <div className="cd-ha__nowline">Now <b>{score}</b>, {band}</div>}
+      {reason && <div className="cd-ha__reason">{reason}</div>}
+      <div className="cd-hs__sel cd-ha__foot">
+        <select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domain to monitor">
+          <option value="all">All domains</option>
+          {HEALTH_DOMAINS.map((x) => <option key={x[0]} value={x[0]}>{x[0]}</option>)}
+        </select>
+        <a className="cd-ha__more" href="#/email-health-score">
+          <span className="cd-ha__more-long">See full report</span>
+          <span className="cd-ha__more-short">See report</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </a>
+      </div>
     </div>
   );
 };
@@ -425,7 +423,7 @@ const MoversLarge = () => {
 const WidgetBody = ({ id, size = 'l' }: { id: WidgetId; size?: Size }) => {
   const d = DEFS[id];
   if (id === 'health') return <HealthWidget size={size} />;
-  if (id === 'healthalert') return <HealthAlertWidget size={size} />;
+  if (id === 'healthalert') return <HealthAlertWidget />;
   if (d.type === 'm') {
     return (
       <div className="cd-w__body">
