@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
-import { Toggle } from '@ds/components/Toggle/Toggle';
-import { SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
+import { destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
-import { FormField, OverflowMenu, Select, TextInput } from './controls';
+import { FormField, OverflowMenu, TextInput } from './controls';
 import { useSlackConnection } from './useSlackConnection';
 import { AlertPicker } from './AlertPicker';
-import { SigningKey, newKey } from './SigningKey';
+import { newKey } from './SigningKey';
+import { RecipientAdder, RecipientPills, adderId, countRecipients } from './RecipientAdder';
+import type { RecipientType } from './RecipientAdder';
 import { Icon } from '@ds/icons/Icon';
 import { Dialog } from '@ds/components/Dialog/Dialog';
 
@@ -26,8 +26,6 @@ interface Props {
 }
 
 const LOCKED_REASON = 'Alerts need at least 1 recipient. Assign a different group or recipients to this alert first.';
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const URL_RE = /^https?:\/\/\S+$/i;
 
 type View = { kind: 'list' } | { kind: 'form'; id: string | null };
 
@@ -180,12 +178,6 @@ interface FormProps {
   onSave: (set: ChannelSet) => void;
 }
 
-type RecipientType = 'email' | 'slack' | 'webhook';
-const RECIPIENT_TYPES: Array<{ value: RecipientType; label: string }> = [
-  { value: 'email', label: 'Email' },
-  { value: 'slack', label: 'Slack' },
-  { value: 'webhook', label: 'Webhook' },
-];
 
 const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) => {
   const [name, setName] = useState(existing?.name ?? '');
@@ -198,86 +190,25 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
   const [emails, setEmails] = useState<string[]>(existing?.emails ?? []);
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
   const [webhooks, setWebhooks] = useState<string[]>(existing?.webhooks ?? []);
-  const [emailIn, setEmailIn] = useState('');
-  /** Addresses typed or pasted as tags, waiting for Add. */
-  const [emailTags, setEmailTags] = useState<string[]>([]);
-  const [hookIn, setHookIn] = useState('');
-  const [emailErr, setEmailErr] = useState('');
-  const [hookErr, setHookErr] = useState('');
   const [slackOn, setSlackOn] = useSlackConnection();
   const [signingKey, setSigningKey] = useState<string>(() => existing?.signingKey || newKey());
 
   const nameErr = name.trim() === '' ? 'Name this group.' : taken.includes(name.trim().toLowerCase()) ? 'That name is already used.' : '';
-  const total = emails.length + slack.length + webhooks.length;
+  const recipients = { emails, slack, webhooks };
+  const setRecipients = (r: { emails: string[]; slack: string[]; webhooks: string[] }) => {
+    setEmails(r.emails);
+    setSlack(r.slack);
+    setWebhooks(r.webhooks);
+  };
+  const total = countRecipients(recipients);
   const valid = nameErr === '' && total > 0;
   useEffect(() => {
     if (total > 0) setRecipientsTried(false);
   }, [total]);
 
-  /**
-   * Splits typed or pasted text on commas, spaces, semicolons and new lines. Valid new addresses become tags;
-   * anything invalid stays in the field with an error. Returns the tags plus the text left over.
-   */
-  const tokenize = (text: string, finish: boolean) => {
-    const parts = text.split(/[\s,;]+/);
-    const tail = finish ? '' : (parts.pop() ?? '');
-    const tags: string[] = [];
-    const rest: string[] = [];
-    let err = '';
-    for (const part of parts.filter(Boolean)) {
-      if (!EMAIL_RE.test(part)) {
-        rest.push(part);
-        err = rest.length === 1 ? 'Enter a valid email address.' : `${rest.length} addresses aren’t valid.`;
-      } else if (emails.includes(part)) err = 'That email address is already in this group.';
-      else if (![...emailTags, ...tags].includes(part)) tags.push(part);
-    }
-    return { tags, text: [...rest, tail].filter(Boolean).join(' '), err };
-  };
-  const onEmailText = (v: string) => {
-    if (!/[\s,;]/.test(v)) {
-      setEmailIn(v);
-      setEmailErr('');
-      return;
-    }
-    const r = tokenize(v, false);
-    setEmailTags([...emailTags, ...r.tags]);
-    setEmailIn(r.text);
-    setEmailErr(r.err);
-  };
-  const onEmailPaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const r = tokenize(`${emailIn} ${e.clipboardData.getData('text')}`, true);
-    setEmailTags([...emailTags, ...r.tags]);
-    setEmailIn(r.text);
-    setEmailErr(r.err);
-  };
-  const addEmail = () => {
-    const r = tokenize(emailIn, true);
-    const all = [...emailTags, ...r.tags];
-    if (all.length > 0) setEmails([...emails, ...all]);
-    setEmailTags([]);
-    setEmailIn(r.text);
-    setEmailErr(r.err);
-  };
-  const addHook = () => {
-    const v = hookIn.trim();
-    if (v === '') return;
-    if (!URL_RE.test(v)) return setHookErr('Enter a URL that starts with https://.');
-    if (webhooks.includes(v)) return setHookErr('That URL is already in this group.');
-    setWebhooks([...webhooks, v]);
-    setHookIn('');
-    setHookErr('');
-  };
-  const onEnter = (add: () => void) => (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      add();
-    }
-  };
-
   /** Focuses the control that adds a recipient of the type currently shown. */
   const focusAdder = () => {
-    const el = document.getElementById(rtype === 'email' ? 'cs-email' : rtype === 'webhook' ? 'cs-hook' : 'cs-slack') ?? document.querySelector<HTMLElement>('.al-start');
+    const el = document.getElementById(adderId('cs', rtype)) ?? document.querySelector<HTMLElement>('.al-start');
     el?.scrollIntoView({ block: 'center' });
     el?.focus();
   };
@@ -314,66 +245,15 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
 
             <div className="al-addblock">
               <h2 className="al-box__label">Add recipients</h2>
-              <Toggle className="al-rtype" options={RECIPIENT_TYPES} value={rtype} onChange={(v) => setRtype(v as RecipientType)} />
-              {slackOn && rtype === 'slack' && (
-                <div className="al-connected-row">
-                  <p className="al-connected">
-                    Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
-                  </p>
-                  <button type="button" className="al-link" onClick={() => setSlackOn(false)}>
-                    Disconnect
-                  </button>
-                </div>
-              )}
-
-              {rtype === 'email' && (
-                <FormField label="Add email addresses" htmlFor="cs-email" error={emailErr} help={emailErr ? undefined : 'Paste or type several addresses'} hideLabel>
-                  <div className="al-addrow" onKeyDown={onEnter(addEmail)}>
-                    <div className="al-taginput" data-invalid={emailErr !== '' || undefined} onClick={(e) => (e.currentTarget.querySelector('input') as HTMLInputElement | null)?.focus()}>
-                      {emailTags.map((v) => (
-                        <Tag key={v} onRemove={() => setEmailTags(emailTags.filter((x) => x !== v))}>
-                          {v}
-                        </Tag>
-                      ))}
-                      <input
-                        id="cs-email"
-                        className="al-taginput__input"
-                        value={emailIn}
-                        placeholder={emailTags.length === 0 ? 'name@company.com' : ''}
-                        aria-invalid={emailErr !== '' || undefined}
-                        onChange={(e) => onEmailText(e.target.value)}
-                        onPaste={onEmailPaste}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Backspace' && emailIn === '' && emailTags.length > 0) setEmailTags(emailTags.slice(0, -1));
-                        }}
-                      />
-                    </div>
-                    <Button hierarchy="primary" className="al-add" disabled={emailTags.length === 0 && emailIn.trim() === ''} onClick={addEmail}>
-                      Add
-                    </Button>
-                  </div>
-                </FormField>
-              )}
-
-              {rtype === 'slack' &&
-                (slackOn ? (
-                  <>
-                    <FormField label="Add Slack channel" htmlFor="cs-slack" hideLabel>
-                      <Select
-                        id="cs-slack"
-                        value=""
-                        placeholder={SLACK_CHANNELS.every((c) => slack.includes(c)) ? 'All channels added' : 'Choose a channel'}
-                        disabled={SLACK_CHANNELS.every((c) => slack.includes(c))}
-                        options={SLACK_CHANNELS.filter((c) => !slack.includes(c)).map((c) => ({ value: c, label: c }))}
-                        onChange={(v) => setSlack([...slack, v])}
-                      />
-                    </FormField>
-                    <div className="al-callout">
-                      <p>If the slack channel you’re looking for isn’t in the list, you can subscribe to it using this slack command:</p>
-                      <p className="al-callout__command">{SLACK_COMMAND}</p>
-                    </div>
-                  </>
-                ) : (
+              <RecipientAdder
+                value={recipients}
+                onChange={setRecipients}
+                type={rtype}
+                onType={setRtype}
+                idPrefix="cs"
+                slackOn={slackOn}
+                onDisconnect={() => setSlackOn(false)}
+                slackOff={
                   <>
                     <p className="al-help al-help--body">Connect Slack to send alerts to your Slack channels.</p>
                     <Button hierarchy="secondary" size="small" className="al-start" onClick={() => setSlackOn(true)}>
@@ -381,21 +261,10 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
                     </Button>
                     {slack.length > 0 && <p className="al-help">Alerts to this group’s Slack channels are paused until Slack is connected again.</p>}
                   </>
-                ))}
-
-              {rtype === 'webhook' && (
-                <>
-                  <FormField label="Webhook Post URL" htmlFor="cs-hook" error={hookErr} hideLabel>
-                    <div className="al-addrow" onKeyDown={onEnter(addHook)}>
-                      <TextInput id="cs-hook" value={hookIn} error={hookErr !== ''} placeholder="https://example.com" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
-                      <Button hierarchy="primary" className="al-add" disabled={hookIn.trim() === ''} onClick={addHook}>
-                        Add
-                      </Button>
-                    </div>
-                  </FormField>
-                  <SigningKey value={signingKey} onChange={setSigningKey} />
-                </>
-              )}
+                }
+                signingKey={signingKey}
+                onSigningKey={setSigningKey}
+              />
             </div>
 
             <div className="al-recips">
@@ -422,23 +291,7 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
                   Add at least one recipient.
                 </p>
               ) : (
-                <div className="al-chips">
-                  {emails.map((v) => (
-                    <Tag key={`e:${v}`} onRemove={() => setEmails(emails.filter((x) => x !== v))}>
-                      {v}
-                    </Tag>
-                  ))}
-                  {slack.map((v) => (
-                    <Tag key={`s:${v}`} onRemove={() => setSlack(slack.filter((x) => x !== v))}>
-                      {v}
-                    </Tag>
-                  ))}
-                  {webhooks.map((v) => (
-                    <Tag key={`w:${v}`} onRemove={() => setWebhooks(webhooks.filter((x) => x !== v))}>
-                      {v}
-                    </Tag>
-                  ))}
-                </div>
+                <RecipientPills value={recipients} onChange={setRecipients} />
               )}
             </div>
           </div>

@@ -28,7 +28,9 @@ import {
 import type { Alert, AlertConfig, ChannelSet, CustomDest, EventMode, GroupId, Preset, MetricId, PeriodId, TypeId } from './data';
 import { SourcePicker } from './SourcePicker';
 import { useSlackConnection } from './useSlackConnection';
-import { SigningKey, newKey } from './SigningKey';
+import { newKey } from './SigningKey';
+import { RecipientAdder, RecipientPills, countRecipients } from './RecipientAdder';
+import type { RecipientType } from './RecipientAdder';
 import { CardSection, FormField, PercentInput, RadioGroup, Select, TextInput } from './controls';
 
 /* Create / edit alert in a side panel. Step 1 picks a type (create only), step 2 is the form. */
@@ -580,14 +582,6 @@ const renderRecap = (text: string, onFocus: (key: string) => void) =>
     return part;
   });
 
-/** Recipients of a group as flat chips; the rest collapse into "+N more". */
-type CustomType = 'email' | 'slack' | 'webhook';
-const CUSTOM_TYPES: { value: CustomType; label: string }[] = [
-  { value: 'email', label: 'Email' },
-  { value: 'slack', label: 'Slack channel' },
-  { value: 'webhook', label: 'Webhook' },
-];
-
 interface CustomRecipientsProps {
   value: CustomDest;
   slackOn: boolean;
@@ -596,126 +590,37 @@ interface CustomRecipientsProps {
   onOpenChannelSettings: () => void;
 }
 
-/** Same layout as "Add recipients" + "Recipients (N)" in the Create group form. */
+/** Same controls and list as "Add recipients" + "Recipients (N)" in the group form. */
 const CustomRecipients = ({ value, slackOn, onDisconnect, onChange, onOpenChannelSettings }: CustomRecipientsProps) => {
-  const [type, setType] = useState<CustomType>('email');
-  const [emailIn, setEmailIn] = useState('');
-  const [hookIn, setHookIn] = useState('');
-  const [emailErr, setEmailErr] = useState('');
-  const [hookErr, setHookErr] = useState('');
+  const [type, setType] = useState<RecipientType>('email');
   const [signingKey, setSigningKey] = useState(() => newKey());
-  const total = value.emails.length + value.slack.length + value.webhooks.length;
-
-  const addEmail = () => {
-    const v = emailIn.trim();
-    if (v === '') return;
-    if (!EMAIL_RE.test(v)) return setEmailErr('Enter a valid email address.');
-    if (value.emails.includes(v)) return setEmailErr('That address is already added.');
-    onChange({ ...value, emails: [...value.emails, v] });
-    setEmailIn('');
-    setEmailErr('');
-  };
-  const addHook = () => {
-    const v = hookIn.trim();
-    if (v === '') return;
-    if (!/^https?:\/\//i.test(v)) return setHookErr('Enter a URL that starts with https://.');
-    if (value.webhooks.includes(v)) return setHookErr('That URL is already added.');
-    onChange({ ...value, webhooks: [...value.webhooks, v] });
-    setHookIn('');
-    setHookErr('');
-  };
-  const onEnter = (add: () => void) => (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      add();
-    }
-  };
-  const left = SLACK_CHANNELS.filter((c) => !value.slack.includes(c));
+  const total = countRecipients(value);
 
   return (
     <>
-      <div className="al-custom__section">
-        <RadioGroup name="custom-type" label="Recipient type" value={type} options={CUSTOM_TYPES} onChange={(v) => setType(v as CustomType)} />
-        {slackOn && type === 'slack' && (
-          <div className="al-connected-row">
-            <p className="al-connected">
-              Connected to <strong>{SLACK_WORKSPACE.replace(/ workspace$/, '')}</strong> Slack workspace
-            </p>
-            <button type="button" className="al-link" onClick={onDisconnect}>
-              Disconnect
-            </button>
-          </div>
-        )}
-        {type === 'email' && (
-          <FormField label="Add email address" htmlFor="custom-email" error={emailErr}>
-            <div className="al-addrow" onKeyDown={onEnter(addEmail)}>
-              <TextInput id="custom-email" value={emailIn} error={emailErr !== ''} placeholder="name@company.com" onChange={(v) => { setEmailIn(v); setEmailErr(''); }} />
-              <Button hierarchy="primary" className="al-add" disabled={emailIn.trim() === ''} onClick={addEmail}>
-                Add
-              </Button>
-            </div>
-          </FormField>
-        )}
-        {type === 'slack' &&
-          (slackOn ? (
-            <>
-              <FormField label="Add Slack channel" htmlFor="custom-slack">
-                <Select
-                  id="custom-slack"
-                  value=""
-                  placeholder={left.length === 0 ? 'All channels added' : 'Choose a channel'}
-                  disabled={left.length === 0}
-                  options={left.map((c) => ({ value: c, label: c }))}
-                  onChange={(v) => onChange({ ...value, slack: [...value.slack, v] })}
-                />
-              </FormField>
-              <div className="al-callout">
-                <p>If the slack channel you’re looking for isn’t in the list, you can subscribe to it using this slack command:</p>
-                <p className="al-callout__command">{SLACK_COMMAND}</p>
-              </div>
-            </>
-          ) : (
+      <div className="al-custom__section al-addblock">
+        <RecipientAdder
+          value={value}
+          onChange={onChange}
+          type={type}
+          onType={setType}
+          idPrefix="custom"
+          slackOn={slackOn}
+          onDisconnect={onDisconnect}
+          slackOff={
             <p className="al-help">
               Slack isn’t connected.{' '}
               <button type="button" className="al-link" onClick={onOpenChannelSettings}>
                 Connect it in Alert settings
               </button>
             </p>
-          ))}
-        {type === 'webhook' && (
-          <FormField label="Webhook Post URL" htmlFor="custom-hook" error={hookErr}>
-            <div className="al-addrow" onKeyDown={onEnter(addHook)}>
-              <TextInput id="custom-hook" value={hookIn} error={hookErr !== ''} placeholder="https://example.com" onChange={(v) => { setHookIn(v); setHookErr(''); }} />
-              <Button hierarchy="primary" className="al-add" disabled={hookIn.trim() === ''} onClick={addHook}>
-                Add
-              </Button>
-            </div>
-          </FormField>
-        )}
-        {type === 'webhook' && <SigningKey value={signingKey} onChange={setSigningKey} />}
+          }
+          signingKey={signingKey}
+          onSigningKey={setSigningKey}
+        />
       </div>
       <div className="al-custom__section al-custom__section--tight">
-        {total === 0 ? (
-          <p className="al-help al-help--body">No custom recipients yet.</p>
-        ) : (
-          <div className="al-chips">
-            {value.emails.map((v) => (
-              <Tag key={`e:${v}`} onRemove={() => onChange({ ...value, emails: value.emails.filter((x) => x !== v) })}>
-                {v}
-              </Tag>
-            ))}
-            {value.slack.map((v) => (
-              <Tag key={`s:${v}`} onRemove={() => onChange({ ...value, slack: value.slack.filter((x) => x !== v) })}>
-                {v}
-              </Tag>
-            ))}
-            {value.webhooks.map((v) => (
-              <Tag key={`w:${v}`} onRemove={() => onChange({ ...value, webhooks: value.webhooks.filter((x) => x !== v) })}>
-                {v}
-              </Tag>
-            ))}
-          </div>
-        )}
+        {total === 0 ? <p className="al-help al-help--body">No custom recipients yet.</p> : <RecipientPills value={value} onChange={onChange} />}
       </div>
     </>
   );
