@@ -497,3 +497,13 @@
 .al-recips__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .al-recips .al-help { margin: 0; }
 .al-recips .mg-tag { background: var(--sys-color-feedback-info-subtle, #e0f1ff); color: #272f36; }
+
+/* Recipient type toggle and multi-address email field (Figma: Edit group, Email selected) */
+.al-rtype { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-self: flex-start; }
+.al-rtype .mg-toggle__item { height: 40px; }
+.al-addrow:has(.al-taginput) { align-items: flex-start; }
+.al-taginput { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-sizing: border-box; min-height: 38px; padding: 4px 8px; background: #fff; border: 1px solid #9ea9b0; border-radius: 4px; cursor: text; }
+.al-taginput:focus-within { border-color: #1454a8; box-shadow: 0 0 0 1px #1454a8; }
+.al-taginput[data-invalid] { border-color: #b3302f; }
+.al-taginput__input { flex: 1 1 120px; min-width: 0; height: 28px; padding: 0 0 0 4px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #272f36; }
+.al-taginput__input::placeholder { color: #626c73; }
