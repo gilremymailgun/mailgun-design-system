@@ -119,7 +119,7 @@ const SourceRow = ({ index, type, values, taken, removable, error = '', onTouch,
     <div className="al-srcrow">
       <div className="al-srcrow__head">
         <label className="al-label" htmlFor={typeId}>
-          {index === 0 ? 'Source' : 'Also include'}
+          Source
         </label>
         {removable && (
           <button type="button" className="al-link" onClick={onRemove}>
