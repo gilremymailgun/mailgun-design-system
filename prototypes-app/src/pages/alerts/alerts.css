@@ -512,3 +512,7 @@
 .al-srcrow { display: flex; flex-direction: column; gap: 8px; }
 .al-srcrow__head { display: flex; align-items: baseline; justify-content: space-between; }
 .al-sources { gap: 24px; }
+
+/* Custom recipients on an alert use the same blue pills as the group form */
+.al-custom .al-chips .mg-tag { background: var(--sys-color-feedback-info-subtle, #e0f1ff); color: #272f36; }
+.al-custom .al-custom__section.al-addblock { gap: 8px; }
