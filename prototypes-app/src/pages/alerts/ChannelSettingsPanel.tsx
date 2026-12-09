@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { Button } from '@ds/components/Button/Button';
 import { Tag } from '@ds/components/Tag/Tag';
+import { Toggle } from '@ds/components/Toggle/Toggle';
 import { SLACK_CHANNELS, SLACK_COMMAND, SLACK_WORKSPACE, destinationCount } from './data';
 import type { Alert, ChannelSet } from './data';
-import { FormField, OverflowMenu, RadioGroup, Select, TextInput } from './controls';
+import { FormField, OverflowMenu, Select, TextInput } from './controls';
 import { useSlackConnection } from './useSlackConnection';
 import { AlertPicker } from './AlertPicker';
 import { SigningKey, newKey } from './SigningKey';
@@ -182,7 +183,7 @@ interface FormProps {
 type RecipientType = 'email' | 'slack' | 'webhook';
 const RECIPIENT_TYPES: Array<{ value: RecipientType; label: string }> = [
   { value: 'email', label: 'Email' },
-  { value: 'slack', label: 'Slack channel' },
+  { value: 'slack', label: 'Slack' },
   { value: 'webhook', label: 'Webhook' },
 ];
 
@@ -198,6 +199,8 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
   const [slack, setSlack] = useState<string[]>(existing?.slack ?? []);
   const [webhooks, setWebhooks] = useState<string[]>(existing?.webhooks ?? []);
   const [emailIn, setEmailIn] = useState('');
+  /** Addresses typed or pasted as tags, waiting for Add. */
+  const [emailTags, setEmailTags] = useState<string[]>([]);
   const [hookIn, setHookIn] = useState('');
   const [emailErr, setEmailErr] = useState('');
   const [hookErr, setHookErr] = useState('');
@@ -211,14 +214,50 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
     if (total > 0) setRecipientsTried(false);
   }, [total]);
 
+  /**
+   * Splits typed or pasted text on commas, spaces, semicolons and new lines. Valid new addresses become tags;
+   * anything invalid stays in the field with an error. Returns the tags plus the text left over.
+   */
+  const tokenize = (text: string, finish: boolean) => {
+    const parts = text.split(/[\s,;]+/);
+    const tail = finish ? '' : (parts.pop() ?? '');
+    const tags: string[] = [];
+    const rest: string[] = [];
+    let err = '';
+    for (const part of parts.filter(Boolean)) {
+      if (!EMAIL_RE.test(part)) {
+        rest.push(part);
+        err = rest.length === 1 ? 'Enter a valid email address.' : `${rest.length} addresses aren’t valid.`;
+      } else if (emails.includes(part)) err = 'That email address is already in this group.';
+      else if (![...emailTags, ...tags].includes(part)) tags.push(part);
+    }
+    return { tags, text: [...rest, tail].filter(Boolean).join(' '), err };
+  };
+  const onEmailText = (v: string) => {
+    if (!/[\s,;]/.test(v)) {
+      setEmailIn(v);
+      setEmailErr('');
+      return;
+    }
+    const r = tokenize(v, false);
+    setEmailTags([...emailTags, ...r.tags]);
+    setEmailIn(r.text);
+    setEmailErr(r.err);
+  };
+  const onEmailPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const r = tokenize(`${emailIn} ${e.clipboardData.getData('text')}`, true);
+    setEmailTags([...emailTags, ...r.tags]);
+    setEmailIn(r.text);
+    setEmailErr(r.err);
+  };
   const addEmail = () => {
-    const v = emailIn.trim();
-    if (v === '') return;
-    if (!EMAIL_RE.test(v)) return setEmailErr('Enter a valid email address.');
-    if (emails.includes(v)) return setEmailErr('That email address is already in this group.');
-    setEmails([...emails, v]);
-    setEmailIn('');
-    setEmailErr('');
+    const r = tokenize(emailIn, true);
+    const all = [...emailTags, ...r.tags];
+    if (all.length > 0) setEmails([...emails, ...all]);
+    setEmailTags([]);
+    setEmailIn(r.text);
+    setEmailErr(r.err);
   };
   const addHook = () => {
     const v = hookIn.trim();
@@ -275,7 +314,7 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
 
             <div className="al-addblock">
               <h2 className="al-box__label">Add recipients</h2>
-              <RadioGroup name="recipient-type" label="Recipient type" value={rtype} options={RECIPIENT_TYPES} onChange={(v) => setRtype(v as RecipientType)} />
+              <Toggle className="al-rtype" options={RECIPIENT_TYPES} value={rtype} onChange={(v) => setRtype(v as RecipientType)} />
               {slackOn && rtype === 'slack' && (
                 <div className="al-connected-row">
                   <p className="al-connected">
@@ -288,10 +327,28 @@ const ChannelForm = ({ existing, isDefault, taken, onBack, onSave }: FormProps) 
               )}
 
               {rtype === 'email' && (
-                <FormField label="Add email address" htmlFor="cs-email" error={emailErr} hideLabel>
+                <FormField label="Add email addresses" htmlFor="cs-email" error={emailErr} help={emailErr ? undefined : 'Paste or type several addresses'} hideLabel>
                   <div className="al-addrow" onKeyDown={onEnter(addEmail)}>
-                    <TextInput id="cs-email" value={emailIn} error={emailErr !== ''} placeholder="name@company.com" onChange={(v) => { setEmailIn(v); setEmailErr(''); }} />
-                    <Button hierarchy="primary" className="al-add" disabled={emailIn.trim() === ''} onClick={addEmail}>
+                    <div className="al-taginput" data-invalid={emailErr !== '' || undefined} onClick={(e) => (e.currentTarget.querySelector('input') as HTMLInputElement | null)?.focus()}>
+                      {emailTags.map((v) => (
+                        <Tag key={v} onRemove={() => setEmailTags(emailTags.filter((x) => x !== v))}>
+                          {v}
+                        </Tag>
+                      ))}
+                      <input
+                        id="cs-email"
+                        className="al-taginput__input"
+                        value={emailIn}
+                        placeholder={emailTags.length === 0 ? 'name@company.com' : ''}
+                        aria-invalid={emailErr !== '' || undefined}
+                        onChange={(e) => onEmailText(e.target.value)}
+                        onPaste={onEmailPaste}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Backspace' && emailIn === '' && emailTags.length > 0) setEmailTags(emailTags.slice(0, -1));
+                        }}
+                      />
+                    </div>
+                    <Button hierarchy="primary" className="al-add" disabled={emailTags.length === 0 && emailIn.trim() === ''} onClick={addEmail}>
                       Add
                     </Button>
                   </div>
