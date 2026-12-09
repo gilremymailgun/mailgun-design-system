@@ -276,7 +276,7 @@ export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourceP
             icon={<span aria-hidden="true">+</span>}
             onClick={() => commit([...rows, { key: nextKey.current++, type: unused[0], values: null }])}
           >
-            Add filter
+            Add source
           </Button>
         </div>
       )}
