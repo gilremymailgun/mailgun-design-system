@@ -425,9 +425,16 @@ export const CreateAlertPanel = ({ mode, preset, initial, takenTypes, channelSet
       </button>
       {customOn && (
         <div className="al-custom" data-field="custom">
-          <h3 className="al-custom__title" role="status">
-            Custom recipients ({customCount})
-          </h3>
+          <div className="al-recips__head">
+            <h3 className="al-custom__title" role="status">
+              Custom recipients ({customCount})
+            </h3>
+            {customCount > 0 && (
+              <button type="button" className="al-link" onClick={() => { update({ custom: { emails: [], slack: [], webhooks: [] } }); untouch('custom'); }}>
+                Clear all
+              </button>
+            )}
+          </div>
           <CustomRecipients
             value={draft.custom}
             slackOn={slackOn}
