@@ -507,3 +507,8 @@
 .al-taginput[data-invalid] { border-color: #b3302f; }
 .al-taginput__input { flex: 1 1 120px; min-width: 0; height: 28px; padding: 0 0 0 4px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #272f36; }
 .al-taginput__input::placeholder { color: #626c73; }
+
+/* Filter rows: each row has its own source type and values */
+.al-srcrow { display: flex; flex-direction: column; gap: 8px; }
+.al-srcrow__head { display: flex; align-items: baseline; justify-content: space-between; }
+.al-sources { gap: 24px; }

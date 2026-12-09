@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '@ds/icons/Icon';
 import { Tag } from '@ds/components/Tag/Tag';
-import { FormField, Select } from './controls';
+import { Button } from '@ds/components/Button/Button';
+import { Select } from './controls';
 import { MAX_WATCH, WATCH, WATCH_IDS } from './data';
 import type { SourceFilter, WatchId } from './data';
 
@@ -16,10 +17,23 @@ interface SourcePickerProps {
 
 type Entry = { kind: 'all' } | { kind: 'item'; value: string };
 
-/** Filter picker: choose a source type, then pick "All" or specific values from that type's list.
- *  Everything picked, across types, shows as removable labels underneath. */
-export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourcePickerProps) => {
-  const [type, setType] = useState<WatchId>('domain');
+interface RowProps {
+  index: number;
+  type: WatchId;
+  /** null = type chosen but nothing picked yet. Empty array = all of that type. */
+  values: string[] | null;
+  /** Types already used by the other rows. */
+  taken: WatchId[];
+  removable: boolean;
+  error?: string;
+  onTouch?: () => void;
+  onType: (t: WatchId) => void;
+  onValues: (v: string[] | null) => void;
+  onRemove: () => void;
+}
+
+/** One filter row: a source type, then "All" or specific values of that type. */
+const SourceRow = ({ index, type, values, taken, removable, error = '', onTouch, onType, onValues, onRemove }: RowProps) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -27,11 +41,12 @@ export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourceP
   const fieldRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listId = useId();
+  const typeId = index === 0 ? 'watchType' : `watchType-${index}`;
+  const valuesId = index === 0 ? 'watchValues' : `watchValues-${index}`;
 
   const w = WATCH[type];
-  const row = sources.find((s) => s.type === type);
-  const isAll = row !== undefined && row.values.length === 0;
-  const picked = row?.values ?? [];
+  const isAll = values !== null && values.length === 0;
+  const picked = values ?? [];
   const full = picked.length >= MAX_WATCH;
 
   const close = (refocus: boolean) => {
@@ -61,24 +76,18 @@ export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourceP
   ];
   const activeIndex = Math.min(active, Math.max(entries.length - 1, 0));
 
-  const setRow = (values: string[]) =>
-    onChange(row ? sources.map((s) => (s.type === type ? { ...s, values } : s)) : [...sources, { type, values }]);
-
   const choose = (e: Entry) => {
-    if (e.kind === 'all') setRow([]);
-    else if (!full) setRow([...picked, e.value]);
+    if (e.kind === 'all') onValues([]);
+    else if (!full) onValues([...picked, e.value]);
     else return;
     setActive(0);
     close(true);
   };
 
-  const removeValue = (t: WatchId, value: string) => {
-    const s = sources.find((x) => x.type === t);
-    if (!s) return;
-    if (s.values.length > 1) onChange(sources.map((x) => (x.type === t ? { ...x, values: x.values.filter((v) => v !== value) } : x)));
-    else onChange(sources.filter((x) => x.type !== t));
+  const removeValue = (value: string) => {
+    const left = picked.filter((v) => v !== value);
+    onValues(left.length > 0 ? left : null);
   };
-  const removeAll = (t: WatchId) => onChange(sources.filter((x) => x.type !== t));
 
   const onFieldKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
@@ -104,26 +113,33 @@ export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourceP
     }
   };
 
-  const multi = sources.length > 1;
   const fieldText = isAll ? `All ${w.plural}` : picked.length > 0 ? `${picked.length} selected (max ${MAX_WATCH})` : `Select ${w.plural}`;
 
   return (
-    <div className="al-sources">
-      <FormField label="Source" htmlFor="watchType">
-        <Select
-          id="watchType"
-          value={type}
-          options={WATCH_IDS.map((k) => ({ value: k, label: WATCH[k].label }))}
-          onChange={(v) => {
-            setType(v as WatchId);
-            setOpen(false);
-            setQuery('');
-          }}
-        />
-      </FormField>
+    <div className="al-srcrow">
+      <div className="al-srcrow__head">
+        <label className="al-label" htmlFor={typeId}>
+          {index === 0 ? 'Source' : 'Also include'}
+        </label>
+        {removable && (
+          <button type="button" className="al-link" onClick={onRemove}>
+            Remove
+          </button>
+        )}
+      </div>
+      <Select
+        id={typeId}
+        value={type}
+        options={WATCH_IDS.filter((k) => k === type || !taken.includes(k)).map((k) => ({ value: k, label: WATCH[k].label }))}
+        onChange={(v) => {
+          onType(v as WatchId);
+          setOpen(false);
+          setQuery('');
+        }}
+      />
       <div className="al-select" ref={wrapRef}>
         <div
-          id="watchValues"
+          id={valuesId}
           ref={fieldRef}
           className={`al-input al-multi${open ? ' is-open' : ''}${error ? ' is-error' : ''}`}
           role="combobox"
@@ -190,33 +206,79 @@ export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourceP
           </div>
         )}
       </div>
-      {sources.length > 0 && (
-      <div className="al-source-groups">
-        {sources.map((s) => {
-          const sw = WATCH[s.type];
-          return (
-            <div className="al-source-group" key={s.type}>
-              {multi && <span className="al-source-group__label">{sw.label}</span>}
-              <div className="al-chips">
-                {s.values.length === 0 ? (
-                  <Tag onRemove={() => removeAll(s.type)}>All {sw.plural}</Tag>
-                ) : (
-                  s.values.map((v) => (
-                    <Tag key={v} onRemove={() => removeValue(s.type, v)}>
-                      {v}
-                    </Tag>
-                  ))
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {values !== null && (
+        <div className="al-chips">
+          {isAll ? (
+            <Tag onRemove={() => onValues(null)}>All {w.plural}</Tag>
+          ) : (
+            picked.map((v) => (
+              <Tag key={v} onRemove={() => removeValue(v)}>
+                {v}
+              </Tag>
+            ))
+          )}
+        </div>
       )}
       {error && (
         <p className="al-error" role="alert">
           {error}
         </p>
+      )}
+    </div>
+  );
+};
+
+interface Row {
+  key: number;
+  type: WatchId;
+  values: string[] | null;
+}
+
+/** Filter picker: one row per source type, each with its own type and values. "Add filter" adds another row. */
+export const SourcePicker = ({ sources, error = '', onTouch, onChange }: SourcePickerProps) => {
+  const nextKey = useRef(1);
+  const [rows, setRows] = useState<Row[]>(() =>
+    sources.length > 0
+      ? sources.map((s) => ({ key: nextKey.current++, type: s.type, values: s.values }))
+      : [{ key: nextKey.current++, type: WATCH_IDS[0], values: null }],
+  );
+
+  const commit = (next: Row[]) => {
+    setRows(next);
+    onChange(next.filter((r) => r.values !== null).map((r) => ({ type: r.type, values: r.values as string[] })));
+  };
+  const patch = (key: number, p: Partial<Row>) => commit(rows.map((r) => (r.key === key ? { ...r, ...p } : r)));
+  const unused = WATCH_IDS.filter((t) => !rows.some((r) => r.type === t));
+
+  return (
+    <div className="al-sources">
+      {rows.map((r, i) => (
+        <SourceRow
+          key={r.key}
+          index={i}
+          type={r.type}
+          values={r.values}
+          taken={rows.filter((x) => x.key !== r.key).map((x) => x.type)}
+          removable={rows.length > 1}
+          error={i === 0 ? error : ''}
+          onTouch={onTouch}
+          onType={(t) => patch(r.key, { type: t, values: null })}
+          onValues={(v) => patch(r.key, { values: v })}
+          onRemove={() => commit(rows.filter((x) => x.key !== r.key))}
+        />
+      ))}
+      {unused.length > 0 && (
+        <div>
+          <Button
+            hierarchy="tertiary"
+            size="small"
+            iconPosition="leading"
+            icon={<span aria-hidden="true">+</span>}
+            onClick={() => commit([...rows, { key: nextKey.current++, type: unused[0], values: null }])}
+          >
+            Add filter
+          </Button>
+        </div>
       )}
     </div>
   );
