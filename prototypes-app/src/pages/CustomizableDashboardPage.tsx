@@ -356,14 +356,13 @@ const HealthAlertWidget = () => {
 const RANGE_NAME: Record<Tone, string> = { ok: 'Healthy', warn: 'At risk', bad: 'Requires attention', none: 'Not ready' };
 
 /* Banner scenarios for the prototype: one is picked at random on each page load (never the same one twice in a row). */
-const BANNER_SCENARIOS: { prev: number; score: number; mover?: [string, number] }[] = [
+const BANNER_SCENARIOS: { prev: number; score: number; mover: [string, number] }[] = [
   { prev: 86, score: 83, mover: ['promo.acme.com', 6] },
   { prev: 70, score: 61, mover: ['winback.acme.com', 13] },
   { prev: 90, score: 88, mover: ['eu.acme.com', 8] },
   { prev: 86, score: 90, mover: ['hello.acme.com', 8] },
   { prev: 73, score: 78, mover: ['alerts.acme.com', 3] },
   { prev: 60, score: 66, mover: ['survey.acme.com', 12] },
-  { prev: 86, score: 86 },
 ];
 const pickScenario = () => {
   let last = -1;
@@ -380,17 +379,13 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
   const change = sc.score - sc.prev;
   const dir = change < 0 ? 'down' : change > 0 ? 'up' : 'flat';
   const c = CHANGE[dir];
-  const reason: ReactNode = sc.mover
-    ? <><b>{sc.mover[0]}</b>{` ${dir === 'down' ? 'fell' : 'rose'} ${pts(sc.mover[1])}, the biggest effect on your account score.`}</>
-    : 'Your score is steady across all domains.';
+  const reason: ReactNode = <><b>{sc.mover[0]}</b>{` ${dir === 'down' ? 'fell' : 'rose'} ${pts(sc.mover[1])}, the biggest effect on your account score.`}</>;
   const tone = toneOf(score);
   const range = <span style={{ color: TONE[tone].fg }}>{RANGE_NAME[tone]}</span>;
-  const icon = dir === 'down' ? 'M2 5l5 5 3-3 6 6M12 13h4v-4' : dir === 'up' ? 'M2 13l5-5 3 3 6-6M12 5h4v4' : 'M3 9h12M11 5l4 4-4 4';
-  /* Dropped: Requires attention -> Fix your score, otherwise Improve your score.
-     Improved: Healthy -> See what changed, otherwise Improve your score. Unchanged (not in the spec): See full report. */
-  const cta = dir === 'down' ? (tone === 'bad' ? 'Fix your score' : 'Improve your score')
-    : dir === 'up' ? (tone === 'ok' ? 'See what changed' : 'Improve your score')
-    : 'See full report';
+  const icon = dir === 'down' ? 'M2 5l5 5 3-3 6 6M12 13h4v-4' : 'M2 13l5-5 3 3 6-6M12 5h4v4';
+  /* Dropped and Requires attention -> See what needs attention; any other drop -> See what changed; any improvement -> See what helped.
+     An unchanged score doesn't get a banner. */
+  const cta = dir === 'down' ? (tone === 'bad' ? 'See what needs attention' : 'See what changed') : 'See what helped';
   return (
     <div className="cd-hb-wrap">
       <section className="cd-hb" role="status" aria-label="Email health score alert">
@@ -399,9 +394,7 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
         </span>
         <div className="cd-hb__msg">
           <strong>
-            {dir === 'flat'
-              ? <>Your email health score is <span style={{ color: c.fg }}>unchanged</span> at {score}</>
-              : <>Your email health score <span style={{ color: c.fg }}>{dir === 'down' ? 'dropped' : 'improved'} {pts(Math.abs(change))}</span> to {score}</>}
+            Your email health score <span style={{ color: c.fg }}>{dir === 'down' ? 'dropped' : 'improved'} {pts(Math.abs(change))}</span> to {score}
             {' '}({range})
           </strong>
           <span>{reason}</span>
