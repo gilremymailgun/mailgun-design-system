@@ -419,14 +419,9 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
             Your email health score <span style={{ color: c.fg }}>{dir === 'down' ? 'dropped' : 'improved'} {pts(Math.abs(change))}</span> to {score}
             {' '}({range})
           </strong>
-          <span>
-            {reason}{' '}
-            <a className="cd-hb__cta" href="#/email-health-score">
-              {cta}
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </a>
-          </span>
+          <span>{reason}</span>
         </div>
+        <Button hierarchy="secondary" onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
         <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>
