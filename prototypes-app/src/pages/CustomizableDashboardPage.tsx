@@ -355,14 +355,31 @@ const HealthAlertWidget = () => {
 /* Banner copy: range names. The subtext is the same short reason the widget shows. */
 const RANGE_NAME: Record<Tone, string> = { ok: 'Healthy', warn: 'At risk', bad: 'Requires attention', none: 'Not ready' };
 
-/* Banner scenarios for the prototype: one is picked at random on each page load (never the same one twice in a row). */
-const BANNER_SCENARIOS: { prev: number; score: number; mover: [string, number] }[] = [
-  { prev: 86, score: 83, mover: ['promo.acme.com', 6] },
-  { prev: 70, score: 61, mover: ['winback.acme.com', 13] },
-  { prev: 90, score: 88, mover: ['eu.acme.com', 8] },
-  { prev: 86, score: 90, mover: ['hello.acme.com', 8] },
-  { prev: 73, score: 78, mover: ['alerts.acme.com', 3] },
-  { prev: 60, score: 66, mover: ['survey.acme.com', 12] },
+/* Banner scenarios for the prototype: one is picked at random on each page load (never the same one twice in a row).
+   Accounts with several domains name the domain that moved most; single-domain accounts name the metric instead, and
+   may add a prior-period line (sample numbers here). */
+type BannerScenario = {
+  prev: number; score: number;
+  metric: { drag: string; lift: string };
+  mover?: [string, number];  /* multi-domain: [domain, points] */
+  single?: number;           /* single-domain: points the metric moved the score */
+  detail?: string;           /* single-domain: what changed in the metric */
+};
+const M = {
+  complaints: { drag: 'Complaints', lift: 'Fewer complaints' },
+  bounces: { drag: 'Bounces', lift: 'Fewer bounces' },
+  unsubs: { drag: 'Unsubscribes', lift: 'Fewer unsubscribes' },
+};
+const BANNER_SCENARIOS: BannerScenario[] = [
+  { prev: 86, score: 83, metric: M.bounces, mover: ['promo.acme.com', 6] },
+  { prev: 70, score: 61, metric: M.complaints, mover: ['winback.acme.com', 13] },
+  { prev: 90, score: 88, metric: M.unsubs, mover: ['eu.acme.com', 8] },
+  { prev: 86, score: 90, metric: M.complaints, mover: ['hello.acme.com', 8] },
+  { prev: 73, score: 78, metric: M.bounces, mover: ['alerts.acme.com', 3] },
+  { prev: 60, score: 66, metric: M.complaints, mover: ['survey.acme.com', 12] },
+  { prev: 70, score: 61, metric: M.complaints, single: 9, detail: 'Complaint rate rose from 0.1% to 0.4% in the last 30 days.' },
+  { prev: 86, score: 83, metric: M.bounces, single: 5 },
+  { prev: 73, score: 80, metric: M.bounces, single: 6, detail: 'Bounce rate fell from 3.2% to 1.1% in the last 30 days.' },
 ];
 const pickScenario = () => {
   let last = -1;
@@ -379,7 +396,11 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
   const change = sc.score - sc.prev;
   const dir = change < 0 ? 'down' : change > 0 ? 'up' : 'flat';
   const c = CHANGE[dir];
-  const reason: ReactNode = <><b>{sc.mover[0]}</b>{` ${dir === 'down' ? 'fell' : 'rose'} ${pts(sc.mover[1])}, the biggest effect on your account score.`}</>;
+  const down = dir === 'down';
+  const reason: ReactNode = sc.mover
+    ? <><b>{sc.mover[0]}</b>{` ${down ? 'fell' : 'rose'} ${pts(sc.mover[1])}, mostly from ${down ? sc.metric.drag.toLowerCase() : sc.metric.lift.toLowerCase()}.`}</>
+    : sc.detail
+      ?? `${down ? sc.metric.drag + ' cost' : sc.metric.lift + ' added'} ${pts(sc.single ?? Math.abs(change))}, the biggest ${down ? 'drag on' : 'lift to'} your score.`;
   const tone = toneOf(score);
   /* "still" when the range is unchanged, "now" when the score crossed into a new one. */
   const range = <>{toneOf(sc.prev) === tone ? 'still' : 'now'} <span style={{ color: TONE[tone].fg }}>{RANGE_NAME[tone]}</span></>;
