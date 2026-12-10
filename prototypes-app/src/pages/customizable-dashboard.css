@@ -227,11 +227,8 @@
 .cd-hb__msg { display: flex; flex-direction: column; flex: 1 1 240px; min-width: 0; color: #4b575e; }
 .cd-hb__msg strong { font-size: 16px; line-height: 22px; font-weight: 700; color: #272f36; }
 .cd-hb__msg b { color: #272f36; font-weight: 700; }
-.cd-hb > .mg-button { flex: none; }
+.cd-hb__cta { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; color: #1976c9; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.cd-hb__cta:hover { text-decoration: underline; }
 .cd-hb__close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #4b575e; cursor: pointer; }
 .cd-hb__close:hover { background: #f3f5f6; }
-@container (max-width: 640px) {
-  .cd-hb { flex-wrap: wrap; row-gap: 8px; }
-  .cd-hb__msg { flex-basis: calc(100% - 100px); }
-  .cd-hb > .mg-button { margin-left: 52px; }
-}
+@container (max-width: 640px) { .cd-hb { align-items: flex-start; } }
