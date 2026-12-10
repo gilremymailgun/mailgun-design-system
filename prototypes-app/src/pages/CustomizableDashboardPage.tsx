@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
 import { Button } from '@ds/components/Button/Button';
+import { Icon } from '@ds/icons/Icon';
 import { Banner } from '@ds/components/Banner/Banner';
 import { Toast } from '@ds/components/Toast/Toast';
 import { COLS, MAX_H, MIN_H, MIN_W, bottomOf, compact, firstFit, moveItem, resizeItem } from './dashboard-grid';
@@ -421,7 +422,7 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
           </strong>
           <span>{reason}</span>
           <div className="cd-hb__action">
-            <Button hierarchy="secondary" onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
+            <Button hierarchy="secondary" size="small" iconPosition="trailing" icon={<Icon name="navigate/point-right-gen2" />} onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
           </div>
         </div>
         <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
