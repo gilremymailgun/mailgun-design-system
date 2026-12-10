@@ -407,6 +407,7 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
   const range = <>{toneOf(sc.prev) === tone ? 'still' : 'now'} <span style={{ color: TONE[tone].fg }}>{RANGE_NAME[tone]}</span></>;
   const icon = dir === 'down' ? 'M2 5l5 5 3-3 6 6M12 13h4v-4' : 'M2 13l5-5 3 3 6-6M12 5h4v4';
   /* One CTA for every scenario, drops and improvements alike. */
+  /* Not linked to the score page for now: its data is a fixed account, so it would contradict the random scenarios. */
   const cta = 'See what changed';
   return (
     <div className="cd-hb-wrap">
@@ -421,7 +422,7 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
           </strong>
           <span>{reason}</span>
           <div className="cd-hb__action">
-            <Button hierarchy="secondary" size="small" iconPosition="trailing" icon={<Icon name="arrows/arrow-right-gen1" />} onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
+            <Button hierarchy="secondary" size="small" iconPosition="trailing" icon={<Icon name="arrows/arrow-right-gen1" />}>{cta}</Button>
           </div>
         </div>
         <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
