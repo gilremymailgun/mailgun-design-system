@@ -352,22 +352,11 @@ const HealthAlertWidget = () => {
 };
 
 /* Alternate presentation: the same alert as a banner across the top of the dashboard, for the account score. */
-/* Banner copy: range names and the diagnostic for the metric costing the account the most points (from the Email health score page). */
+/* Banner copy: range names. The subtext is the same short reason the widget shows. */
 const RANGE_NAME: Record<Tone, string> = { ok: 'Healthy', warn: 'At risk', bad: 'Requires attention', none: 'Not ready' };
-const METRIC_DIAGNOSTIC = [
-  'Excessive bounces will harm your sending reputation. Reduce your bounces to lower your bounce count and maintain your health score. To lower your bounce count, consider using validations to remove invalid recipients from your lists.',
-  'Complaints occur when recipients mark your email as spam. This has a significant negative impact on your reputation. Ensure your users expect to receive your mail to reduce complaints.',
-  'Spam traps are email addresses designed to receive spam. If you are sending to spam traps, review your list hygiene practices and sunset policies.',
-  'If you send enough email you will always see some full mailbox bounces, but an excessive number points to a problem with your list. Consider validating your recipients to reduce full mailbox bounces.',
-  'Critical failures will erode your reputation. It is up to you to manage your sending when you start to see them. Bounce classification helps you identify these issues and resolve specific problems to maintain your health score.',
-];
-const ACCOUNT_TOP_METRIC = (() => {
-  const w = MEASURES.map((_, i) => SCORED_DOMAINS.reduce((a, d) => a + (d[3]?.[i] ?? 0) * d[2], 0));
-  return w.indexOf(Math.max(...w));
-})();
 
 const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
-  const { score, change, dir, c, hasChange } = healthAlertData('all');
+  const { score, change, dir, c, reason, hasChange } = healthAlertData('all');
   if (score == null || !hasChange) return null;
   const tone = toneOf(score);
   const range = <span style={{ color: TONE[tone].fg }}>{RANGE_NAME[tone]}</span>;
@@ -390,7 +379,7 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
               : <>Your email health score <span style={{ color: c.fg }}>{dir === 'down' ? 'dropped' : 'improved'} {pts(Math.abs(change))}</span> to {score}</>}
             {' '}({range})
           </strong>
-          <span>{METRIC_DIAGNOSTIC[ACCOUNT_TOP_METRIC]}</span>
+          <span>{reason}</span>
         </div>
         <Button hierarchy="secondary" onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
         <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
