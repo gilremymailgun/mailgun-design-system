@@ -355,9 +355,34 @@ const HealthAlertWidget = () => {
 /* Banner copy: range names. The subtext is the same short reason the widget shows. */
 const RANGE_NAME: Record<Tone, string> = { ok: 'Healthy', warn: 'At risk', bad: 'Requires attention', none: 'Not ready' };
 
+/* Banner scenarios for the prototype: one is picked at random on each page load (never the same one twice in a row). */
+const BANNER_SCENARIOS: { prev: number; score: number; mover?: [string, number] }[] = [
+  { prev: 86, score: 83, mover: ['promo.acme.com', 6] },
+  { prev: 70, score: 61, mover: ['winback.acme.com', 13] },
+  { prev: 90, score: 88, mover: ['eu.acme.com', 8] },
+  { prev: 86, score: 90, mover: ['hello.acme.com', 8] },
+  { prev: 73, score: 78, mover: ['alerts.acme.com', 3] },
+  { prev: 60, score: 66, mover: ['survey.acme.com', 12] },
+  { prev: 86, score: 86 },
+];
+const pickScenario = () => {
+  let last = -1;
+  try { last = Number(window.sessionStorage.getItem('cd-banner-scenario') ?? -1); } catch { /* storage unavailable */ }
+  let i = Math.floor(Math.random() * BANNER_SCENARIOS.length);
+  if (i === last) i = (i + 1) % BANNER_SCENARIOS.length;
+  try { window.sessionStorage.setItem('cd-banner-scenario', String(i)); } catch { /* storage unavailable */ }
+  return BANNER_SCENARIOS[i];
+};
+
 const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
-  const { score, change, dir, c, reason, hasChange } = healthAlertData('all');
-  if (score == null || !hasChange) return null;
+  const [sc] = useState(pickScenario);
+  const score = sc.score;
+  const change = sc.score - sc.prev;
+  const dir = change < 0 ? 'down' : change > 0 ? 'up' : 'flat';
+  const c = CHANGE[dir];
+  const reason: ReactNode = sc.mover
+    ? <><b>{sc.mover[0]}</b>{` ${dir === 'down' ? 'fell' : 'rose'} ${pts(sc.mover[1])}, the biggest effect on your account score.`}</>
+    : 'Your score is steady across all domains.';
   const tone = toneOf(score);
   const range = <span style={{ color: TONE[tone].fg }}>{RANGE_NAME[tone]}</span>;
   const icon = dir === 'down' ? 'M2 5l5 5 3-3 6 6M12 13h4v-4' : dir === 'up' ? 'M2 13l5-5 3 3 6-6M12 5h4v4' : 'M3 9h12M11 5l4 4-4 4';
