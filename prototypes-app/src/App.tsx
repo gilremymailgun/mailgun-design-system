@@ -36,6 +36,8 @@ export const App = () => {
       return <GetStartedPage />;
     case '/customizable-dashboard':
       return <CustomizableDashboardPage />;
+    case '/customizable-dashboard-banner':
+      return <CustomizableDashboardPage healthBanner />;
     case '/email-health-score':
       return <EmailHealthScorePage />;
     case '/alerts':

@@ -253,8 +253,8 @@ const WOBBLE = [0, 0.6, -0.4, 0.5, 0, -0.6, 0.4, 0.3, -0.5, 0.2, 0.5, -0.3, 0, 0
 const trendOf = (from: number, to: number): number[] =>
   WOBBLE.map((w, i) => (i === WOBBLE.length - 1 ? to : from + ((to - from) * i) / (WOBBLE.length - 1) + w * Math.min(2, Math.abs(to - from) / 3 + 0.5)));
 
-const HealthAlertWidget = () => {
-  const [domain, setDomain] = useState('all');
+/* Everything the alert widget and the alert banner show for one scope: the account ('all') or a single domain. */
+const healthAlertData = (domain: string) => {
   const d = HEALTH_DOMAINS.find((x) => x[0] === domain);
 
   const score: number | null = d ? d[1] : ACCOUNT_SCORE;
@@ -288,14 +288,22 @@ const HealthAlertWidget = () => {
   const hi = mid + half;
   const xy = trend.map((v, i) => [3 + (i * 94) / (trend.length - 1), 4 + (1 - (v - lo) / (hi - lo)) * (100 - 8)] as const);
   const end = xy[xy.length - 1];
-  const spark = hasChange && (
-    <div className="cd-ha__spark">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Score over the last 30 days, from ${prev} to ${score}`}>
-        <polyline points={xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke={c.fg} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <span className="cd-ha__dot" style={{ left: `${end[0]}%`, top: `${end[1]}%`, background: c.fg }} />
-    </div>
-  );
+  return { d, score, prev, change, dir, c, t, reason, hasChange, xy, end };
+};
+
+const AlertSpark = ({ xy, end, color, label }: { xy: (readonly [number, number])[]; end: readonly [number, number]; color: string; label: string }) => (
+  <div className="cd-ha__spark">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={label}>
+      <polyline points={xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+    <span className="cd-ha__dot" style={{ left: `${end[0]}%`, top: `${end[1]}%`, background: color }} />
+  </div>
+);
+
+const HealthAlertWidget = () => {
+  const [domain, setDomain] = useState('all');
+  const { score, prev, change, dir, c, t, reason, hasChange, xy, end } = healthAlertData(domain);
+  const spark = hasChange && <AlertSpark xy={xy} end={end} color={c.fg} label={`Score over the last 30 days, from ${prev} to ${score}`} />;
   const caption = hasChange
     ? dir === 'flat' ? 'vs the previous 30 days' : ''
     : score == null ? 'Score not ready yet' : 'No previous score to compare';
@@ -339,6 +347,43 @@ const HealthAlertWidget = () => {
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </a>
       </div>
+    </div>
+  );
+};
+
+/* Alternate presentation: the same alert as a banner across the top of the dashboard, for the account score. */
+const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
+  const { score, prev, change, dir, c, t, reason, hasChange, xy, end } = healthAlertData('all');
+  if (score == null || !hasChange) return null;
+  const headline = dir === 'flat'
+    ? 'Your account health score is unchanged'
+    : `Your account health score ${dir === 'down' ? 'dropped' : 'rose'} ${pts(Math.abs(change))}`;
+  return (
+    <div className="cd-hb-wrap">
+      <section className="cd-hb" role="status" aria-label="Email health score alert" style={{ background: c.bg, borderColor: c.edge }}>
+        <span className="cd-hb__icon" style={{ background: c.fg }} aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 12 12">{dir === 'flat' ? <path d="M1.5 6h9" stroke="#fff" strokeWidth="2" strokeLinecap="round" /> : <path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="#fff" />}</svg>
+        </span>
+        <div className="cd-hb__msg">
+          <strong style={{ color: c.fg }}>{headline}</strong>
+          <span>{reason}</span>
+        </div>
+        <div className="cd-hb__now">
+          <span>Now <b>{score}</b></span>
+          <span className="cd-hb__band" style={{ color: t.fg }}>{t.label}</span>
+        </div>
+        <div className="cd-hb__trend">
+          <AlertSpark xy={xy} end={end} color={c.fg} label={`Score over the last 30 days, from ${prev} to ${score}`} />
+          <span>Last 30 days</span>
+        </div>
+        <a className="cd-ha__more" href="#/email-health-score">
+          See full report
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </a>
+        <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+        </button>
+      </section>
     </div>
   );
 };
@@ -552,7 +597,7 @@ const Modal = ({ title, size, onClose, children, footer }: { title?: string; siz
   );
 };
 
-export const CustomizableDashboardPage = () => {
+export const CustomizableDashboardPage = ({ healthBanner = false }: { healthBanner?: boolean }) => {
   const [screen, setScreen] = useState<'dash' | 'plans'>('dash');
   const [editing, setEditing] = useState(false);
   const [layout, setLayout] = useState<Item[]>(DEFAULT_LAYOUT);
@@ -566,6 +611,7 @@ export const CustomizableDashboardPage = () => {
   const [flash, setFlash] = useState<string[]>([]);
   const [homeBanner, setHomeBanner] = useState(true);
   const [editBanner, setEditBanner] = useState(true);
+  const [alertBanner, setAlertBanner] = useState(true);
   const [toast, setToast] = useState('');
   const boardRef = useRef<HTMLDivElement>(null);
   const [boardW, setBoardW] = useState(1000);
@@ -819,6 +865,7 @@ export const CustomizableDashboardPage = () => {
           </>
         ) : (
           <>
+            {healthBanner && alertBanner && !editing && <HealthAlertBanner onClose={() => setAlertBanner(false)} />}
             {SHOW_BANNERS && editing && editBanner && (
               <Banner type="info" onClose={() => setEditBanner(false)}>
                 {UPGRADE_FLOW
