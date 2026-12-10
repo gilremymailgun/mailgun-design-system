@@ -353,28 +353,23 @@ const HealthAlertWidget = () => {
 
 /* Alternate presentation: the same alert as a banner across the top of the dashboard, for the account score. */
 const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
-  const { score, prev, change, dir, c, t, reason, hasChange, xy, end } = healthAlertData('all');
+  const { score, change, dir, c, t, reason, hasChange } = healthAlertData('all');
   if (score == null || !hasChange) return null;
-  const headline = dir === 'flat'
-    ? 'Your account health score is unchanged'
-    : `Your account health score ${dir === 'down' ? 'dropped' : 'rose'} ${pts(Math.abs(change))}`;
+  const icon = dir === 'down' ? 'M2 5l5 5 3-3 6 6M12 13h4v-4' : dir === 'up' ? 'M2 13l5-5 3 3 6-6M12 5h4v4' : 'M3 9h12M11 5l4 4-4 4';
   return (
     <div className="cd-hb-wrap">
-      <section className="cd-hb" role="status" aria-label="Email health score alert" style={{ background: c.bg, borderColor: c.edge }}>
-        <span className="cd-hb__icon" style={{ background: c.fg }} aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 12 12">{dir === 'flat' ? <path d="M1.5 6h9" stroke="#fff" strokeWidth="2" strokeLinecap="round" /> : <path d={dir === 'down' ? 'M6 10 1.5 3.5h9z' : 'M6 2 10.5 8.5h-9z'} fill="#fff" />}</svg>
+      <section className="cd-hb" role="status" aria-label="Email health score alert">
+        <span className="cd-hb__icon" style={{ color: c.fg }} aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
         </span>
         <div className="cd-hb__msg">
-          <strong style={{ color: c.fg }}>{headline}</strong>
+          <strong>
+            {dir === 'flat'
+              ? <>Your account health score is <span style={{ color: c.fg }}>unchanged</span> at {score}</>
+              : <>Your account health score <span style={{ color: c.fg }}>{dir === 'down' ? 'dropped' : 'rose'} {pts(Math.abs(change))}</span> to {score}</>}
+            {' '}(<span style={{ color: t.fg }}>{t.label}</span>)
+          </strong>
           <span>{reason}</span>
-        </div>
-        <div className="cd-hb__now">
-          <span>Now <b>{score}</b></span>
-          <span className="cd-hb__band" style={{ color: t.fg }}>{t.label}</span>
-        </div>
-        <div className="cd-hb__trend">
-          <AlertSpark xy={xy} end={end} color={c.fg} label={`Score over the last 30 days, from ${prev} to ${score}`} />
-          <span>Last 30 days</span>
         </div>
         <a className="cd-ha__more" href="#/email-health-score">
           See full report
