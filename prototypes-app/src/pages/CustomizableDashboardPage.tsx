@@ -352,10 +352,31 @@ const HealthAlertWidget = () => {
 };
 
 /* Alternate presentation: the same alert as a banner across the top of the dashboard, for the account score. */
+/* Banner copy: range names and the diagnostic for the metric costing the account the most points (from the Email health score page). */
+const RANGE_NAME: Record<Tone, string> = { ok: 'Healthy', warn: 'At risk', bad: 'Requires attention', none: 'Not ready' };
+const METRIC_DIAGNOSTIC = [
+  'Excessive bounces will harm your sending reputation. Reduce your bounces to lower your bounce count and maintain your health score. To lower your bounce count, consider using validations to remove invalid recipients from your lists.',
+  'Complaints occur when recipients mark your email as spam. This has a significant negative impact on your reputation. Ensure your users expect to receive your mail to reduce complaints.',
+  'Spam traps are email addresses designed to receive spam. If you are sending to spam traps, review your list hygiene practices and sunset policies.',
+  'If you send enough email you will always see some full mailbox bounces, but an excessive number points to a problem with your list. Consider validating your recipients to reduce full mailbox bounces.',
+  'Critical failures will erode your reputation. It is up to you to manage your sending when you start to see them. Bounce classification helps you identify these issues and resolve specific problems to maintain your health score.',
+];
+const ACCOUNT_TOP_METRIC = (() => {
+  const w = MEASURES.map((_, i) => SCORED_DOMAINS.reduce((a, d) => a + (d[3]?.[i] ?? 0) * d[2], 0));
+  return w.indexOf(Math.max(...w));
+})();
+
 const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
-  const { score, change, dir, c, t, reason, hasChange } = healthAlertData('all');
+  const { score, change, dir, c, hasChange } = healthAlertData('all');
   if (score == null || !hasChange) return null;
+  const tone = toneOf(score);
+  const range = <span style={{ color: TONE[tone].fg }}>{RANGE_NAME[tone]}</span>;
   const icon = dir === 'down' ? 'M2 5l5 5 3-3 6 6M12 13h4v-4' : dir === 'up' ? 'M2 13l5-5 3 3 6-6M12 5h4v4' : 'M3 9h12M11 5l4 4-4 4';
+  /* Dropped: Requires attention -> Fix your score, otherwise Improve your score.
+     Improved: Healthy -> See what changed, otherwise Improve your score. Unchanged (not in the spec): See full report. */
+  const cta = dir === 'down' ? (tone === 'bad' ? 'Fix your score' : 'Improve your score')
+    : dir === 'up' ? (tone === 'ok' ? 'See what changed' : 'Improve your score')
+    : 'See full report';
   return (
     <div className="cd-hb-wrap">
       <section className="cd-hb" role="status" aria-label="Email health score alert">
@@ -365,16 +386,13 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
         <div className="cd-hb__msg">
           <strong>
             {dir === 'flat'
-              ? <>Your account health score is <span style={{ color: c.fg }}>unchanged</span> at {score}</>
-              : <>Your account health score <span style={{ color: c.fg }}>{dir === 'down' ? 'dropped' : 'rose'} {pts(Math.abs(change))}</span> to {score}</>}
-            {' '}(<span style={{ color: t.fg }}>{t.label}</span>)
+              ? <>Your email health score is <span style={{ color: c.fg }}>unchanged</span> at {score}</>
+              : <>Your email health score <span style={{ color: c.fg }}>{dir === 'down' ? 'dropped' : 'improved'} {pts(Math.abs(change))}</span> to {score}</>}
+            {' '}({range})
           </strong>
-          <span>{reason}</span>
+          <span>{METRIC_DIAGNOSTIC[ACCOUNT_TOP_METRIC]}</span>
         </div>
-        <a className="cd-ha__more" href="#/email-health-score">
-          See full report
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </a>
+        <Button hierarchy="secondary" onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
         <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>
