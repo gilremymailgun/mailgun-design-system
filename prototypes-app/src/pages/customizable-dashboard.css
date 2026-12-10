@@ -222,16 +222,12 @@
 
 /* Email health score alert as a banner across the dashboard: same look as the widgets, red only on the key text and icon */
 .cd-hb-wrap { container-type: inline-size; }
-.cd-hb { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: #fff; border: 1px solid #dfe3e6; border-radius: 8px; }
+.cd-hb { display: flex; align-items: flex-start; gap: 16px; padding: 12px 16px; background: #fff; border: 1px solid #dfe3e6; border-radius: 8px; }
 .cd-hb__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f3f5f6; }
 .cd-hb__msg { display: flex; flex-direction: column; flex: 1 1 240px; min-width: 0; color: #4b575e; }
 .cd-hb__msg strong { font-size: 16px; line-height: 22px; font-weight: 700; color: #272f36; }
 .cd-hb__msg b { color: #272f36; font-weight: 700; }
-.cd-hb > .mg-button { flex: none; }
+.cd-hb__action { display: flex; justify-content: flex-start; margin-top: 10px; }
 .cd-hb__close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #4b575e; cursor: pointer; }
 .cd-hb__close:hover { background: #f3f5f6; }
-@container (max-width: 640px) {
-  .cd-hb { flex-wrap: wrap; row-gap: 8px; }
-  .cd-hb__msg { flex-basis: calc(100% - 100px); }
-  .cd-hb > .mg-button { margin-left: 52px; }
 }
