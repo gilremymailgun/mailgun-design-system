@@ -406,9 +406,8 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
   /* "still" when the range is unchanged, "now" when the score crossed into a new one. */
   const range = <>{toneOf(sc.prev) === tone ? 'still' : 'now'} <span style={{ color: TONE[tone].fg }}>{RANGE_NAME[tone]}</span></>;
   const icon = dir === 'down' ? 'M2 5l5 5 3-3 6 6M12 13h4v-4' : 'M2 13l5-5 3 3 6-6M12 5h4v4';
-  /* Dropped and Requires attention -> See what needs attention; any other drop -> See what changed; any improvement -> See what helped.
-     An unchanged score doesn't get a banner. */
-  const cta = dir === 'down' ? (tone === 'bad' ? 'See what needs attention' : 'See what changed') : 'See what helped';
+  /* One CTA for every scenario, drops and improvements alike. */
+  const cta = 'See what changed';
   return (
     <div className="cd-hb-wrap">
       <section className="cd-hb" role="status" aria-label="Email health score alert">
