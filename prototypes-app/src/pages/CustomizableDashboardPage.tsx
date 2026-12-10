@@ -421,7 +421,7 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
           </strong>
           <span>{reason}</span>
           <div className="cd-hb__action">
-            <Button hierarchy="secondary" size="small" iconPosition="trailing" icon={<Icon name="navigate/point-right-gen2" />} onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
+            <Button hierarchy="secondary" size="small" iconPosition="trailing" icon={<Icon name="arrows/arrow-right-gen1" />} onClick={() => { window.location.hash = '#/email-health-score'; }}>{cta}</Button>
           </div>
         </div>
         <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
