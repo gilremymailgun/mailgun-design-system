@@ -230,4 +230,3 @@
 .cd-hb__action { display: flex; justify-content: flex-start; margin-top: 10px; }
 .cd-hb__close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #4b575e; cursor: pointer; }
 .cd-hb__close:hover { background: #f3f5f6; }
-}
