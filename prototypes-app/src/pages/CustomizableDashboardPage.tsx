@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
 import { Button } from '@ds/components/Button/Button';
-import { Icon } from '@ds/icons/Icon';
 import { Banner } from '@ds/components/Banner/Banner';
 import { Toast } from '@ds/components/Toast/Toast';
 import { COLS, MAX_H, MIN_H, MIN_W, bottomOf, compact, firstFit, moveItem, resizeItem } from './dashboard-grid';
@@ -422,7 +421,7 @@ const HealthAlertBanner = ({ onClose }: { onClose: () => void }) => {
           </strong>
           <span>{reason}</span>
           <div className="cd-hb__action">
-            <Button hierarchy="secondary" size="small" iconPosition="trailing" icon={<Icon name="arrows/arrow-right-gen1" />}>{cta}</Button>
+            <Button hierarchy="secondary" size="small" iconPosition="trailing" icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14.1608 8.565C14.4807 8.24512 14.4807 7.75463 14.1608 7.43475L10.962 4.23592C10.8059 4.12466 10.6154 4.07234 10.4244 4.08825C10.2334 4.10415 10.0542 4.18726 9.91863 4.3228C9.78309 4.45835 9.69998 4.63755 9.68407 4.82857C9.66817 5.0196 9.72049 5.21008 9.83175 5.36617L11.6551 7.20017H2.3998C2.18771 7.20017 1.9843 7.28442 1.83433 7.4344C1.68435 7.58437 1.6001 7.78778 1.6001 7.99988C1.6001 8.21197 1.68435 8.41538 1.83433 8.56535C1.9843 8.71533 2.18771 8.79958 2.3998 8.79958H11.6551L9.82109 10.6336C9.70983 10.7897 9.65751 10.9802 9.67341 11.1712C9.68932 11.3622 9.77243 11.5414 9.90797 11.6769C10.0435 11.8125 10.2227 11.8956 10.4137 11.9115C10.6048 11.9274 10.7952 11.8751 10.9513 11.7638L14.1502 8.565H14.1608Z" fill="currentColor" /></svg>}>{cta}</Button>
           </div>
         </div>
         <button type="button" className="cd-hb__close" onClick={onClose} aria-label="Dismiss alert">
