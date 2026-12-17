@@ -305,7 +305,7 @@ function mount(root) {
           ${S.menu ? `<div class="ev-menu" role="menu">${[['curated', 'Download curated list', fmt(a.curated) + ' low and medium-risk addresses. Recommended for sending.'], ['full', 'Download full address list', 'All ' + fmt(n) + ' addresses with their results.']].map(([k, t, d]) => `<div class="ev-mi${S.sub === k ? ' open' : ''}"><button role="menuitem" aria-haspopup="menu" aria-expanded="${S.sub === k}" data-action="sub" data-key="${k}"><span><span class="t">${t}</span><span class="d">${d}</span></span><span class="chev" aria-hidden="true">▸</span></button><div class="ev-sub" role="menu"><button role="menuitem" data-action="dl" data-key="${k}" data-fmt="csv">.CSV</button><button role="menuitem" data-action="dl" data-key="${k}" data-fmt="json">.JSON</button></div></div>`).join('')}</div>` : ''}
         </div></div>
       <div class="stack" aria-hidden="true">${sumBar}</div>
-      <div class="callout"><strong>${depth}% of your list is deliverable.</strong> ${fmt(a.highUnknown)} addresses are high risk or unknown. Leave them out to protect your sender reputation. <a href="#" data-action="dl-curated">Download curated list</a></div>
+      <div class="callout"><strong>${depth}% of your list is deliverable.</strong> ${fmt(a.highUnknown)} addresses are high risk or unknown and should be removed. <a href="#" data-action="dl-curated">Download curated list</a></div>
       <div class="donuts">${donutCard('summary')}${donutCard('risk')}${donutCard('engagement')}</div></div>
       <div class="vlink"><div class="grow"><strong>More lists to check?</strong> Validate them, and track every result, on the Validate page.</div><a class="btn btn-outline" href="#/validations">Go to Validate <span aria-hidden="true">→</span></a></div>`;
   }
