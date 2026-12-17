@@ -272,7 +272,7 @@ function mount(root) {
     return `<div class="res">
       <div class="res-head"><div><div class="res-name">${esc(R.name)}</div><div class="res-meta">${fmt(n)} addresses · Results expire in ${CFG.expiresDays} days${R.partial ? ' · First ' + fmt(n) + ' addresses only' : ''}</div></div>
         <div class="res-actions">
-          <div class="seg" role="group" aria-label="Show values as"><button data-action="mode-pct" aria-pressed="${S.mode === 'pct'}">Percent</button><button data-action="mode-count" aria-pressed="${S.mode === 'count'}">Count</button></div>
+          <label class="sw"><button type="button" class="sw-btn" id="sw-focus" role="switch" aria-checked="${S.mode === 'pct'}" data-action="mode-toggle" aria-label="Show as percent"><span class="sw-knob"></span></button><span class="sw-label">Percent</span></label>
           ${btn(ICON.plus + 'Validate another list', 'another', 'outline')}
           <button class="btn btn-primary" data-action="menu" id="dl-btn" aria-haspopup="menu" aria-expanded="${S.menu}">Download ▾</button>
           ${S.menu ? `<div class="ev-menu" role="menu"><button role="menuitem" data-action="dl-curated"><div class="t">Download curated list</div><div class="d">${fmt(a.curated)} low and medium-risk addresses. Recommended for sending.</div></button><button role="menuitem" data-action="dl-full"><div class="t">Download full address list</div><div class="d">All ${fmt(n)} addresses with their results.</div></button></div>` : ''}
@@ -424,8 +424,7 @@ function mount(root) {
     'validate-first'() { startValidate(S.file.emails.slice(0, remaining()), true); },
     another() { resetFlow(); render(); },
     menu() { S.menu = !S.menu; S.focus = S.menu ? null : 'dl-btn'; render(); },
-    'mode-pct'() { S.mode = 'pct'; render(); },
-    'mode-count'() { S.mode = 'count'; render(); },
+    'mode-toggle'() { S.mode = S.mode === 'pct' ? 'count' : 'pct'; S.focus = 'sw-focus'; render(); },
     'dl-curated'() { S.menu = false; download((S.results.name.replace(/\.[^.]+$/, '')) + '-curated.csv', toCSV(S.results.rows.filter((r) => r.risk === 'low' || r.risk === 'medium'))); render(); },
     'dl-full'() { S.menu = false; download((S.results.name.replace(/\.[^.]+$/, '')) + '-full.csv', toCSV(S.results.rows)); render(); },
     tip() { S.tip = !S.tip; render(); },
