@@ -30,6 +30,11 @@ const prototypes: PrototypeLink[] = [
     description: 'The page template with Get started selected in the navigation.',
   },
   {
+    href: '/email-validation',
+    title: 'Get started: validate your email list',
+    description: 'Onboarding step to validate a list or a single address, with plan validation limits and results.',
+  },
+  {
     href: '/email-health-score',
     title: 'Optimize: Email health score',
     description: 'Account score, domains to fix first, biggest movers, daily scores and a sortable domain table.',

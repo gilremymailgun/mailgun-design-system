@@ -1,3 +1,7 @@
+/* Mailgun prototype: "Validate your email list" guide step. Simulated in the browser; nothing is uploaded.
+   Mounted by EmailValidationPage.tsx via window.EmailValidation.mount(host). */
+(function () {
+'use strict';
 /* Mailgun onboarding prototype: "Validate your email list" step.
    Everything is simulated in the browser. No data leaves the page. */
 
@@ -132,15 +136,36 @@ function toCSV(rows) {
 if (typeof module !== 'undefined') module.exports = { CFG, evaluate, aggregate, pcts, parseCSV, sampleEmails, toCSV, splitCSVLine, hash };
 
 /* ---------- UI ---------- */
-if (typeof document !== 'undefined') (function () {
-  const $ = (s, r = document) => r.querySelector(s);
+
+function mount(root) {
+  const $ = (s, r = root) => r.querySelector(s);
   const store = { get() { try { return JSON.parse(sessionStorage.getItem('mg-proto') || 'null'); } catch (e) { return null; } }, set(v) { try { sessionStorage.setItem('mg-proto', JSON.stringify(v)); } catch (e) { /* ignore */ } } };
+
+
+  root.innerHTML = `<div class="ev">
+    <div class="guide-head"><div class="progress">
+      <div class="progress-row"><span>Guide completion</span><strong id="progress-text">6 / 7</strong></div>
+      <div class="track" aria-hidden="true"><div id="progress-fill" class="fill-green" style="width:86%"></div></div></div></div>
+    <div class="guide-body">
+      <nav class="steps" aria-label="Guide steps">
+        <div class="step-group">Send</div><p class="step-sub">Email API &amp; SMTP services to send, receive, and track emails</p><ul id="steps-send"></ul>
+        <div class="step-group">Optimize</div><p class="step-sub">Tools and services to improve your email deliverability</p><ul id="steps-opt"></ul>
+      </nav>
+      <section id="card" class="card" aria-labelledby="card-title"></section>
+    </div>
+    <button id="proto-toggle" class="proto-toggle" aria-expanded="false" aria-controls="proto">Prototype controls</button>
+    <aside id="proto" class="proto" hidden aria-label="Prototype controls"></aside>
+    <dialog id="modal" class="modal" aria-labelledby="modal-title">
+      <h2 id="modal-title">Upgrade plan</h2>
+      <p>Placeholder. In the product this would take the user to plan selection. The prototype stops here.</p>
+      <div class="row-end"><button class="btn btn-primary" data-action="close-modal">Close</button></div>
+    </dialog></div>`;
 
   const presets = { plenty: 3200, tight: 14000, short: 17800, full: 20000 };
   const presetLabels = { plenty: 'Plenty left', tight: 'Running low', short: 'Not enough', full: 'Limit reached' };
 
   const saved = store.get() || {};
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams((location.hash.split('?')[1] || location.search.slice(1)));
   const S = {
     used: presets[params.get('usage')] ?? saved.used ?? CFG.startUsed,
     completed: !!saved.completed,
@@ -182,7 +207,7 @@ if (typeof document !== 'undefined') (function () {
   }
   const billing = () => `<span class="bill">Billing period ends ${CFG.billingEnd}<button class="info" data-action="tip" aria-label="About your validation allotment" aria-expanded="${S.tip}"><i>i</i></button></span>`;
 
-  const tabs = () => `<div class="tabs" role="tablist" aria-label="Validation method">
+  const tabs = () => `<div class="ev-tabs" role="tablist" aria-label="Validation method">
     <button class="tab" role="tab" id="tab-list" aria-selected="${S.tab === 'list'}" data-action="tab-list" ${S.stage === 'processing' ? 'disabled' : ''}>Upload a list</button>
     <button class="tab" role="tab" id="tab-single" aria-selected="${S.tab === 'single'}" data-action="tab-single" ${S.stage === 'processing' ? 'disabled' : ''}>Single address</button></div>`;
 
@@ -249,7 +274,7 @@ if (typeof document !== 'undefined') (function () {
           <div class="seg" role="group" aria-label="Show values as"><button data-action="mode-pct" aria-pressed="${S.mode === 'pct'}">Percent</button><button data-action="mode-count" aria-pressed="${S.mode === 'count'}">Count</button></div>
           ${btn(ICON.plus + 'Validate another list', 'another', 'outline')}
           <button class="btn btn-primary" data-action="menu" id="dl-btn" aria-haspopup="menu" aria-expanded="${S.menu}">Download ▾</button>
-          ${S.menu ? `<div class="menu" role="menu"><button role="menuitem" data-action="dl-curated"><div class="t">Download curated list</div><div class="d">${fmt(a.curated)} low and medium-risk addresses. Recommended for sending.</div></button><button role="menuitem" data-action="dl-full"><div class="t">Download full address list</div><div class="d">All ${fmt(n)} addresses with their results.</div></button></div>` : ''}
+          ${S.menu ? `<div class="ev-menu" role="menu"><button role="menuitem" data-action="dl-curated"><div class="t">Download curated list</div><div class="d">${fmt(a.curated)} low and medium-risk addresses. Recommended for sending.</div></button><button role="menuitem" data-action="dl-full"><div class="t">Download full address list</div><div class="d">All ${fmt(n)} addresses with their results.</div></button></div>` : ''}
         </div></div>
       <div class="stack" aria-hidden="true">${sumBar}</div>
       <div class="callout"><strong>${depth}% of your list is deliverable.</strong> ${fmt(a.highUnknown)} addresses are high risk or unknown. Leave them out to protect your sender reputation. <a href="#" data-action="dl-curated">Download curated list</a></div>
@@ -325,7 +350,7 @@ if (typeof document !== 'undefined') (function () {
     stepsHTML();
     $('#card').innerHTML = cardHTML();
     protoHTML();
-    if (S.focus) { const el = document.getElementById(S.focus); if (el) el.focus({ preventScroll: false }); S.focus = null; }
+    if (S.focus) { const el = root.querySelector('#' + S.focus); if (el) el.focus({ preventScroll: false }); S.focus = null; }
   }
 
   /* ----- actions ----- */
@@ -414,30 +439,33 @@ if (typeof document !== 'undefined') (function () {
     reset() { S.used = CFG.startUsed; S.completed = false; S.tab = 'list'; S.single = { addr: '', result: null }; resetFlow(); S.strip = false; persist(); render(); },
   };
 
-  document.addEventListener('click', (e) => {
+  root.addEventListener('click', (e) => {
     const t = e.target.closest('[data-action]');
-    if (!t) { if (S.menu || S.tip) { const inside = e.target.closest('.menu,.tip'); if (!inside) { S.menu = false; S.tip = false; render(); } } return; }
+    if (!t) { if (S.menu || S.tip) { const inside = e.target.closest(".ev-menu,.tip"); if (!inside) { S.menu = false; S.tip = false; render(); } } return; }
     e.preventDefault();
     const fn = actions[t.dataset.action]; if (fn) fn(t);
   });
   $('#proto-toggle').addEventListener('click', () => { S.proto = !S.proto; protoHTML(); });
-  document.addEventListener('keydown', (e) => {
+  root.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (S.menu || S.tip) { S.menu = false; S.tip = false; render(); }
     else if (S.proto) { S.proto = false; protoHTML(); $('#proto-toggle').focus(); }
   });
-  document.addEventListener('change', (e) => { if (e.target.id === 'file' && e.target.files[0]) handleFile(e.target.files[0]); });
-  document.addEventListener('input', (e) => {
+  root.addEventListener('change', (e) => { if (e.target.id === 'file' && e.target.files[0]) handleFile(e.target.files[0]); });
+  root.addEventListener('input', (e) => {
     if (e.target.id === 'addr') { S.single.addr = e.target.value; const go = $('#single-go'); if (go) go.disabled = !e.target.value.trim(); }
   });
-  document.addEventListener('submit', (e) => {
+  root.addEventListener('submit', (e) => {
     if (e.target.dataset.form !== 'single') return; e.preventDefault();
     const a = (S.single.addr || '').trim(); if (!a || isFull()) return;
     S.single.result = evaluate(a); S.used = Math.min(CFG.limit, S.used + 1); S.completed = true; S.strip = true; persist(); S.focus = 'card-title'; render();
   });
-  ['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('over'); } }));
-  ['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) d.classList.remove('over'); }));
-  document.addEventListener('drop', (e) => { if (e.target.closest('[data-drop]')) { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) handleFile(f); } });
+  ['dragenter', 'dragover'].forEach((ev) => root.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('over'); } }));
+  ['dragleave', 'drop'].forEach((ev) => root.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) d.classList.remove('over'); }));
+  root.addEventListener('drop', (e) => { if (e.target.closest('[data-drop]')) { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) handleFile(f); } });
 
   render();
+}
+
+if (typeof window !== 'undefined') window.EmailValidation = { mount };
 })();
