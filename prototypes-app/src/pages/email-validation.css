@@ -93,7 +93,7 @@
 .ev .stack{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
 .ev .callout{background:#fff;border-radius:8px;padding:14px 16px}
 .ev .donuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
-.ev .dcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.ev .dcard{background:#fff;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px}
 .ev .dcard h3{margin:0;font-size:15px;font-weight:600}
 .ev .donut{position:relative;width:150px;height:150px;border-radius:50%;align-self:center}
 .ev .donut .hole{position:absolute;inset:22px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
