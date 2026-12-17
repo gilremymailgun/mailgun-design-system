@@ -170,11 +170,11 @@ function mount(root) {
   const params = new URLSearchParams((location.hash.split('?')[1] || location.search.slice(1)));
   const S = {
     used: presets[params.get('usage')] ?? saved.used ?? CFG.startUsed,
-    completed: !!saved.completed,
+    completed: false, // only becomes true once at least one address has been validated this visit
     tab: 'list', stage: 'idle', file: null, error: null, progress: 0, run: null, results: null,
     mode: 'pct', menu: false, tip: false, strip: false, single: { addr: '', result: null }, focus: null, proto: false,
   };
-  const persist = () => store.set({ used: S.used, completed: S.completed });
+  const persist = () => store.set({ used: S.used });
   const remaining = () => Math.max(0, CFG.limit - S.used);
   const isFull = () => remaining() <= 0;
 
@@ -408,7 +408,7 @@ function mount(root) {
   function finish() {
     const rows = S.run.rows.map(evaluate);
     S.used = Math.min(CFG.limit, S.used + rows.length);
-    S.completed = true; S.strip = true; persist();
+    if (rows.length > 0) { S.completed = true; S.strip = true; } persist();
     S.results = { name: S.file.name, rows, agg: aggregate(rows), usedNow: S.used, partial: S.run.partial };
     S.stage = 'results'; S.menu = false; S.focus = 'card-title'; render();
   }
