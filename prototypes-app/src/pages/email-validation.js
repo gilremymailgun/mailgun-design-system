@@ -272,7 +272,7 @@ function mount(root) {
     return `<div class="res">
       <div class="res-head"><div><div class="res-name">${esc(R.name)}</div><div class="res-meta">${fmt(n)} addresses · Results expire in ${CFG.expiresDays} days${R.partial ? ' · First ' + fmt(n) + ' addresses only' : ''}</div></div>
         <div class="res-actions">
-          <label class="sw"><button type="button" class="sw-btn" id="sw-focus" role="switch" aria-checked="${S.mode === 'pct'}" data-action="mode-toggle" aria-label="Show as percent"><span class="sw-knob"></span></button><span class="sw-label">Percent</span></label>
+          <div class="gs-toggle ev-sw"><button type="button" class="gs-switch" id="sw-focus" role="switch" aria-checked="${S.mode === 'pct'}" aria-labelledby="sw-label" data-action="mode-toggle"></button><label class="gs-toggle__label" id="sw-label" for="sw-focus">Percent</label></div>
           ${btn(ICON.plus + 'Validate another list', 'another', 'outline')}
           <button class="btn btn-primary" data-action="menu" id="dl-btn" aria-haspopup="menu" aria-expanded="${S.menu}">Download ▾</button>
           ${S.menu ? `<div class="ev-menu" role="menu"><button role="menuitem" data-action="dl-curated"><div class="t">Download curated list</div><div class="d">${fmt(a.curated)} low and medium-risk addresses. Recommended for sending.</div></button><button role="menuitem" data-action="dl-full"><div class="t">Download full address list</div><div class="d">All ${fmt(n)} addresses with their results.</div></button></div>` : ''}

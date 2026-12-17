@@ -153,9 +153,5 @@
 .ev .vlink{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;background:var(--blue-bg);color:var(--navy);border-radius:8px;padding:12px 16px;font-size:14px;line-height:20px}
 .ev .vlink .grow{flex:1 1 280px}
 .ev .vlink .btn{min-height:40px;background:#fff;text-decoration:none}
-.ev .sw{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;color:var(--ink)}
-.ev .sw-btn{position:relative;width:40px;height:24px;border:0;border-radius:12px;background:#8EA0B2;padding:0;cursor:pointer;transition:background .15s}
-.ev .sw-btn[aria-checked="true"]{background:var(--blue)}
-.ev .sw-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(27,39,51,.3);transition:transform .15s}
-.ev .sw-btn[aria-checked="true"] .sw-knob{transform:translateX(16px)}
-.ev .sw-label{user-select:none}
+.ev .ev-sw{justify-content:flex-start;gap:12px}
+.ev .ev-sw .gs-toggle__label{font-weight:400;cursor:pointer}
