@@ -155,5 +155,6 @@
 .ev .vlink .btn{min-height:40px;background:#fff;text-decoration:none}
 .ev .ev-sw{justify-content:flex-start;gap:12px}
 .ev .ev-sw .gs-toggle__label{font-weight:400;cursor:pointer}
-.ev .savenote{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.ev .savenote{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .ev .savenote p{margin:0}
+.ev .btn-sm{min-height:32px;padding:0 12px;font-size:14px;gap:6px;flex:none}

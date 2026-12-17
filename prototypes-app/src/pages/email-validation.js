@@ -314,7 +314,7 @@ function mount(root) {
       <div class="verdict ${tone}" role="status"><div class="ic" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '×'}</div><div><div><span class="rt">${label}</span><span class="chip">${r.risk} risk</span></div><div class="res-meta">${advice}</div></div></div>
       <div class="two"><div class="box"><h3>Address checks</h3><dl><dt>Disposable address</dt><dd>${yn(r.disposable)}</dd><dt>Role address</dt><dd>${yn(r.role)}</dd><dt>Reason</dt><dd>${esc(reason)}</dd></dl></div>
       <div class="box"><h3>Engagement</h3><dl><dt>Engaging</dt><dd>${yn(r.engaging)}</dd><dt>Behavior</dt><dd>${beh}</dd><dt>Bot</dt><dd>${yn(r.bot)}</dd></dl></div></div>
-      <div class="savenote"><p><strong>Please note:</strong> Single email address validation results will not be saved, we recommend saving the result to a local file.</p>${btn(ICON.copy + '<span id="copy-label">Copy JSON</span>', 'copy-json', 'outline')}</div>
+      <div class="savenote"><p class="grow"><strong>Please note:</strong> Single email address validation results will not be saved, we recommend saving the result to a local file.</p>${btn(ICON.copy + '<span id="copy-label">Copy JSON</span>', 'copy-json', 'outline btn-sm')}</div>
       <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#/validations">View Validations</a></div>`;
   }
 
