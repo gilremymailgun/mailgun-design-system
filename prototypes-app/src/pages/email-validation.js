@@ -314,8 +314,7 @@ function mount(root) {
       <div class="verdict ${tone}" role="status"><div class="ic" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '×'}</div><div><div><span class="rt">${label}</span><span class="chip">${r.risk} risk</span></div><div class="res-meta">${advice}</div></div></div>
       <div class="two"><div class="box"><h3>Address checks</h3><dl><dt>Disposable address</dt><dd>${yn(r.disposable)}</dd><dt>Role address</dt><dd>${yn(r.role)}</dd><dt>Reason</dt><dd>${esc(reason)}</dd></dl></div>
       <div class="box"><h3>Engagement</h3><dl><dt>Engaging</dt><dd>${yn(r.engaging)}</dd><dt>Behavior</dt><dd>${beh}</dd><dt>Bot</dt><dd>${yn(r.bot)}</dd></dl></div></div>
-      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#/validations">View Validations</a></div>
-      <div class="row-end">${btn('Validate another address', 'single-another', 'link')}</div>`;
+      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#/validations">View Validations</a></div>`;
   }
 
   function cardHTML() {
@@ -431,7 +430,6 @@ function mount(root) {
     upgrade() { $('#modal-title').textContent = 'Upgrade plan'; $('#modal-text').textContent = 'Placeholder. In the product this would take the user to plan selection. The prototype stops here.'; $('#modal').showModal(); },
     validations() { $('#modal-title').textContent = 'Validations page'; $('#modal-text').textContent = 'Placeholder. In the product this opens the Validations page with usage, billing period and past list results. The prototype stops here.'; $('#modal').showModal(); },
     'close-modal'() { $('#modal').close(); },
-    'single-another'() { S.single = { addr: '', result: null }; S.strip = false; S.focus = 'addr'; render(); },
     'copy-json'() {
       const r = S.single.result;
       const json = JSON.stringify({ address: r.email, is_disposable_address: r.disposable, is_role_address: r.role, reason: r.reason, result: r.result, risk: r.risk, engagement: { engaging: r.engaging, behavior: r.engagement, is_bot: r.bot } }, null, 2);
