@@ -12,6 +12,7 @@ declare global {
     EmailValidation?: {
       mount: (target: HTMLElement) => void;
     };
+    EmailValidationTemplateUrl?: string;
     EmailValidationBanner?: (type: BannerType, title: string, text: string) => string;
   }
 }
@@ -27,6 +28,7 @@ export const EmailValidationPage = () => {
     if (!host) return;
 
     let isMounted = true;
+    window.EmailValidationTemplateUrl = `${import.meta.env.BASE_URL}mailgun-validation-template.csv`;
     // The step is plain JS, so hand it the real design-system Banner as markup.
     window.EmailValidationBanner = (type, title, text) =>
       renderToStaticMarkup(<Banner type={type} title={title}>{text}</Banner>);

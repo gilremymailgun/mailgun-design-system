@@ -467,7 +467,12 @@ function mount(root) {
     'switch-single'() { S.tab = 'single'; S.focus = 'addr'; render(); },
     pick() { $('#file').click(); },
     sample: loadSample,
-    template() { download('mailgun-validation-template.csv', 'email\nname@example.com\n'); },
+    template() {
+      // Served from the prototype's public folder (a 104-address sample list for testing).
+      if (window.EmailValidationTemplateUrl) {
+        const a = document.createElement('a'); a.href = window.EmailValidationTemplateUrl; a.download = 'mailgun-validation-template.csv'; document.body.appendChild(a); a.click(); a.remove();
+      } else download('mailgun-validation-template.csv', 'email\nname@example.com\n');
+    },
     remove() { resetFlow(); render(); },
     validate() {
       const o = overage(S.used, S.file.emails.length);
