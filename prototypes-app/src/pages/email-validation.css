@@ -34,6 +34,10 @@
 .ev .btn-outline:hover{background:#F2F8FE}
 .ev .btn-link{background:transparent;color:var(--blue);padding:0 12px}
 .ev .btn-quiet{background:transparent;color:var(--muted);padding:0 8px;font-size:14px}
+.ev .btn-quiet:hover,.ev .btn-link:hover{background:var(--comp-button-color-tertiary-default-background-hover,#eef1f3)}
+.ev .btn-quiet:hover{color:var(--comp-button-color-tertiary-default-text-hover,#3d474f)}
+.ev .btn-quiet:active,.ev .btn-link:active{background:var(--comp-button-color-tertiary-default-background-active,#e1e6e9)}
+.ev .btn-quiet:active{color:var(--comp-button-color-tertiary-default-text-active,#272f36)}
 .ev .btn:disabled{background:#C9D6E6;color:var(--muted);border-color:transparent;cursor:not-allowed}
 .ev .row-end{display:flex;gap:16px;justify-content:flex-start;align-items:center;flex-wrap:wrap}
 .ev .row-start{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
