@@ -194,7 +194,7 @@ function mount(root) {
     used: presets[params.get('usage')] ?? saved.used ?? CFG.startUsed,
     completed: false, // only becomes true once at least one address has been validated this visit
     tab: 'list', stage: 'idle', file: null, error: null, progress: 0, run: null, results: null,
-    preset: null, mode: 'pct', menu: false, tip: false, strip: false, single: { addr: '', result: null }, focus: null, proto: false,
+    preset: null, mode: 'pct', menu: false, sub: null, tip: false, strip: false, single: { addr: '', result: null }, focus: null, proto: false,
   };
   const persist = () => store.set({ used: S.used });
   const remaining = () => Math.max(0, CFG.limit - S.used);
@@ -302,7 +302,7 @@ function mount(root) {
           <div class="ev-sw"><button type="button" class="ev-switch" id="sw-focus" role="switch" aria-checked="${S.mode === 'pct'}" aria-labelledby="sw-label" data-action="mode-toggle"></button><label class="ev-sw__label" id="sw-label" for="sw-focus">Percent</label></div>
           ${btn(ICON.plus + 'Validate another list', 'another', 'outline')}
           <button class="btn btn-primary" data-action="menu" id="dl-btn" aria-haspopup="menu" aria-expanded="${S.menu}">Download ▾</button>
-          ${S.menu ? `<div class="ev-menu" role="menu"><button role="menuitem" data-action="dl-curated"><div class="t">Download curated list</div><div class="d">${fmt(a.curated)} low and medium-risk addresses. Recommended for sending.</div></button><button role="menuitem" data-action="dl-full"><div class="t">Download full address list</div><div class="d">All ${fmt(n)} addresses with their results.</div></button></div>` : ''}
+          ${S.menu ? `<div class="ev-menu" role="menu">${[['curated', 'Download curated list', fmt(a.curated) + ' low and medium-risk addresses. Recommended for sending.'], ['full', 'Download full address list', 'All ' + fmt(n) + ' addresses with their results.']].map(([k, t, d]) => `<div class="ev-mi${S.sub === k ? ' open' : ''}"><button role="menuitem" aria-haspopup="menu" aria-expanded="${S.sub === k}" data-action="sub" data-key="${k}"><span><span class="t">${t}</span><span class="d">${d}</span></span><span class="chev" aria-hidden="true">▸</span></button><div class="ev-sub" role="menu"><button role="menuitem" data-action="dl" data-key="${k}" data-fmt="csv">.CSV</button><button role="menuitem" data-action="dl" data-key="${k}" data-fmt="json">.JSON</button></div></div>`).join('')}</div>` : ''}
         </div></div>
       <div class="stack" aria-hidden="true">${sumBar}</div>
       <div class="callout"><strong>${depth}% of your list is deliverable.</strong> ${fmt(a.highUnknown)} addresses are high risk or unknown. Leave them out to protect your sender reputation. <a href="#" data-action="dl-curated">Download curated list</a></div>
@@ -402,6 +402,12 @@ function mount(root) {
   }
 
   /* ----- actions ----- */
+  function exportList(kind, fmtKey) {
+    const R = S.results; const base = R.name.replace(/\.[^.]+$/, '') + (kind === 'curated' ? '-curated' : '-full');
+    const rows = kind === 'curated' ? R.rows.filter((r) => r.risk === 'low' || r.risk === 'medium') : R.rows;
+    if (fmtKey === 'json') download(base + '.json', JSON.stringify(rows.map((r) => ({ email: r.email, result: r.result, risk: r.risk, engagement: r.engagement })), null, 2) + '\n');
+    else download(base + '.csv', toCSV(rows));
+  }
   function download(name, text) {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -487,10 +493,11 @@ function mount(root) {
     'close-confirm'() { $('#confirm').close(); },
     'validate-first'() { startValidate(S.file.emails.slice(0, remaining()), true); },
     another() { resetFlow(); render(); },
-    menu() { S.menu = !S.menu; S.focus = S.menu ? null : 'dl-btn'; render(); },
+    menu() { S.sub = null; S.menu = !S.menu; S.focus = S.menu ? null : 'dl-btn'; render(); },
     'mode-toggle'() { S.mode = S.mode === 'pct' ? 'count' : 'pct'; S.focus = 'sw-focus'; render(); },
-    'dl-curated'() { S.menu = false; download((S.results.name.replace(/\.[^.]+$/, '')) + '-curated.csv', toCSV(S.results.rows.filter((r) => r.risk === 'low' || r.risk === 'medium'))); render(); },
-    'dl-full'() { S.menu = false; download((S.results.name.replace(/\.[^.]+$/, '')) + '-full.csv', toCSV(S.results.rows)); render(); },
+    'dl-curated'() { S.menu = false; S.sub = null; exportList('curated', 'csv'); render(); },
+    sub(el) { S.sub = S.sub === el.dataset.key ? null : el.dataset.key; render(); },
+    dl(el) { const k = el.dataset.key, f = el.dataset.fmt; S.menu = false; S.sub = null; exportList(k, f); render(); },
     tip() { S.tip = !S.tip; render(); },
     upgrade() { $('#modal-title').textContent = 'Upgrade plan'; $('#modal-text').textContent = 'Placeholder. In the product this would take the user to plan selection. The prototype stops here.'; $('#modal').showModal(); },
     validations() { $('#modal-title').textContent = 'Validate page'; $('#modal-text').textContent = 'Placeholder. In the product this opens the Validate page, where users see usage, billing period and past list results and can validate more lists. The prototype stops here.'; $('#modal').showModal(); },

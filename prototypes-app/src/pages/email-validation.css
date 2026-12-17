@@ -103,6 +103,13 @@
 .ev .ev-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:12px 14px;cursor:pointer}
 .ev .ev-menu button:hover{background:var(--bg)}
 .ev .ev-menu .t{font-size:14px;font-weight:600;color:var(--ink)}
+.ev .ev-mi{position:relative}
+.ev .ev-menu .ev-mi>button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ev .ev-menu .ev-mi>button .t,.ev .ev-menu .ev-mi>button .d{display:block}
+.ev .ev-menu .chev{color:var(--muted);font-size:12px}
+.ev .ev-mi:hover>button,.ev .ev-mi.open>button{background:var(--bg)}
+.ev .ev-sub{display:none;position:absolute;right:calc(100% + 4px);top:0;min-width:120px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(27,39,51,.14);padding:6px}
+.ev .ev-mi:hover .ev-sub,.ev .ev-mi:focus-within .ev-sub,.ev .ev-mi.open .ev-sub{display:block}
 .ev .ev-menu .d{font-size:13px;line-height:18px;color:var(--muted)}
 .ev .foot-usage{font-size:14px;color:var(--muted)}
 
