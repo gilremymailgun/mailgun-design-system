@@ -321,9 +321,9 @@ function mount(root) {
 
   function cardHTML() {
     const showStrip = S.strip && ((S.tab === 'list' && S.stage === 'results') || (S.tab === 'single' && S.single.result));
-    const promo = (S.tab === 'list' && S.stage === 'idle' && !isFull()) ? '<p class="promo">Customers who use email validation see <strong>+65% average open rate</strong> and <strong>2× average click-through rate</strong>.</p>' : '';
+    const promo = '<p class="promo">Customers who use email validation see <strong>+65% average open rate</strong> and <strong>2× average click-through rate</strong>.</p>';
     return `${showStrip ? stripHTML() : ''}
-      <div class="gs-panel__header"><div class="gs-panel__titles"><h2 class="gs-panel__title" id="card-title" tabindex="-1">Validate your email list</h2><p class="gs-panel__desc">Find invalid and high-risk addresses before you send. A cleaner list means fewer bounces, better delivery rates, and a healthier sender reputation.</p></div></div>
+      <div class="gs-panel__header"><div class="gs-panel__titles"><h2 class="gs-panel__title" id="card-title" tabindex="-1">Validate your email list</h2><p class="gs-panel__desc">Remove invalid and high-risk addresses before you send, so fewer emails bounce.</p></div></div>
       ${promo}${tabs()}
       <div role="tabpanel" aria-labelledby="tab-${S.tab}" style="display:flex;flex-direction:column;gap:20px">${S.tab === 'list' ? listBody() : singleBody()}</div>
       <input class="hidden-input" id="file" type="file" accept=".csv,.gz,.gzip,text/csv,application/gzip" tabindex="-1" aria-hidden="true">`;
