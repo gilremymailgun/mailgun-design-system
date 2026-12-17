@@ -4,7 +4,7 @@ const goTo = (path: string) => {
   window.location.hash = path;
 };
 
-// Placeholder for the Validate section of the left nav. Intentionally empty for now.
+// Placeholder for the Validate page (usage, past lists, validate more lists) of the left nav. Intentionally empty for now.
 export const ValidationsPage = () => (
   <Page
     navigationProps={{
@@ -13,7 +13,7 @@ export const ValidationsPage = () => (
         if (id !== 'validate') goTo('/');
       },
     }}
-    pageHeaderProps={{ title: 'Validations' }}
+    pageHeaderProps={{ title: 'Validate' }}
   />
 );
 
