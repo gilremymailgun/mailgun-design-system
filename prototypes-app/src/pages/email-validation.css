@@ -153,8 +153,6 @@
 .ev .vlink{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;background:var(--blue-bg);color:var(--navy);border-radius:8px;padding:12px 16px;font-size:14px;line-height:20px}
 .ev .vlink .grow{flex:1 1 280px}
 .ev .vlink .btn{min-height:40px;background:#fff;text-decoration:none}
-.ev .ev-sw{justify-content:flex-start;gap:12px}
-.ev .ev-sw .gs-toggle__label{font-weight:400;cursor:pointer}
 .ev .savenote{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .ev .savenote p{margin:0}
 .ev .btn-sm{min-height:32px;padding:0 12px;font-size:14px;gap:6px;flex:none}
@@ -168,3 +166,11 @@
 .ev .ov-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .ev .ov-table tfoot td{font-weight:700;border-bottom:0}
 .ev .modal p{margin:0}
+/* Switch: design system "Switch" (Figma MJRC Design System, node 3178:30522). 32x16 handle container, 8px gap to label. */
+.ev .ev-sw{display:inline-flex;align-items:center;gap:8px}
+.ev .ev-switch{position:relative;flex:none;width:32px;height:16px;padding:0;border:0;background:transparent;cursor:pointer}
+.ev .ev-switch::before{content:'';position:absolute;left:0;right:0;top:2px;height:12px;border-radius:6px;background:#9aa5ad;transition:background-color .15s}
+.ev .ev-switch::after{content:'';position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,2,.2);transition:transform .15s}
+.ev .ev-switch[aria-checked="true"]::before{background:var(--button-color-primary-default-background-initial,#1454a8)}
+.ev .ev-switch[aria-checked="true"]::after{transform:translateX(16px)}
+.ev .ev-sw__label{font-size:14px;line-height:22px;letter-spacing:-0.14px;color:#272f36;font-weight:400;cursor:pointer}
