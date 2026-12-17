@@ -349,9 +349,10 @@ function mount(root) {
     const yn = (b) => (b ? 'Yes' : 'No');
     return `<form class="field" data-form="single" novalidate><label for="addr">Check a single address</label><div class="field-row"><input class="input" id="addr" type="email" autocomplete="off" value="${esc(S.single.addr)}"><button class="btn btn-primary" id="single-go">Validate</button></div></form>
       ${verdict(tone, label, r.risk, advice)}
-      <div class="two"><div class="box"><h3>Address checks</h3><dl><dt>Disposable address</dt><dd>${yn(r.disposable)}</dd><dt>Role address</dt><dd>${yn(r.role)}</dd><dt>Reason</dt><dd>${esc(reason)}</dd></dl></div>
+      <div class="rcard"><div class="two"><div class="box"><h3>Address checks</h3><dl><dt>Disposable address</dt><dd>${yn(r.disposable)}</dd><dt>Role address</dt><dd>${yn(r.role)}</dd><dt>Reason</dt><dd>${esc(reason)}</dd></dl></div>
       <div class="box"><h3>Engagement</h3><dl><dt>Engaging</dt><dd>${yn(r.engaging)}</dd><dt>Behavior</dt><dd>${beh}</dd><dt>Bot</dt><dd>${yn(r.bot)}</dd></dl></div></div>
-      <div class="savenote"><p class="grow"><strong>Please note:</strong> Single email address validation results will not be saved, we recommend saving the result to a local file.</p>${btn(ICON.copy + '<span id="copy-label">Copy JSON</span>', 'copy-json', 'outline btn-sm')}</div>
+      <hr class="rsep">
+      <div class="savenote"><p class="grow"><strong>Please note:</strong> Single email address validation results will not be saved, we recommend saving the result to a local file.</p>${btn(ICON.copy + '<span id="copy-label">Copy JSON</span>', 'copy-json', 'outline btn-sm')}</div></div>
       <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results, or validate more lists.</div><a class="btn btn-outline" href="#/validations">Go to Validate</a></div>`;
   }
 

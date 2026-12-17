@@ -118,10 +118,6 @@
 .ev .verdict.ok{background:var(--green-bg)} .ev .verdict.ok .ic{background:var(--green)} .ev .verdict.ok .rt,.ev .verdict.ok .chip{color:var(--green-ink)}
 .ev .verdict.warn{background:var(--amber-bg)} .ev .verdict.warn .ic{background:#8A5A00} .ev .verdict.warn .rt,.ev .verdict.warn .chip{color:var(--amber-ink)}
 .ev .verdict.bad{background:var(--red-bg)} .ev .verdict.bad .ic{background:#8C2342} .ev .verdict.bad .rt,.ev .verdict.bad .chip{color:var(--red-ink)}
-.ev .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.ev .box{border:1px solid var(--line);border-radius:10px;padding:16px}
-.ev .box h3{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.ev .box dl{margin:0;display:grid;grid-template-columns:1fr auto;row-gap:10px;column-gap:12px;font-size:14px;line-height:20px}
 .ev .box dt{color:var(--ink2)} .ev .box dd{margin:0;font-weight:600;text-align:right}
 .ev .note{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border-radius:8px;padding:12px 14px;font-size:14px;line-height:20px;color:var(--ink2)}
 
@@ -176,3 +172,12 @@
 .ev .ev-sw__label{font-size:14px;line-height:22px;letter-spacing:-0.14px;color:#272f36;font-weight:400;cursor:pointer}
 .ev .proto .ph{font-weight:600;color:var(--ink);margin:0 0 6px}
 .ev .proto{max-height:calc(100vh - 100px);overflow:auto;width:340px}
+/* Single address results card (Figma Onboarding 10231:32787) */
+.ev .rcard{border:1px solid #e5e5e5;border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:16px;background:#fff}
+.ev .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ev .box h3{margin:0 0 8px;font-size:16px;line-height:24px;font-weight:500;color:var(--gs-text,#272f36)}
+.ev .box dl{margin:0;display:grid;grid-template-columns:1fr auto;row-gap:8px;column-gap:12px;font-size:14px;line-height:20px}
+.ev .box dt{color:var(--gs-text,#272f36)}
+.ev .box dd{margin:0;text-align:right;font-weight:400}
+.ev .rsep{border:0;border-top:1px solid #e5e5e5;margin:0}
+.ev .rcard .savenote{align-items:center}
