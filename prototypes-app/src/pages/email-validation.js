@@ -262,7 +262,7 @@ function mount(root) {
     const n = S.file.emails.length; const rem = remaining();
     const o = overage(S.used, n);
     if (o.units === 0) {
-      const msg = `Validating this file will use ${fmt(n)} of your ${fmt(rem)} remaining validations.`;
+      const msg = `Validating this file will use ${fmt(n)} of the ${fmt(rem)} remaining validations included in your plan.`;
       return `${usageBlock({ msg, fileN: n })}${fileRow()}<div class="row-end">${btn(`Validate ${fmt(n)} addresses`, 'validate')}</div>`;
     }
     const covered = o.inPlan > 0
@@ -326,7 +326,7 @@ function mount(root) {
     const o1 = overage(S.used, 1);
     const head = o1.units
       ? `<div class="banner amber" role="alert"><div class="grow"><strong>You’ve used all ${fmt(CFG.limit)} validations in your plan</strong><div class="drop-sub">Validating this address will incur an overage, billed at ${rateText(o1)} (about ${money(o1.cost)}). Billing period ends ${CFG.billingEnd}.</div></div>${btn('Upgrade plan', 'upgrade', 'outline')}</div>`
-      : usageBlock({ msg: `Validating this address will use 1 of your ${fmt(remaining())} remaining validations.`, fileN: 1 });
+      : usageBlock({ msg: `Validating this address will use 1 of the ${fmt(remaining())} remaining validations included in your plan.`, fileN: 1 });
     return `${head}
       <form class="field" data-form="single" novalidate><label for="addr">Check a single address</label><div class="field-row"><input class="input" id="addr" type="email" autocomplete="off" placeholder="e.g. “email@example.com”" value="${esc(S.single.addr)}"><button class="btn btn-primary" id="single-go" ${S.single.addr.trim() ? '' : 'disabled'}>Validate</button></div></form>`;
   }
