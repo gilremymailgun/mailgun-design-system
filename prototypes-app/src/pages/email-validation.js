@@ -177,7 +177,7 @@ function mount(root) {
     <dialog id="confirm" class="modal" aria-labelledby="confirm-title">
       <h2 id="confirm-title">This will incur overage charges</h2>
       <div id="confirm-body"></div>
-      <div class="row-end" style="margin-top:20px"><button class="btn btn-link" data-action="close-confirm">Cancel</button><button class="btn btn-primary" id="confirm-go" data-action="confirm-overage">Validate</button></div>
+      <div class="row-end" style="margin-top:20px"><button class="btn btn-primary" id="confirm-go" data-action="confirm-overage">Validate</button><button class="btn btn-link" data-action="close-confirm">Cancel</button></div>
     </dialog>
     <dialog id="modal" class="modal" aria-labelledby="modal-title">
       <h2 id="modal-title">Upgrade plan</h2>
