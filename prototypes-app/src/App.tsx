@@ -4,6 +4,7 @@ import { SignupTransition } from './pages/SignupTransition';
 import { GetStartedGuide } from './pages/GetStartedGuide';
 import { GetStartedPage } from './pages/GetStartedPage';
 import { EmailValidationPage } from './pages/EmailValidationPage';
+import { ValidationsPage } from './pages/ValidationsPage';
 import { Dashboard } from './pages/Dashboard';
 import { EmailHealthScorePage } from './pages/EmailHealthScorePage';
 import { AlertsPage } from './pages/alerts/AlertsPage';
@@ -35,6 +36,8 @@ export const App = () => {
       return <GetStartedGuide />;
     case '/get-started':
       return <GetStartedPage />;
+    case '/validations':
+      return <ValidationsPage />;
     case '/email-validation':
       return <EmailValidationPage />;
     case '/customizable-dashboard':

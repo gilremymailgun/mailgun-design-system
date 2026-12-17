@@ -280,7 +280,7 @@ function mount(root) {
       <div class="stack" aria-hidden="true">${sumBar}</div>
       <div class="callout"><strong>${depth}% of your list is deliverable.</strong> ${fmt(a.highUnknown)} addresses are high risk or unknown. Leave them out to protect your sender reputation. <a href="#" data-action="dl-curated">Download curated list</a></div>
       <div class="donuts">${donutCard('summary')}${donutCard('risk')}${donutCard('engagement')}</div></div>
-      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#" data-action="validations">View Validations</a></div>`;
+      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#/validations">View Validations</a></div>`;
   }
 
   function listBody() {
@@ -314,7 +314,7 @@ function mount(root) {
       <div class="verdict ${tone}" role="status"><div class="ic" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '×'}</div><div><div><span class="rt">${label}</span><span class="chip">${r.risk} risk</span></div><div class="res-meta">${advice}</div></div></div>
       <div class="two"><div class="box"><h3>Address checks</h3><dl><dt>Disposable address</dt><dd>${yn(r.disposable)}</dd><dt>Role address</dt><dd>${yn(r.role)}</dd><dt>Reason</dt><dd>${esc(reason)}</dd></dl></div>
       <div class="box"><h3>Engagement</h3><dl><dt>Engaging</dt><dd>${yn(r.engaging)}</dd><dt>Behavior</dt><dd>${beh}</dd><dt>Bot</dt><dd>${yn(r.bot)}</dd></dl></div></div>
-      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#" data-action="validations">View Validations</a></div>
+      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#/validations">View Validations</a></div>
       <div class="row-end">${btn('Validate another address', 'single-another', 'link')}</div>`;
   }
 

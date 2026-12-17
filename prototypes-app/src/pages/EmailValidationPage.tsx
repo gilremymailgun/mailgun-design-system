@@ -50,7 +50,12 @@ export const EmailValidationPage = () => {
 
   return (
     <Page
-      navigationProps={{ defaultActive: 'get-started' }}
+      navigationProps={{
+        defaultActive: 'get-started',
+        onActiveChange: (id) => {
+          if (id === 'validate') window.location.hash = '/validations';
+        },
+      }}
       pageHeaderProps={{ title: '', className: 'get-started-page-header' }}
     >
       <div ref={hostRef} />
