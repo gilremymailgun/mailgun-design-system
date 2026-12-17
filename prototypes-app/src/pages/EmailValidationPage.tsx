@@ -41,7 +41,7 @@ export const EmailValidationPage = () => {
     window.EmailValidationTemplateUrl = `${import.meta.env.BASE_URL}mailgun-validation-template.csv`;
     // The step is plain JS, so hand it the real design-system Banner as markup.
     window.EmailValidationBanner = (type, title, text) => {
-      const html = renderToStaticMarkup(<Banner type={type} title={title}>{text}</Banner>);
+      const html = renderToStaticMarkup(<Banner type={type} title={title}><span dangerouslySetInnerHTML={{ __html: text }} /></Banner>);
       const icon = STATUS_ICONS[type];
       // Swap the default icon for the supplied status icon.
       return icon

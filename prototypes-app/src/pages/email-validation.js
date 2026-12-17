@@ -242,9 +242,19 @@ function mount(root) {
 
   const limitNotice = () => `<div class="banner amber" role="alert"><div class="grow"><strong>You’ve used all ${fmt(CFG.limit)} validations in your plan</strong><div class="drop-sub">You can keep validating. Additional validations are billed as overages, starting at $${CFG.tiers[0].per100.toFixed(2)} per 100. Billing period ends ${CFG.billingEnd}.</div></div>${btn('Upgrade plan', 'upgrade', 'outline')}</div>`;
 
+  function errorBanner(title, html) {
+    if (window.EmailValidationBanner) return window.EmailValidationBanner('error', title, html);
+    return `<div class="verdict bad" role="alert"><div><span class="rt">${esc(title)}</span><div class="res-meta">${html}</div></div></div>`;
+  }
   function dropzone(err) {
-    if (err) return `<div class="drop err" data-drop>${ICON.err}<div class="drop-text"><div class="drop-title">${esc(S.file ? S.file.name : 'File')}</div><div class="drop-err">${esc(err.msg)}</div><div class="drop-sub">${esc(err.fix).replace('start from our template', '<a href="#" data-action="template">start from our template</a>')}</div></div>
-      ${err.switchSingle ? btn('Check a single address', 'switch-single', 'outline') : ''}${btn('Choose another file', 'pick', err.switchSingle ? 'primary' : 'primary')}</div>`;
+    const idle = dropzoneIdle();
+    if (!err) return idle;
+    const fix = esc(err.fix)
+      .replace('start from our template', '<a href="#" data-action="template">start from our template</a>')
+      .replace('Check these one at a time', '<a href="#" data-action="switch-single">Check these one at a time</a>');
+    return `<div class="stack">${errorBanner(err.msg, fix)}${idle}</div>`;
+  }
+  function dropzoneIdle() {
     return `<div class="drop" data-drop>${ICON.up}<div class="drop-text"><div class="drop-title">Drag and drop a .csv or .gzip file here</div><div class="drop-sub">Needs an “email” column and at least ${CFG.minRows} addresses · <a href="#" data-action="template">Template</a></div></div>${btn('Choose a file', 'pick')}</div>`;
   }
 
@@ -335,7 +345,7 @@ function mount(root) {
   function verdict(tone, label, risk, advice) {
     const riskLabel = risk.charAt(0).toUpperCase() + risk.slice(1) + ' risk';
     const type = tone === 'ok' ? 'success' : tone === 'warn' ? 'warning' : 'error';
-    if (window.EmailValidationBanner) return window.EmailValidationBanner(type, label + ' · ' + riskLabel, advice);
+    if (window.EmailValidationBanner) return window.EmailValidationBanner(type, label + ' · ' + riskLabel, esc(advice));
     return `<div class="verdict ${tone}" role="status"><div><span class="rt">${label}</span><span class="chip">${riskLabel}</span><div class="res-meta">${advice}</div></div></div>`;
   }
 

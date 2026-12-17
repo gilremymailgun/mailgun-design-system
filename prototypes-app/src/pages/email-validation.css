@@ -202,3 +202,5 @@
 .ev .mg-banner__title{font-weight:600;margin-right:6px}
 .ev .mg-banner__icon{padding:0;width:16px;height:16px;box-sizing:border-box}
 .ev .mg-banner__icon svg{width:16px;height:16px;display:block}
+.ev .stack{display:flex;flex-direction:column;gap:16px}
+.ev .mg-banner a{color:inherit;text-decoration:underline}
