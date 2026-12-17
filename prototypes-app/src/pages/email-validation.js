@@ -374,11 +374,18 @@ function mount(root) {
   }
 
   function protoHTML() {
-    const chips = Object.keys(presets).map((k) => `<button class="chip-btn" data-action="preset" data-k="${k}" aria-pressed="${S.used === presets[k]}">${presetLabels[k]}</button>`).join('');
+    const chip = (label, action, data = '', pressed = '') => `<button class="chip-btn" data-action="${action}" ${data}${pressed ? ` aria-pressed="${pressed}"` : ''}>${label}</button>`;
+    const plan = Object.keys(presets).map((k) => chip(presetLabels[k], 'preset', `data-k="${k}"`, String(S.used === presets[k]))).join('');
+    const over = Math.max(0, S.used - CFG.limit);
+    const usage = `${fmt(S.used)} of ${fmt(CFG.limit)} used${over ? `, ${fmt(over)} in overage (${money(overage(CFG.limit, over).cost)})` : ''}`;
+    const errs = [['Wrong file type', 'type'], ['No email column', 'col'], ['Too few rows', 'rows']].map(([l, k]) => chip(l, 'try-error', `data-k="${k}"`)).join('');
+    const singles = [['Deliverable', 'alex.1@example.com'], ['Role address', 'info@example.com'], ['Undeliverable', 'a@exmaple.com'], ['Do not send', 'x@mailinator.com']].map(([l, a]) => chip(l, 'try-single', `data-addr="${a}"`)).join('');
     $('#proto').innerHTML = `<h2>Prototype controls</h2>
-      <div><p>Plan usage (${fmt(S.used)} of ${fmt(CFG.limit)} used)</p><div class="chips">${chips}</div></div>
-      <div class="chips">${btn('Load sample file (4,210)', 'sample', 'outline', 'style="min-height:36px;padding:0 12px;font-size:13px"')}${btn('Reset prototype', 'reset', 'link', 'style="min-height:36px;font-size:13px"')}</div>
-      <p>All results are simulated in your browser. Percentages and counts come from the file you load. Nothing is uploaded.</p>`;
+      <div><p class="ph">Plan usage: ${usage}</p><div class="chips">${plan}</div></div>
+      <div><p class="ph">Upload a list</p><div class="chips">${chip('Load sample file (4,210)', 'sample')}${errs}</div></div>
+      <div><p class="ph">Single address</p><div class="chips">${singles}</div></div>
+      <div class="chips">${btn('Reset prototype', 'reset', 'link', 'style="min-height:36px;padding:0;font-size:13px"')}</div>
+      <p>All results are simulated in your browser. Nothing is uploaded.</p>`;
     $('#proto').hidden = !S.proto;
     $('#proto-toggle').setAttribute('aria-expanded', String(S.proto));
   }
@@ -444,6 +451,10 @@ function mount(root) {
     S.stage = 'results'; S.menu = false; S.focus = 'card-title'; render();
   }
 
+  function runSingle(a) {
+    S.single.addr = a; S.single.result = evaluate(a); S.used = S.used + 1; S.completed = true; S.strip = true; persist(); S.focus = 'card-title'; render();
+  }
+
   function resetFlow() { S.stage = 'idle'; S.file = null; S.error = null; S.results = null; S.run = null; S.menu = false; S.tip = false; S.strip = false; S.focus = 'card-title'; }
 
   const actions = {
@@ -481,6 +492,12 @@ function mount(root) {
       const done = () => { const l = $('#copy-label'); if (l) l.textContent = 'Copied'; };
       if (navigator.clipboard) navigator.clipboard.writeText(json).then(done, done); else done();
     },
+    'try-error'(el) {
+      const f = { type: ['x'], col: ['name\nsam'], rows: ['email\na@example.com\nb@example.com\nc@example.com'] }[el.dataset.k];
+      const name = { type: 'notes.txt', col: 'contacts.csv', rows: 'small.csv' }[el.dataset.k];
+      resetFlow(); S.tab = 'list'; handleFile(new File(f, name));
+    },
+    'try-single'(el) { resetFlow(); S.tab = 'single'; S.single = { addr: '', result: null }; runSingle(el.dataset.addr); },
     preset(el) { S.used = presets[el.dataset.k]; persist(); if (S.stage === 'results') resetFlow(); render(); },
     reset() { S.used = CFG.startUsed; S.completed = false; S.tab = 'list'; S.single = { addr: '', result: null }; resetFlow(); S.strip = false; persist(); render(); },
   };
@@ -504,7 +521,7 @@ function mount(root) {
   root.addEventListener('submit', (e) => {
     if (e.target.dataset.form !== 'single') return; e.preventDefault();
     const a = (S.single.addr || '').trim(); if (!a) return;
-    S.single.result = evaluate(a); S.used = S.used + 1; S.completed = true; S.strip = true; persist(); S.focus = 'card-title'; render();
+    runSingle(a);
   });
   ['dragenter', 'dragover'].forEach((ev) => root.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('over'); } }));
   ['dragleave', 'drop'].forEach((ev) => root.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) d.classList.remove('over'); }));

@@ -174,3 +174,5 @@
 .ev .ev-switch[aria-checked="true"]::before{background:var(--button-color-primary-default-background-initial,#1454a8)}
 .ev .ev-switch[aria-checked="true"]::after{transform:translateX(16px)}
 .ev .ev-sw__label{font-size:14px;line-height:22px;letter-spacing:-0.14px;color:#272f36;font-weight:400;cursor:pointer}
+.ev .proto .ph{font-weight:600;color:var(--ink);margin:0 0 6px}
+.ev .proto{max-height:calc(100vh - 100px);overflow:auto;width:340px}
