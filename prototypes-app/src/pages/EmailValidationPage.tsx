@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { Page } from '@ds/patterns/Page/Page';
+import { Banner } from '@ds/components/Banner/Banner';
+import type { BannerType } from '@ds/components/Banner/Banner';
+import '@ds/components/Banner/Banner.css';
 import './get-started.css';
 import './email-validation.css';
 
@@ -8,6 +12,7 @@ declare global {
     EmailValidation?: {
       mount: (target: HTMLElement) => void;
     };
+    EmailValidationBanner?: (type: BannerType, title: string, text: string) => string;
   }
 }
 
@@ -22,6 +27,9 @@ export const EmailValidationPage = () => {
     if (!host) return;
 
     let isMounted = true;
+    // The step is plain JS, so hand it the real design-system Banner as markup.
+    window.EmailValidationBanner = (type, title, text) =>
+      renderToStaticMarkup(<Banner type={type} title={title}>{text}</Banner>);
     const script = document.createElement('script');
     script.src = new URL('./email-validation.js', import.meta.url).href;
     script.onload = () => {

@@ -302,6 +302,14 @@ function mount(root) {
       <form class="field" data-form="single" novalidate><label for="addr">Check a single address</label><div class="field-row"><input class="input" id="addr" type="email" autocomplete="off" placeholder="e.g. “email@example.com”" value="${esc(S.single.addr)}"><button class="btn btn-primary" id="single-go" ${S.single.addr.trim() ? '' : 'disabled'}>Validate</button></div></form>`;
   }
 
+  /* Uses the design system Banner (rendered by EmailValidationPage) when available. */
+  function verdict(tone, label, risk, advice) {
+    const riskLabel = risk.charAt(0).toUpperCase() + risk.slice(1) + ' risk';
+    const type = tone === 'ok' ? 'success' : tone === 'warn' ? 'warning' : 'error';
+    if (window.EmailValidationBanner) return window.EmailValidationBanner(type, label + ' · ' + riskLabel, advice);
+    return `<div class="verdict ${tone}" role="status"><div><span class="rt">${label}</span><span class="chip">${riskLabel}</span><div class="res-meta">${advice}</div></div></div>`;
+  }
+
   function singleResult(r) {
     const tone = r.result === 'deliverable' ? (r.risk === 'low' ? 'ok' : 'warn') : 'bad';
     const label = { deliverable: 'Deliverable', undeliverable: 'Undeliverable', do_not_send: 'Do not send', catch_all: 'Catch-all', unknown: 'Unknown' }[r.result];
@@ -311,7 +319,7 @@ function mount(root) {
     const beh = { highly_engaged: 'Highly engaged', engaged: 'Engaged', bot: 'Bot', complainer: 'Complainer', disengaged: 'Disengaged', no_data: 'No data' }[r.engagement];
     const yn = (b) => (b ? 'Yes' : 'No');
     return `<form class="field" data-form="single" novalidate><label for="addr">Check a single address</label><div class="field-row"><input class="input" id="addr" type="email" autocomplete="off" value="${esc(S.single.addr)}"><button class="btn btn-primary" id="single-go">Validate</button></div></form>
-      <div class="verdict ${tone}" role="status"><div class="ic" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '×'}</div><div><div><span class="rt">${label}</span><span class="chip">${r.risk} risk</span></div><div class="res-meta">${advice}</div></div></div>
+      ${verdict(tone, label, r.risk, advice)}
       <div class="two"><div class="box"><h3>Address checks</h3><dl><dt>Disposable address</dt><dd>${yn(r.disposable)}</dd><dt>Role address</dt><dd>${yn(r.role)}</dd><dt>Reason</dt><dd>${esc(reason)}</dd></dl></div>
       <div class="box"><h3>Engagement</h3><dl><dt>Engaging</dt><dd>${yn(r.engaging)}</dd><dt>Behavior</dt><dd>${beh}</dd><dt>Bot</dt><dd>${yn(r.bot)}</dd></dl></div></div>
       <div class="savenote"><p class="grow"><strong>Please note:</strong> Single email address validation results will not be saved, we recommend saving the result to a local file.</p>${btn(ICON.copy + '<span id="copy-label">Copy JSON</span>', 'copy-json', 'outline btn-sm')}</div>
