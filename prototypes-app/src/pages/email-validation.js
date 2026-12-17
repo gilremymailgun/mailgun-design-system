@@ -252,7 +252,7 @@ function mount(root) {
     const fix = esc(err.fix)
       .replace('start from our template', '<a href="#" data-action="template">start from our template</a>')
       .replace('Check these one at a time', '<a href="#" data-action="switch-single">Check these one at a time</a>');
-    return `<div class="stack">${errorBanner(err.msg, fix)}${idle}</div>`;
+    return `<div class="ev-stack">${errorBanner(err.msg, fix)}${idle}</div>`;
   }
   function dropzoneIdle() {
     return `<div class="drop" data-drop>${ICON.up}<div class="drop-text"><div class="drop-title">Drag and drop a .csv or .gzip file here</div><div class="drop-sub">Needs an “email” column and at least ${CFG.minRows} addresses · <a href="#" data-action="template">Template</a></div></div>${btn('Choose a file', 'pick')}</div>`;
