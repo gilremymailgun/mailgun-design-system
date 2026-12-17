@@ -6,8 +6,10 @@
    Everything is simulated in the browser. No data leaves the page. */
 
 const CFG = {
-  limit: 20000,        // plan validations per billing period [CONFIRM per plan]
-  startUsed: 3200,
+  limit: 5000,         // validations included in the plan per billing period (Starter) [CONFIRM]
+  startUsed: 500,
+  // Overage rates beyond the included validations: price per 100 validations, by tier [CONFIRM]
+  tiers: [{ size: 45000, per100: 0.80 }, { size: 50000, per100: 0.50 }, { size: 150000, per100: 0.35 }, { size: 250000, per100: 0.25 }],
   minRows: 100,
   maxMB: 25,           // [CONFIRM]
   billingEnd: '01/01/27',
@@ -86,6 +88,21 @@ function aggregate(rows) {
   return out;
 }
 
+/* Overage: validations past the included amount are billed per 100 in tiers. */
+function overage(usedBefore, n) {
+  const o0 = Math.max(0, usedBefore - CFG.limit);
+  const o1 = Math.max(0, usedBefore + n - CFG.limit);
+  const lines = []; let start = 0; let cost = 0;
+  CFG.tiers.forEach((t, i) => {
+    const end = i === CFG.tiers.length - 1 ? Infinity : start + t.size;
+    const units = Math.max(0, Math.min(o1, end) - Math.max(o0, start));
+    if (units > 0) { const c = units / 100 * t.per100; lines.push({ units, per100: t.per100, cost: c }); cost += c; }
+    start += t.size;
+  });
+  return { units: o1 - o0, inPlan: n - (o1 - o0), cost, lines };
+}
+const money = (c) => '$' + c.toFixed(2);
+
 function splitCSVLine(line) {
   const cells = []; let cur = ''; let q = false;
   for (let i = 0; i < line.length; i++) {
@@ -133,7 +150,7 @@ function toCSV(rows) {
   return 'email,result,risk,engagement\n' + rows.map((r) => [r.email, r.result, r.risk, r.engagement].map((v) => (/[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v)).join(',')).join('\n') + '\n';
 }
 
-if (typeof module !== 'undefined') module.exports = { CFG, evaluate, aggregate, pcts, parseCSV, sampleEmails, toCSV, splitCSVLine, hash };
+if (typeof module !== 'undefined') module.exports = { overage, CFG, evaluate, aggregate, pcts, parseCSV, sampleEmails, toCSV, splitCSVLine, hash };
 
 /* ---------- UI ---------- */
 
@@ -157,14 +174,19 @@ function mount(root) {
     </div>
     <button id="proto-toggle" class="proto-toggle" aria-expanded="false" aria-controls="proto">Prototype controls</button>
     <aside id="proto" class="proto" hidden aria-label="Prototype controls"></aside>
+    <dialog id="confirm" class="modal" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">This will incur overage charges</h2>
+      <div id="confirm-body"></div>
+      <div class="row-end" style="margin-top:20px"><button class="btn btn-link" data-action="close-confirm">Cancel</button><button class="btn btn-primary" id="confirm-go" data-action="confirm-overage">Validate</button></div>
+    </dialog>
     <dialog id="modal" class="modal" aria-labelledby="modal-title">
       <h2 id="modal-title">Upgrade plan</h2>
       <p id="modal-text">Placeholder. In the product this would take the user to plan selection. The prototype stops here.</p>
       <div class="row-end"><button class="btn btn-primary" data-action="close-modal">Close</button></div>
     </dialog>`;
 
-  const presets = { plenty: 3200, tight: 14000, short: 17800, full: 20000 };
-  const presetLabels = { plenty: 'Plenty left', tight: 'Running low', short: 'Not enough', full: 'Limit reached' };
+  const presets = { plenty: 500, tight: 3500, full: 5000, over: 7200 };
+  const presetLabels = { plenty: 'Plenty left', tight: 'File exceeds plan', full: 'Limit reached', over: 'Already in overage' };
 
   const saved = store.get() || {};
   const params = new URLSearchParams((location.hash.split('?')[1] || location.search.slice(1)));
@@ -177,6 +199,7 @@ function mount(root) {
   const persist = () => store.set({ used: S.used });
   const remaining = () => Math.max(0, CFG.limit - S.used);
   const isFull = () => remaining() <= 0;
+  const rateText = (o) => (o.lines.length === 1 ? `$${o.lines[0].per100.toFixed(2)} per 100` : 'tiered rates');
 
   /* ----- icons ----- */
   const ICON = {
@@ -192,17 +215,17 @@ function mount(root) {
   /* ----- view pieces ----- */
   const btn = (label, action, kind = 'primary', extra = '') => `<button class="btn btn-${kind}" data-action="${action}" ${extra}>${label}</button>`;
 
-  function usageBlock({ msg, fileN = 0 }) {
+  function usageBlock({ msg, fileN = 0, warn = false }) {
     const used = Math.min(100, (S.used / CFG.limit) * 100);
     const rem = remaining();
     const fileW = Math.min(fileN, rem) / CFG.limit * 100;
     const after = rem - fileN;
-    const color = fileN > rem ? '#E5546B' : (after < CFG.limit * 0.15 && fileN > 1 ? '#F0B429' : '#BFD9FA');
+    const color = fileN > rem ? '#F0B429' : (after < CFG.limit * 0.15 && fileN > 1 ? '#F0B429' : '#BFD9FA');
     const top = msg
-      ? `<div class="usage-msg" role="status">${msg}</div>`
+      ? `<div class="usage-msg" role="${warn ? 'alert' : 'status'}">${msg}</div>`
       : `<div class="usage-top"><strong>${fmt(rem)} validations left</strong>${billing()}</div>`;
     const alt = `${fmt(S.used)} of ${fmt(CFG.limit)} validations used${fileN ? `, this will use ${fmt(fileN)}` : ''}`;
-    return `<div class="usage">${top}
+    return `<div class="usage${warn ? ' warn' : ''}">${top}
       <div class="bar" role="img" aria-label="${alt}"><div class="used" style="width:${used}%"></div>${fileW ? `<div class="file" style="width:${Math.max(fileW, 0.6)}%;background:${color}"></div>` : ''}</div>
       ${msg ? billing() : ''}
       ${S.tip ? `<div class="tip" role="tooltip">Allotment is for this billing period ending on ${CFG.billingEnd} for both US/EU regions.</div>` : ''}</div>`;
@@ -214,8 +237,7 @@ function mount(root) {
     <button class="tab" role="tab" id="tab-single" aria-selected="${S.tab === 'single'}" data-action="tab-single" ${S.stage === 'processing' ? 'disabled' : ''}>Single address</button></div>`;
 
 
-  const limitBlock = (kind) => `<div class="banner red" role="alert"><div class="grow"><strong>You’ve reached your ${fmt(CFG.limit)} validation limit</strong><div class="drop-sub">Upgrade your plan to keep validating this billing period. Billing period ends ${CFG.billingEnd}.</div></div>${btn('Upgrade plan', 'upgrade')}</div>
-    ${kind === 'list' ? '<div class="drop off">Uploads are paused until you add validations</div>' : `<div class="field-row"><input class="input" disabled aria-label="Email address" placeholder="name@example.com"><button class="btn" disabled>Validate</button></div>`}`;
+  const limitNotice = () => `<div class="banner amber" role="alert"><div class="grow"><strong>You’ve used all ${fmt(CFG.limit)} validations in your plan</strong><div class="drop-sub">You can keep validating. Additional validations are billed as overages, starting at $${CFG.tiers[0].per100.toFixed(2)} per 100. Billing period ends ${CFG.billingEnd}.</div></div>${btn('Upgrade plan', 'upgrade', 'outline')}</div>`;
 
   function dropzone(err) {
     if (err) return `<div class="drop err" data-drop>${ICON.err}<div class="drop-text"><div class="drop-title">${esc(S.file ? S.file.name : 'File')}</div><div class="drop-err">${esc(err.msg)}</div><div class="drop-sub">${esc(err.fix)}</div></div>
@@ -228,22 +250,24 @@ function mount(root) {
   }
 
   function listIdle() {
-    if (isFull()) return limitBlock('list');
-    return dropzone(null);
+    return (isFull() ? limitNotice() : '') + dropzone(null);
   }
   function listError() {
-    if (isFull()) return limitBlock('list');
-    return dropzone(S.error);
+    return (isFull() ? limitNotice() : '') + dropzone(S.error);
   }
   function listSelected() {
     const n = S.file.emails.length; const rem = remaining();
-    if (isFull()) return limitBlock('list');
-    const fits = n <= rem;
-    const msg = fits ? `Validating this file will use ${fmt(n)} of your ${fmt(rem)} remaining validations.`
-      : `This file has ${fmt(n)} addresses, but you only have ${fmt(rem)} validations left this billing period.`;
-    const actions = fits ? `<div class="row-end">${btn(`Validate ${fmt(n)} addresses`, 'validate')}</div>`
-      : `<div class="row-start">${btn('Upgrade plan', 'upgrade')}${btn(`Validate first ${fmt(rem)} addresses`, 'validate-first', 'outline')}${btn('Choose a different file', 'pick', 'link')}</div>`;
-    return `${usageBlock({ msg, fileN: n })}${fileRow()}${actions}`;
+    const o = overage(S.used, n);
+    if (o.units === 0) {
+      const msg = `Validating this file will use ${fmt(n)} of your ${fmt(rem)} remaining validations.`;
+      return `${usageBlock({ msg, fileN: n })}${fileRow()}<div class="row-end">${btn(`Validate ${fmt(n)} addresses`, 'validate')}</div>`;
+    }
+    const covered = o.inPlan > 0
+      ? `${fmt(o.inPlan)} of its ${fmt(n)} addresses fit in your plan. The other ${fmt(o.units)} will be billed as overages at ${rateText(o)}, an estimated <strong>${money(o.cost)}</strong>.`
+      : `All ${fmt(n)} addresses will be billed as overages at ${rateText(o)}, an estimated <strong>${money(o.cost)}</strong>.`;
+    const msg = `<strong>Validating this file will incur overages.</strong> ${covered}`;
+    const only = o.inPlan > 0 ? btn(`Validate only ${fmt(o.inPlan)} included`, 'validate-first', 'outline') : '';
+    return `${usageBlock({ msg, fileN: n, warn: true })}${fileRow()}<div class="row-start">${btn(`Validate ${fmt(n)} addresses`, 'validate')}${only}${btn('Upgrade plan', 'upgrade', 'link')}</div>`;
   }
   function listProcessing() {
     const n = S.run.rows.length; const p = Math.round(S.progress * 100);
@@ -296,9 +320,11 @@ function mount(root) {
   function singleBody() {
     const r = S.single.result;
     if (r) return singleResult(r);
-    if (isFull()) return limitBlock('single');
-    const msg = `Validating this address will use 1 of your ${fmt(remaining())} remaining validations.`;
-    return `${usageBlock({ msg, fileN: 1 })}
+    const o1 = overage(S.used, 1);
+    const msg = o1.units
+      ? `<strong>Validating this address will incur an overage.</strong> Your plan’s ${fmt(CFG.limit)} validations are used, so it’s billed at ${rateText(o1)} (about ${money(o1.cost)}).`
+      : `Validating this address will use 1 of your ${fmt(remaining())} remaining validations.`;
+    return `${isFull() ? limitNotice() : ''}${usageBlock({ msg, fileN: 1, warn: !!o1.units })}
       <form class="field" data-form="single" novalidate><label for="addr">Check a single address</label><div class="field-row"><input class="input" id="addr" type="email" autocomplete="off" placeholder="e.g. “email@example.com”" value="${esc(S.single.addr)}"><button class="btn btn-primary" id="single-go" ${S.single.addr.trim() ? '' : 'disabled'}>Validate</button></div></form>`;
   }
 
@@ -412,7 +438,7 @@ function mount(root) {
 
   function finish() {
     const rows = S.run.rows.map(evaluate);
-    S.used = Math.min(CFG.limit, S.used + rows.length);
+    S.used = S.used + rows.length;
     if (rows.length > 0) { S.completed = true; S.strip = true; } persist();
     S.results = { name: S.file.name, rows, agg: aggregate(rows), usedNow: S.used, partial: S.run.partial };
     S.stage = 'results'; S.menu = false; S.focus = 'card-title'; render();
@@ -428,7 +454,17 @@ function mount(root) {
     sample: loadSample,
     template() { download('mailgun-validation-template.csv', 'email\nname@example.com\n'); },
     remove() { resetFlow(); render(); },
-    validate() { startValidate(S.file.emails, false); },
+    validate() {
+      const o = overage(S.used, S.file.emails.length);
+      if (o.units === 0) { startValidate(S.file.emails, false); return; }
+      const rows = o.lines.map((l) => `<tr><td>${fmt(l.units)} validations</td><td>$${l.per100.toFixed(2)} per 100</td><td>${money(l.cost)}</td></tr>`).join('');
+      $('#confirm-body').innerHTML = `<p>${o.inPlan > 0 ? `${fmt(o.inPlan)} of the ${fmt(S.file.emails.length)} addresses are covered by your plan. ` : ''}The other ${fmt(o.units)} are billed as overages.</p>
+        <table class="ov-table"><tbody>${rows}</tbody><tfoot><tr><td colspan="2">Estimated overage charge</td><td>${money(o.cost)}</td></tr></tfoot></table>`;
+      $('#confirm-go').textContent = `Validate and incur ${money(o.cost)}`;
+      $('#confirm').showModal();
+    },
+    'confirm-overage'() { $('#confirm').close(); startValidate(S.file.emails, false); },
+    'close-confirm'() { $('#confirm').close(); },
     'validate-first'() { startValidate(S.file.emails.slice(0, remaining()), true); },
     another() { resetFlow(); render(); },
     menu() { S.menu = !S.menu; S.focus = S.menu ? null : 'dl-btn'; render(); },
@@ -467,8 +503,8 @@ function mount(root) {
   });
   root.addEventListener('submit', (e) => {
     if (e.target.dataset.form !== 'single') return; e.preventDefault();
-    const a = (S.single.addr || '').trim(); if (!a || isFull()) return;
-    S.single.result = evaluate(a); S.used = Math.min(CFG.limit, S.used + 1); S.completed = true; S.strip = true; persist(); S.focus = 'card-title'; render();
+    const a = (S.single.addr || '').trim(); if (!a) return;
+    S.single.result = evaluate(a); S.used = S.used + 1; S.completed = true; S.strip = true; persist(); S.focus = 'card-title'; render();
   });
   ['dragenter', 'dragover'].forEach((ev) => root.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('over'); } }));
   ['dragleave', 'drop'].forEach((ev) => root.addEventListener(ev, (e) => { const d = e.target.closest('[data-drop]'); if (d) d.classList.remove('over'); }));

@@ -159,3 +159,12 @@
 .ev .savenote p{margin:0}
 .ev .btn-sm{min-height:32px;padding:0 12px;font-size:14px;gap:6px;flex:none}
 .ev .mg-banner{margin:0}
+.ev .banner.amber{background:var(--amber-bg);border:1px solid #E8C873}
+.ev .banner.amber strong{color:var(--amber-ink)}
+.ev .usage.warn{background:var(--amber-bg);border:1px solid #E8C873;border-radius:8px;padding:14px 16px}
+.ev .usage.warn .bar{background:#fff}
+.ev .ov-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.ev .ov-table td{padding:8px 0;border-bottom:1px solid var(--line2)}
+.ev .ov-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ev .ov-table tfoot td{font-weight:700;border-bottom:0}
+.ev .modal p{margin:0}
