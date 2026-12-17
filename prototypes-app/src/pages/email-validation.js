@@ -159,7 +159,7 @@ function mount(root) {
     <aside id="proto" class="proto" hidden aria-label="Prototype controls"></aside>
     <dialog id="modal" class="modal" aria-labelledby="modal-title">
       <h2 id="modal-title">Upgrade plan</h2>
-      <p>Placeholder. In the product this would take the user to plan selection. The prototype stops here.</p>
+      <p id="modal-text">Placeholder. In the product this would take the user to plan selection. The prototype stops here.</p>
       <div class="row-end"><button class="btn btn-primary" data-action="close-modal">Close</button></div>
     </dialog>`;
 
@@ -280,7 +280,7 @@ function mount(root) {
       <div class="stack" aria-hidden="true">${sumBar}</div>
       <div class="callout"><strong>${depth}% of your list is deliverable.</strong> ${fmt(a.highUnknown)} addresses are high risk or unknown. Leave them out to protect your sender reputation. <a href="#" data-action="dl-curated">Download curated list</a></div>
       <div class="donuts">${donutCard('summary')}${donutCard('risk')}${donutCard('engagement')}</div></div>
-      <div class="foot-usage">${fmt(R.usedNow)} validations used · ${fmt(rem)} left · Billing period ends ${CFG.billingEnd}</div>`;
+      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#" data-action="validations">View Validations</a></div>`;
   }
 
   function listBody() {
@@ -314,8 +314,8 @@ function mount(root) {
       <div class="verdict ${tone}" role="status"><div class="ic" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '×'}</div><div><div><span class="rt">${label}</span><span class="chip">${r.risk} risk</span></div><div class="res-meta">${advice}</div></div></div>
       <div class="two"><div class="box"><h3>Address checks</h3><dl><dt>Disposable address</dt><dd>${yn(r.disposable)}</dd><dt>Role address</dt><dd>${yn(r.role)}</dd><dt>Reason</dt><dd>${esc(reason)}</dd></dl></div>
       <div class="box"><h3>Engagement</h3><dl><dt>Engaging</dt><dd>${yn(r.engaging)}</dd><dt>Behavior</dt><dd>${beh}</dd><dt>Bot</dt><dd>${yn(r.bot)}</dd></dl></div></div>
-      <div class="note"><div class="grow"><strong>Results aren’t saved.</strong> Copy the JSON to keep this result.</div>${btn(ICON.copy + '<span id="copy-label">Copy JSON</span>', 'copy-json', 'outline')}</div>
-      <div class="row-end" style="justify-content:space-between"><span class="foot-usage">1 validation used · ${fmt(remaining())} left · Billing period ends ${CFG.billingEnd}</span>${btn('Validate another address', 'single-another', 'link')}</div>`;
+      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results on the Validations page.</div><a class="btn btn-outline" href="#" data-action="validations">View Validations</a></div>
+      <div class="row-end">${btn('Validate another address', 'single-another', 'link')}</div>`;
   }
 
   function cardHTML() {
@@ -429,7 +429,8 @@ function mount(root) {
     'dl-curated'() { S.menu = false; download((S.results.name.replace(/\.[^.]+$/, '')) + '-curated.csv', toCSV(S.results.rows.filter((r) => r.risk === 'low' || r.risk === 'medium'))); render(); },
     'dl-full'() { S.menu = false; download((S.results.name.replace(/\.[^.]+$/, '')) + '-full.csv', toCSV(S.results.rows)); render(); },
     tip() { S.tip = !S.tip; render(); },
-    upgrade() { $('#modal').showModal(); },
+    upgrade() { $('#modal-title').textContent = 'Upgrade plan'; $('#modal-text').textContent = 'Placeholder. In the product this would take the user to plan selection. The prototype stops here.'; $('#modal').showModal(); },
+    validations() { $('#modal-title').textContent = 'Validations page'; $('#modal-text').textContent = 'Placeholder. In the product this opens the Validations page with usage, billing period and past list results. The prototype stops here.'; $('#modal').showModal(); },
     'close-modal'() { $('#modal').close(); },
     'single-another'() { S.single = { addr: '', result: null }; S.strip = false; S.focus = 'addr'; render(); },
     'copy-json'() {

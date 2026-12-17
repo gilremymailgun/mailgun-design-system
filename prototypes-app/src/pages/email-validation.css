@@ -150,3 +150,6 @@
 .ev .gs-panel{gap:24px}
 .ev .promo{margin:0;background:var(--blue-bg);color:var(--navy);border-radius:8px;padding:12px 16px}
 .ev .promo strong{color:var(--navy);font-weight:700}
+.ev .vlink{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;background:var(--blue-bg);color:var(--navy);border-radius:8px;padding:12px 16px;font-size:14px;line-height:20px}
+.ev .vlink .grow{flex:1 1 280px}
+.ev .vlink .btn{min-height:40px;background:#fff;text-decoration:none}
