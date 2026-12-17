@@ -213,7 +213,6 @@ function mount(root) {
     <button class="tab" role="tab" id="tab-list" aria-selected="${S.tab === 'list'}" data-action="tab-list" ${S.stage === 'processing' ? 'disabled' : ''}>Upload a list</button>
     <button class="tab" role="tab" id="tab-single" aria-selected="${S.tab === 'single'}" data-action="tab-single" ${S.stage === 'processing' ? 'disabled' : ''}>Single address</button></div>`;
 
-  const stripHTML = () => S.strip ? `<div class="banner green" role="status">${ICON.check}<span><strong>Guide step complete.</strong> Guide completion is now 8 / 8.</span></div>` : '';
 
   const limitBlock = (kind) => `<div class="banner red" role="alert"><div class="grow"><strong>You’ve reached your ${fmt(CFG.limit)} validation limit</strong><div class="drop-sub">Upgrade your plan to keep validating this billing period. Billing period ends ${CFG.billingEnd}.</div></div>${btn('Upgrade plan', 'upgrade')}</div>
     ${kind === 'list' ? '<div class="drop off">Uploads are paused until you add validations</div>' : `<div class="field-row"><input class="input" disabled aria-label="Email address" placeholder="name@example.com"><button class="btn" disabled>Validate</button></div>`}`;
@@ -320,10 +319,8 @@ function mount(root) {
   }
 
   function cardHTML() {
-    const showStrip = S.strip && ((S.tab === 'list' && S.stage === 'results') || (S.tab === 'single' && S.single.result));
     const promo = '<p class="promo">Customers who use email validation see <strong>+65% average open rate</strong> and <strong>2× average click-through rate</strong>.</p>';
-    return `${showStrip ? stripHTML() : ''}
-      <div class="gs-panel__header"><div class="gs-panel__titles"><h2 class="gs-panel__title" id="card-title" tabindex="-1">Validate your email list</h2><p class="gs-panel__desc">Remove invalid and high-risk addresses before you send, so fewer emails bounce.</p></div></div>
+    return `      <div class="gs-panel__header"><div class="gs-panel__titles"><h2 class="gs-panel__title" id="card-title" tabindex="-1">Validate your email list</h2><p class="gs-panel__desc">Remove invalid and high-risk addresses before you send, so fewer emails bounce.</p></div></div>
       ${promo}${tabs()}
       <div role="tabpanel" aria-labelledby="tab-${S.tab}" style="display:flex;flex-direction:column;gap:20px">${S.tab === 'list' ? listBody() : singleBody()}</div>
       <input class="hidden-input" id="file" type="file" accept=".csv,.gz,.gzip,text/csv,application/gzip" tabindex="-1" aria-hidden="true">`;
