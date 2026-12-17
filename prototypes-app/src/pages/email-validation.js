@@ -266,7 +266,7 @@ function mount(root) {
       return `${usageBlock({ msg, fileN: n })}${fileRow()}<div class="row-end">${btn(`Validate ${fmt(n)} addresses`, 'validate')}</div>`;
     }
     const covered = o.inPlan > 0
-      ? `${fmt(o.inPlan)} of its ${fmt(n)} addresses fit in your plan. The other ${fmt(o.units)} will be billed as overages at ${rateText(o)}, an estimated <strong>${money(o.cost)}</strong>.`
+      ? `${fmt(o.inPlan)} of its ${fmt(n)} addresses are included in your plan. The other ${fmt(o.units)} will be billed as overages at ${rateText(o)}, an estimated <strong>${money(o.cost)}</strong>.`
       : `All ${fmt(n)} addresses will be billed as overages at ${rateText(o)}, an estimated <strong>${money(o.cost)}</strong>.`;
     const msg = `<strong>Validating this file will incur overages.</strong> ${covered}`;
     const only = o.inPlan > 0 ? btn(`Validate first ${fmt(o.inPlan)} addresses`, 'validate-first', 'outline') : '';
