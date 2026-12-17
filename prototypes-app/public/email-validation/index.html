@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get started guide · Mailgun (prototype)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wordmark" aria-label="Mailgun">mailgun</div>
+  <div class="topbar-right">
+    <span class="pill" title="Region">US</span>
+    <button class="icon-btn" aria-label="Help">?</button>
+    <button class="avatar" aria-label="Account menu">GR</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side" aria-label="Main navigation">
+    <nav>
+      <a class="side-link active" href="#" aria-current="page">Get started</a>
+      <div class="side-group">Send</div>
+      <a class="side-link" href="#">Sending</a>
+      <a class="side-link" href="#">Logs</a>
+      <a class="side-link" href="#">Webhooks</a>
+      <div class="side-group">Optimize</div>
+      <a class="side-link" href="#">Email health</a>
+      <a class="side-link" href="#">Inbox placement</a>
+      <a class="side-link" href="#">Validations</a>
+      <div class="side-group">Account</div>
+      <a class="side-link" href="#">Settings</a>
+      <a class="side-link" href="#">Billing</a>
+    </nav>
+    <p class="side-note">Navigation is placeholder. Only the Get started page is built.</p>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <div class="guide-head">
+      <div>
+        <h1>Get started guide</h1>
+        <p class="sub">Welcome to Mailgun! Let’s get some of the basics set up.</p>
+      </div>
+      <div class="progress">
+        <div class="progress-row"><span>Guide completion</span><strong id="progress-text">6 / 7</strong></div>
+        <div class="track" aria-hidden="true"><div id="progress-fill" class="fill-green" style="width:86%"></div></div>
+      </div>
+    </div>
+
+    <div class="guide-body">
+      <nav class="steps" aria-label="Guide steps">
+        <div class="step-group">Send</div>
+        <p class="step-sub">Email API &amp; SMTP services to send, receive, and track emails</p>
+        <ul id="steps-send"></ul>
+        <div class="step-group">Optimize</div>
+        <p class="step-sub">Tools and services to improve your email deliverability</p>
+        <ul id="steps-opt"></ul>
+      </nav>
+
+      <section id="card" class="card" aria-labelledby="card-title"></section>
+    </div>
+  </main>
+</div>
+
+<button id="proto-toggle" class="proto-toggle" aria-expanded="false" aria-controls="proto">Prototype controls</button>
+<aside id="proto" class="proto" hidden aria-label="Prototype controls"></aside>
+
+<dialog id="modal" class="modal" aria-labelledby="modal-title">
+  <h2 id="modal-title">Upgrade plan</h2>
+  <p>Placeholder. In the product this would take the user to plan selection. The prototype stops here.</p>
+  <div class="row-end"><button class="btn btn-primary" data-action="close-modal">Close</button></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
