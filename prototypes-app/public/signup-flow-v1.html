@@ -862,6 +862,12 @@ function showPanel(n){
   document.querySelector('.page').style.display = (n === 2 || n === 3 || n === 4) ? 'none' : 'flex';
   document.querySelector('.page').classList.toggle('full-width', n === 5 || n === 6);
   window.scrollTo(0,0);
+
+  // Put focus straight into the password field so users can start typing
+  // immediately; the placeholder stays visible until they do.
+  if(n === 2){
+    document.getElementById('new-password').focus();
+  }
 }
 
 // Shows the pulsing-logo transition screen with a loading message, then swaps to
@@ -956,7 +962,10 @@ function computePasswordRules(value){
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=~`\[\];'/\\]/.test(value);
   const classesMet = [hasLower, hasUpper, hasNumber, hasSpecial].filter(Boolean).length;
   const threeOfFour = classesMet >= 3;
-  const noRepeat = !/(.)\1\1/.test(value);
+  // Require at least 2 characters before this can read as satisfied — an
+  // empty or 1-character value can't actually violate "no more than 2
+  // identical characters in a row", so it shouldn't show as met by default.
+  const noRepeat = value.length >= 2 && !/(.)\1\1/.test(value);
   return {
     hasLength, hasLower, hasUpper, hasNumber, hasSpecial, threeOfFour, noRepeat,
     overall: hasLength && threeOfFour && noRepeat
@@ -1071,7 +1080,7 @@ const genericPlans = [
   {
     key:"basic", name:"Basic", badgeClass:"badge-accent", tagline:"Starting at", price:15,
     included:"10,000 emails/mo included", cta:"Get started", ctaStyle:"outline",
-    trial:false, immediate:true, sliderMatch:[],
+    trial:false, immediate:true, sliderMatch:[1],
     features:[
       "1 sending domain","2 API keys","5 inbound routes","1 day of log retention"
     ],
@@ -1137,9 +1146,8 @@ function renderPlanCards(){
     return `
     <div class="plan-card${isMatch ? ' recommended' : ''}${p.key === 'free' ? ' free-card' : ''}" data-plan-index="${i}">
       <span class="plan-badge ${p.badgeClass}">${p.name}</span>
-      ${p.trial ? `
-        <div class="plan-price trial-price">$0<span> for 30 days, then $${price}/month</span></div>
-      ` : `<div class="plan-price">$${price}<span>/mo</span></div>`}
+      ${p.tagline ? `<p class="plan-tagline">${p.tagline}</p>` : ''}
+      <div class="plan-price">$${price}<span>/mo</span></div>
       <p class="plan-included">${included}</p>
       <button class="cta-${isMatch ? 'primary' : 'secondary'} plan-cta" data-plan-index="${i}">${p.cta}</button>
       ${p.featuresLabel ? `<p class="plan-features-label">${p.featuresLabel}</p>` : '<p class="plan-features-label">Features include:</p>'}
