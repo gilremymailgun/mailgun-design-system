@@ -59,7 +59,7 @@
 .ev .drop-title{font-weight:600}
 .ev .drop-sub{font-size:14px;line-height:20px;color:var(--ink2)}
 .ev .drop-err{font-size:14px;line-height:20px;color:#8C2342;font-weight:500}
-.ev .filerow{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:8px;padding:16px 20px}
+.ev .filerow{display:flex;align-items:center;gap:16px;border:1px solid #9ea9b0;border-radius:4px;padding:16px}
 .ev .filerow .nm{font-size:16px;font-weight:500;line-height:22px}
 .ev .filerow .dt{font-size:14px;color:var(--ink2);line-height:20px}
 .ev .grow{flex:1}
