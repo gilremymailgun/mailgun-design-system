@@ -321,10 +321,10 @@ function mount(root) {
     const r = S.single.result;
     if (r) return singleResult(r);
     const o1 = overage(S.used, 1);
-    const msg = o1.units
-      ? `<strong>Validating this address will incur an overage.</strong> Your plan’s ${fmt(CFG.limit)} validations are used, so it’s billed at ${rateText(o1)} (about ${money(o1.cost)}).`
-      : `Validating this address will use 1 of your ${fmt(remaining())} remaining validations.`;
-    return `${isFull() ? limitNotice() : ''}${usageBlock({ msg, fileN: 1, warn: !!o1.units })}
+    const head = o1.units
+      ? `<div class="banner amber" role="alert"><div class="grow"><strong>You’ve used all ${fmt(CFG.limit)} validations in your plan</strong><div class="drop-sub">Validating this address will incur an overage, billed at ${rateText(o1)} (about ${money(o1.cost)}). Billing period ends ${CFG.billingEnd}.</div></div>${btn('Upgrade plan', 'upgrade', 'outline')}</div>`
+      : usageBlock({ msg: `Validating this address will use 1 of your ${fmt(remaining())} remaining validations.`, fileN: 1 });
+    return `${head}
       <form class="field" data-form="single" novalidate><label for="addr">Check a single address</label><div class="field-row"><input class="input" id="addr" type="email" autocomplete="off" placeholder="e.g. “email@example.com”" value="${esc(S.single.addr)}"><button class="btn btn-primary" id="single-go" ${S.single.addr.trim() ? '' : 'disabled'}>Validate</button></div></form>`;
   }
 
