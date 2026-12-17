@@ -343,16 +343,17 @@
     padding:40px;
   }
   .pricing-body .logo{margin-bottom:32px;}
-  .pricing-intro-row{
+  .pricing-header{margin-bottom:28px;}
+  .pricing-header h1{margin-bottom:8px;}
+  .pricing-header .sub{margin:0;}
+  .pricing-controls-row{
     display:flex;
     gap:48px;
     align-items:flex-end;
+    justify-content:space-between;
     margin-bottom:32px;
   }
-  .pricing-intro-text{flex:1 1 50%;}
-  .pricing-intro-text h1{margin-bottom:8px;}
-  .pricing-intro-text .sub{margin:0;}
-  .pricing-slider-block{flex:1 1 50%;}
+  .pricing-slider-block{flex:1 1 auto; max-width:600px;}
   .pricing-slider-label{
     color:var(--text);
     font-size:16px;
@@ -390,6 +391,7 @@
     font-weight:600;
     padding:10px 14px;
     border-radius:8px;
+    flex-shrink:0;
   }
   .enterprise-banner{
     background:#F7F9FA;
@@ -426,7 +428,7 @@
   }
   @media (max-width:640px){
     .pricing-cards{grid-template-columns:1fr;}
-    .pricing-intro-row{flex-direction:column;align-items:stretch;}
+    .pricing-controls-row{flex-direction:column;align-items:stretch;}
   }
   .plan-card{
     position:relative;
@@ -691,16 +693,18 @@
   <div class="pricing-body">
     <div class="logo logo-centered" data-logo></div>
 
-    <div class="pricing-intro-row">
-      <div class="pricing-intro-text">
-        <h1>How many emails do you want to send?</h1>
-        <p class="sub">Your Free plan is limited to 100 emails/day. Start a 30-day free trial to remove the limit.</p>
-      </div>
+    <div class="pricing-header">
+      <h1>How many emails do you want to send?</h1>
+      <p class="sub">Your Free plan is limited to 100 emails/day. Start a 30-day free trial to remove the limit.</p>
+    </div>
+
+    <div class="pricing-controls-row">
       <div class="pricing-slider-block">
         <p class="pricing-slider-label"><span class="val" id="slider-val">100</span> <span id="slider-unit">emails/day</span></p>
         <input type="range" id="vol-slider" min="0" max="8" step="1" value="0">
         <div class="pricing-slider-ticks" id="slider-ticks"></div>
       </div>
+      <div class="currency-badge">$ USD <svg width="12" height="8" viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1.5L6 6.5L11 1.5" stroke="#626C73" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
 
     <div class="pricing-cards" id="plan-cards"></div>
@@ -710,8 +714,6 @@
       <p class="enterprise-body">Partner with Mailgun to create an enterprise-grade solution for delivering email at scale.<br>Includes everything in the Scale plan plus custom features, Deliverability Services, and Rapid Fire Burst Sending SLA.</p>
       <button class="enterprise-cta" id="cta-enterprise">Request a quote</button>
     </div>
-
-    <div class="currency-badge">$ USD <svg width="12" height="8" viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1.5L6 6.5L11 1.5" stroke="#626C73" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   </div>
 </div>
 
