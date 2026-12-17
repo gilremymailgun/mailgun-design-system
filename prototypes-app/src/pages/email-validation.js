@@ -230,11 +230,11 @@ function mount(root) {
 
   function listIdle() {
     if (isFull()) return limitBlock('list');
-    return `${usageBlock({})}${dropzone(null)}`;
+    return dropzone(null);
   }
   function listError() {
     if (isFull()) return limitBlock('list');
-    return `${usageBlock({})}${dropzone(S.error)}`;
+    return dropzone(S.error);
   }
   function listSelected() {
     const n = S.file.emails.length; const rem = remaining();
