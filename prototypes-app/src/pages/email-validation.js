@@ -266,7 +266,7 @@ function mount(root) {
       ? `${fmt(o.inPlan)} of its ${fmt(n)} addresses fit in your plan. The other ${fmt(o.units)} will be billed as overages at ${rateText(o)}, an estimated <strong>${money(o.cost)}</strong>.`
       : `All ${fmt(n)} addresses will be billed as overages at ${rateText(o)}, an estimated <strong>${money(o.cost)}</strong>.`;
     const msg = `<strong>Validating this file will incur overages.</strong> ${covered}`;
-    const only = o.inPlan > 0 ? btn(`Validate only ${fmt(o.inPlan)} included`, 'validate-first', 'outline') : '';
+    const only = o.inPlan > 0 ? btn(`Validate first ${fmt(o.inPlan)} addresses`, 'validate-first', 'outline') : '';
     return `${usageBlock({ msg, fileN: n, warn: true })}${fileRow()}<div class="row-start">${btn(`Validate ${fmt(n)} addresses`, 'validate')}${only}${btn('Upgrade plan', 'upgrade', 'link')}</div>`;
   }
   function listProcessing() {
