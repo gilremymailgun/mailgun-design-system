@@ -149,7 +149,7 @@
   }
   .field.has-error .password-weak-msg{display:flex;}
   .password-rules-box{
-    display:none;
+    display:block;
     border:1px solid var(--border-strong);
     border-radius:8px;
     padding:14px 16px;
@@ -157,7 +157,6 @@
     font-size:13px;
     color:var(--text);
   }
-  .password-rules-box.revealed{display:block;}
   .password-rules-box .rules-title{font-weight:600;margin:0 0 8px;font-size:13px;}
   .pw-rules,.pw-subrules{list-style:none;margin:0;padding:0;}
   .pw-subrules{padding-left:20px;margin-top:4px;}
@@ -983,13 +982,14 @@ function renderPasswordRules(value){
 
 document.getElementById('new-password').addEventListener('input', () => {
   const field = document.getElementById('password-field');
-  const rulesBox = document.getElementById('password-rules-box');
   const value = document.getElementById('new-password').value;
 
-  rulesBox.classList.add('revealed');
-
   const r = renderPasswordRules(value);
-  field.classList.toggle('has-error', !r.overall);
+  // Only ever clear the error as the user types toward a valid password;
+  // never set it while typing. The error is set on submit instead.
+  if(r.overall){
+    field.classList.remove('has-error');
+  }
 });
 
 renderPasswordRules('');
