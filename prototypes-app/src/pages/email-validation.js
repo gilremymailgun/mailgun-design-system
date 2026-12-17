@@ -307,7 +307,7 @@ function mount(root) {
       <div class="stack" aria-hidden="true">${sumBar}</div>
       <div class="callout"><strong>${depth}% of your list is deliverable.</strong> ${fmt(a.highUnknown)} addresses are high risk or unknown. Leave them out to protect your sender reputation. <a href="#" data-action="dl-curated">Download curated list</a></div>
       <div class="donuts">${donutCard('summary')}${donutCard('risk')}${donutCard('engagement')}</div></div>
-      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results, or validate more lists.</div><a class="btn btn-outline" href="#/validations">Go to Validate</a></div>`;
+      <div class="vlink"><div class="grow"><strong>More lists to check?</strong> Validate them, and track every result, on the Validate page.</div><a class="btn btn-outline" href="#/validations">Go to Validate <span aria-hidden="true">→</span></a></div>`;
   }
 
   function listBody() {
@@ -353,7 +353,7 @@ function mount(root) {
       <div class="box"><h3>Engagement</h3><dl><dt>Engaging</dt><dd>${yn(r.engaging)}</dd><dt>Behavior</dt><dd>${beh}</dd><dt>Bot</dt><dd>${yn(r.bot)}</dd></dl></div></div>
       <hr class="rsep">
       <div class="savenote"><p class="grow"><strong>Please note:</strong> Single email address validation results will not be saved, we recommend saving the result to a local file.</p>${btn(ICON.copy + '<span id="copy-label">Copy JSON</span>', 'copy-json', 'outline btn-sm')}</div></div>
-      <div class="vlink"><div class="grow"><strong>Track every validation in one place.</strong> See your usage, billing period and past list results, or validate more lists.</div><a class="btn btn-outline" href="#/validations">Go to Validate</a></div>`;
+      <div class="vlink"><div class="grow"><strong>More lists to check?</strong> Validate them, and track every result, on the Validate page.</div><a class="btn btn-outline" href="#/validations">Go to Validate <span aria-hidden="true">→</span></a></div>`;
   }
 
   function cardHTML() {
