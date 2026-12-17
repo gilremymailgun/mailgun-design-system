@@ -196,3 +196,5 @@
 .ev .mg-banner__content{display:block}
 .ev .mg-banner__title,.ev .mg-banner__body,.ev .mg-banner__text{display:inline;width:auto;font-size:14px;line-height:22px;letter-spacing:-.14px}
 .ev .mg-banner__title{font-weight:600;margin-right:6px}
+.ev .mg-banner__icon{padding:0;width:16px;height:16px;box-sizing:border-box}
+.ev .mg-banner__icon svg{width:16px;height:16px;display:block}
