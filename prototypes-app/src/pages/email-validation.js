@@ -223,7 +223,7 @@ function mount(root) {
     const rem = remaining();
     const fileW = Math.min(fileN, rem) / CFG.limit * 100;
     const after = rem - fileN;
-    const color = fileN > rem ? '#F0B429' : (after < CFG.limit * 0.15 && fileN > 1 ? '#F0B429' : '#BFD9FA');
+    const color = fileN > rem ? '#F0B429' : '#BFD9FA';
     const top = msg
       ? `<div class="usage-msg" role="${warn ? 'alert' : 'status'}">${msg}</div>`
       : `<div class="usage-top"><strong>${fmt(rem)} validations left</strong>${billing()}</div>`;
