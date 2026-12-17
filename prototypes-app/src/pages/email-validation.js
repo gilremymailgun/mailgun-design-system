@@ -151,12 +151,8 @@ function mount(root) {
         <div class="gs-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88" aria-label="Guide completion"><div id="progress-fill" class="gs-progress__fill" style="width:88%"></div></div>
       </div></div>
     </header>
-    <div class="gs-tabs" role="tablist" aria-label="Guide sections">
-      <button type="button" class="gs-tab" role="tab" aria-selected="false" id="gs-tab-send">Send (5/5)</button>
-      <button type="button" class="gs-tab" role="tab" aria-selected="true" id="gs-tab-optimize">Optimize (2/3)</button>
-    </div>
     <div class="gs-body">
-      <nav class="gs-steps" aria-label="Optimize steps"><ul class="gs-steps__list" id="steps-list"></ul></nav>
+      <nav class="gs-steps" aria-label="Guide steps" id="steps-list"></nav>
       <div class="gs-panel-col"><section id="card" class="gs-panel" aria-labelledby="card-title"></section></div>
     </div>
     <button id="proto-toggle" class="proto-toggle" aria-expanded="false" aria-controls="proto">Prototype controls</button>
@@ -327,7 +323,7 @@ function mount(root) {
     const showStrip = S.strip && ((S.tab === 'list' && S.stage === 'results') || (S.tab === 'single' && S.single.result));
     const promo = (S.tab === 'list' && S.stage === 'idle' && !isFull()) ? '<p class="promo">Customers who use email validation see <strong>+65% average open rate</strong> and <strong>2× average click-through rate</strong>.</p>' : '';
     return `${showStrip ? stripHTML() : ''}
-      <div class="gs-panel__header"><div class="gs-panel__titles"><h2 class="gs-panel__title" id="card-title" tabindex="-1">Validate your email list</h2><p class="gs-panel__desc">Find invalid and high-risk addresses before you send. A cleaner list means fewer bounces, better delivery rates, and a healthier sender reputation.</p></div>${S.completed ? '' : '<span class="gs-badge">2 mins</span>'}</div>
+      <div class="gs-panel__header"><div class="gs-panel__titles"><h2 class="gs-panel__title" id="card-title" tabindex="-1">Validate your email list</h2><p class="gs-panel__desc">Find invalid and high-risk addresses before you send. A cleaner list means fewer bounces, better delivery rates, and a healthier sender reputation.</p></div></div>
       ${promo}${tabs()}
       <div role="tabpanel" aria-labelledby="tab-${S.tab}" style="display:flex;flex-direction:column;gap:20px">${S.tab === 'list' ? listBody() : singleBody()}</div>
       <input class="hidden-input" id="file" type="file" accept=".csv,.gz,.gzip,text/csv,application/gzip" tabindex="-1" aria-hidden="true">`;
@@ -335,10 +331,12 @@ function mount(root) {
 
   function stepsHTML() {
     const done = `<svg class="gs-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="var(--gs-success)"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    const shield = '<svg class="gs-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
-    const row = (label, isDone, current, badge) => `<li><button type="button" class="gs-step"${current ? ' aria-current="true"' : ''}><span class="gs-step__icon">${isDone ? done : shield}</span><span class="gs-step__label">${label}${isDone ? '<span class="gs-sr"> (completed)</span>' : ''}</span>${badge ? `<span class="gs-badge gs-step__duration">${badge}</span>` : ''}</button></li>`;
-    $('#steps-list').innerHTML = row('Conduct a placement test', true, false, '') + row('Review your email health score', true, false, '') + row('Validate your email list', S.completed, true, S.completed ? '' : '2 mins');
-    $('#gs-tab-optimize').textContent = `Optimize (${S.completed ? 3 : 2}/3)`;
+    const heart = '<svg class="gs-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>';
+    const row = (label, isDone, current) => `<li><button type="button" class="gs-step"${current ? ' aria-current="true"' : ''}><span class="gs-step__icon">${isDone ? done : heart}</span><span class="gs-step__label">${label}${isDone ? '<span class="gs-sr"> (completed)</span>' : ''}</span></button></li>`;
+    const group = (title, hint, rows) => `<div class="ev-group"><p class="ev-group__title">${title}</p><p class="ev-group__hint">${hint}</p><ul class="gs-steps__list">${rows.join('')}</ul></div>`;
+    $('#steps-list').innerHTML =
+      group('Send', 'Email API &amp; SMTP services to send, receive, and track emails', ['Activate your account', 'Invite a teammate', 'Send a test email', 'Set up a custom domain', 'Send a production email'].map((l) => row(l, true, false)))
+      + group('Optimize', 'Tools and services to improve your email deliverability', [row('Conduct a placement test', true, false), row('Review your email health score', true, false), row('Validate your email list', S.completed, true)]);
     $('#progress-text').textContent = S.completed ? '8 / 8' : '7 / 8';
     $('#progress-fill').style.width = S.completed ? '100%' : '88%';
     $('.gs-progress__bar').setAttribute('aria-valuenow', S.completed ? '100' : '88');

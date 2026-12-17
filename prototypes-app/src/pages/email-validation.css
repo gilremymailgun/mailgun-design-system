@@ -144,3 +144,8 @@
 @media (max-width:1100px){.ev .donuts{grid-template-columns:1fr}.ev .two{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ev *{transition:none!important;animation:none!important}}
 .ev .gs-panel__title:focus{outline:none}
+.ev .gs-steps{padding:16px 16px 16px 0}
+.ev .ev-group{display:flex;flex-direction:column;margin-bottom:20px}
+.ev .ev-group__title{font-size:16px;line-height:24px;font-weight:500;color:var(--gs-text)}
+.ev .ev-group__hint{font-size:12px;line-height:16px;color:var(--gs-text);margin:2px 0 8px}
+.ev .ev-group .gs-step{padding:12px 8px 12px 12px}
