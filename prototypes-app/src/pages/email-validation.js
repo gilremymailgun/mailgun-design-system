@@ -194,11 +194,14 @@ function mount(root) {
     used: presets[params.get('usage')] ?? saved.used ?? CFG.startUsed,
     completed: false, // only becomes true once at least one address has been validated this visit
     tab: 'list', stage: 'idle', file: null, error: null, progress: 0, run: null, results: null,
-    mode: 'pct', menu: false, tip: false, strip: false, single: { addr: '', result: null }, focus: null, proto: false,
+    preset: null, mode: 'pct', menu: false, tip: false, strip: false, single: { addr: '', result: null }, focus: null, proto: false,
   };
   const persist = () => store.set({ used: S.used });
   const remaining = () => Math.max(0, CFG.limit - S.used);
   const isFull = () => remaining() <= 0;
+  /* "File exceeds plan" preset: whatever file is loaded, leave room for only about half of it. */
+  const fitTight = () => { if (S.preset === 'tight' && S.file && S.file.emails.length && remaining() >= S.file.emails.length) { S.used = CFG.limit - Math.max(1, Math.floor(S.file.emails.length / 2)); persist(); } };
+  const presetKey = () => S.preset || Object.keys(presets).find((k) => presets[k] === S.used);
   const rateText = (o) => (o.lines.length === 1 ? `$${o.lines[0].per100.toFixed(2)} per 100` : 'tiered rates');
 
   /* ----- icons ----- */
@@ -375,7 +378,7 @@ function mount(root) {
 
   function protoHTML() {
     const chip = (label, action, data = '', pressed = '') => `<button class="chip-btn" data-action="${action}" ${data}${pressed ? ` aria-pressed="${pressed}"` : ''}>${label}</button>`;
-    const plan = Object.keys(presets).map((k) => chip(presetLabels[k], 'preset', `data-k="${k}"`, String(S.used === presets[k]))).join('');
+    const plan = Object.keys(presets).map((k) => chip(presetLabels[k], 'preset', `data-k="${k}"`, String(presetKey() === k))).join('');
     const over = Math.max(0, S.used - CFG.limit);
     const usage = `${fmt(S.used)} of ${fmt(CFG.limit)} used${over ? `, ${fmt(over)} in overage (${money(overage(CFG.limit, over).cost)})` : ''}`;
     const errs = [['Wrong file type', 'type'], ['No email column', 'col'], ['Too few rows', 'rows']].map(([l, k]) => chip(l, 'try-error', `data-k="${k}"`)).join('');
@@ -418,13 +421,13 @@ function mount(root) {
     S.file = { name: file.name, sizeLabel: file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB', emails: [] };
     let res;
     try { res = await readFile(file); } catch (e) { res = { ok: false, error: { msg: 'We couldn’t read this file.', fix: 'Check that it’s a valid CSV and try again.' } }; }
-    if (res.ok) { S.file.emails = res.emails; S.stage = 'selected'; S.error = null; S.focus = 'card-title'; }
+    if (res.ok) { S.file.emails = res.emails; S.stage = 'selected'; S.error = null; S.focus = 'card-title'; fitTight(); }
     else { S.stage = 'error'; S.error = res.error; }
     render();
   }
 
   function loadSample() {
-    S.tab = 'list'; S.file = { name: 'customers-q4.csv', sizeLabel: '1.2 MB', emails: sampleEmails(4210) }; S.stage = 'selected'; S.error = null; S.focus = 'card-title'; render();
+    S.tab = 'list'; S.file = { name: 'customers-q4.csv', sizeLabel: '1.2 MB', emails: sampleEmails(4210) }; S.stage = 'selected'; S.error = null; S.focus = 'card-title'; fitTight(); render();
   }
 
   function startValidate(rows, partial) {
@@ -498,8 +501,8 @@ function mount(root) {
       resetFlow(); S.tab = 'list'; handleFile(new File(f, name));
     },
     'try-single'(el) { resetFlow(); S.tab = 'single'; S.single = { addr: '', result: null }; runSingle(el.dataset.addr); },
-    preset(el) { S.used = presets[el.dataset.k]; persist(); if (S.stage === 'results') resetFlow(); render(); },
-    reset() { S.used = CFG.startUsed; S.completed = false; S.tab = 'list'; S.single = { addr: '', result: null }; resetFlow(); S.strip = false; persist(); render(); },
+    preset(el) { S.preset = el.dataset.k; S.used = presets[el.dataset.k]; fitTight(); persist(); if (S.stage === 'results') resetFlow(); render(); },
+    reset() { S.preset = null; S.used = CFG.startUsed; S.completed = false; S.tab = 'list'; S.single = { addr: '', result: null }; resetFlow(); S.strip = false; persist(); render(); },
   };
 
   root.addEventListener('click', (e) => {
