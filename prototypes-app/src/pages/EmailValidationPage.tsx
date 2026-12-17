@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Page } from '@ds/patterns/Page/Page';
+import './get-started.css';
 import './email-validation.css';
 
 declare global {
@@ -50,10 +51,7 @@ export const EmailValidationPage = () => {
   return (
     <Page
       navigationProps={{ defaultActive: 'get-started' }}
-      pageHeaderProps={{
-        title: 'Get started guide',
-        description: 'Welcome to Mailgun! Let’s get some of the basics set up.',
-      }}
+      pageHeaderProps={{ title: '', className: 'get-started-page-header' }}
     >
       <div ref={hostRef} />
       {error && <p role="alert">{error}</p>}

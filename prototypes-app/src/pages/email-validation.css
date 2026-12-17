@@ -6,30 +6,19 @@
   --amber:#F0B429; --amber-bg:#FFF4D9; --amber-ink:#7A4B00;
   --red:#E5546B; --red-bg:#F9E7EC; --red-line:#E3B4C2; --red-ink:#7A1F3D;
 
-  box-sizing:border-box; font-family:inherit; color:var(--ink); font-size:15px; line-height:22px; padding:0 0 40px; max-width:1360px}
+  }
 .ev *,.ev *::before,.ev *::after{box-sizing:border-box}
 .ev a{color:var(--blue)} .ev a:hover{color:#08488F}
 .ev button{font-family:inherit}
 .ev :focus-visible{outline:3px solid #7FB0F0;outline-offset:2px}
+.ev .gs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ev .gs-panel{font-size:15px;line-height:22px;color:var(--ink)}
+.ev .gs-panel__desc{font-size:15px;line-height:22px;color:var(--ink2)}
+.ev .gs-body{min-height:0}
+.ev .gs-panel-col{max-width:none}
+@media (max-width:900px){.ev .gs-body{grid-template-columns:1fr}.ev .gs-panel-col{padding-left:0}}
 /* guide */
-.ev .guide-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
-.ev .unused-h1{margin:0;font-size:28px;line-height:34px;font-weight:600}
 .ev .sub{margin:6px 0 0;font-size:14px;color:var(--muted)}
-.ev .progress{width:300px;max-width:100%}
-.ev .progress-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
-.ev .track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.ev .fill-green{height:100%;background:var(--green)}
-.ev .guide-body{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
-.ev .steps{flex:0 1 340px;min-width:260px}
-.ev .step-group{font-size:16px;font-weight:600;margin-top:4px}
-.ev .step-sub{font-size:12px;line-height:17px;color:var(--muted);margin:2px 0 8px}
-.ev .steps ul{list-style:none;margin:0 0 22px;padding:0}
-.ev .steps li{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;font-size:15px;color:var(--ink2)}
-.ev .steps li.current{background:var(--blue-bg);font-weight:600;color:var(--navy)}
-.ev .card{flex:999 1 560px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:20px}
-.ev .card h2{margin:0 0 6px;font-size:18px;line-height:24px;font-weight:600}
-.ev .card h2:focus{outline:none}
-.ev .desc{margin:0;color:var(--ink2)}
 .ev .promo{color:var(--ink2)}
 .ev .promo strong{color:var(--ink)}
 
@@ -153,5 +142,5 @@
 .ev .modal h2{margin:0 0 8px;font-size:18px}
 
 @media (max-width:1100px){.ev .donuts{grid-template-columns:1fr}.ev .two{grid-template-columns:1fr}}
-@media (max-width:860px){.ev .card{padding:20px}}
 @media (prefers-reduced-motion:reduce){.ev *{transition:none!important;animation:none!important}}
+.ev .gs-panel__title:focus{outline:none}

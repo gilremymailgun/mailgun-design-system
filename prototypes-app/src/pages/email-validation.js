@@ -142,16 +142,22 @@ function mount(root) {
   const store = { get() { try { return JSON.parse(sessionStorage.getItem('mg-proto') || 'null'); } catch (e) { return null; } }, set(v) { try { sessionStorage.setItem('mg-proto', JSON.stringify(v)); } catch (e) { /* ignore */ } } };
 
 
-  root.innerHTML = `<div class="ev">
-    <div class="guide-head"><div class="progress">
-      <div class="progress-row"><span>Guide completion</span><strong id="progress-text">6 / 7</strong></div>
-      <div class="track" aria-hidden="true"><div id="progress-fill" class="fill-green" style="width:86%"></div></div></div></div>
-    <div class="guide-body">
-      <nav class="steps" aria-label="Guide steps">
-        <div class="step-group">Send</div><p class="step-sub">Email API &amp; SMTP services to send, receive, and track emails</p><ul id="steps-send"></ul>
-        <div class="step-group">Optimize</div><p class="step-sub">Tools and services to improve your email deliverability</p><ul id="steps-opt"></ul>
-      </nav>
-      <section id="card" class="card" aria-labelledby="card-title"></section>
+  root.classList.add('gs', 'ev');
+  root.innerHTML = `
+    <header class="gs-header">
+      <div><h1 class="gs-header__title">Get started guide</h1><p class="gs-header__sub">Welcome to Mailgun! Let’s get some of the basics set up.</p></div>
+      <div class="gs-progress"><div class="gs-progress__main">
+        <div class="gs-progress__row"><span class="gs-progress__label">Guide completion</span><span id="progress-text">7 / 8</span></div>
+        <div class="gs-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88" aria-label="Guide completion"><div id="progress-fill" class="gs-progress__fill" style="width:88%"></div></div>
+      </div></div>
+    </header>
+    <div class="gs-tabs" role="tablist" aria-label="Guide sections">
+      <button type="button" class="gs-tab" role="tab" aria-selected="false" id="gs-tab-send">Send (5/5)</button>
+      <button type="button" class="gs-tab" role="tab" aria-selected="true" id="gs-tab-optimize">Optimize (2/3)</button>
+    </div>
+    <div class="gs-body">
+      <nav class="gs-steps" aria-label="Optimize steps"><ul class="gs-steps__list" id="steps-list"></ul></nav>
+      <div class="gs-panel-col"><section id="card" class="gs-panel" aria-labelledby="card-title"></section></div>
     </div>
     <button id="proto-toggle" class="proto-toggle" aria-expanded="false" aria-controls="proto">Prototype controls</button>
     <aside id="proto" class="proto" hidden aria-label="Prototype controls"></aside>
@@ -159,7 +165,7 @@ function mount(root) {
       <h2 id="modal-title">Upgrade plan</h2>
       <p>Placeholder. In the product this would take the user to plan selection. The prototype stops here.</p>
       <div class="row-end"><button class="btn btn-primary" data-action="close-modal">Close</button></div>
-    </dialog></div>`;
+    </dialog>`;
 
   const presets = { plenty: 3200, tight: 14000, short: 17800, full: 20000 };
   const presetLabels = { plenty: 'Plenty left', tight: 'Running low', short: 'Not enough', full: 'Limit reached' };
@@ -211,7 +217,7 @@ function mount(root) {
     <button class="tab" role="tab" id="tab-list" aria-selected="${S.tab === 'list'}" data-action="tab-list" ${S.stage === 'processing' ? 'disabled' : ''}>Upload a list</button>
     <button class="tab" role="tab" id="tab-single" aria-selected="${S.tab === 'single'}" data-action="tab-single" ${S.stage === 'processing' ? 'disabled' : ''}>Single address</button></div>`;
 
-  const stripHTML = () => S.strip ? `<div class="banner green" role="status">${ICON.check}<span><strong>Guide step complete.</strong> Guide completion is now 7 / 7.</span></div>` : '';
+  const stripHTML = () => S.strip ? `<div class="banner green" role="status">${ICON.check}<span><strong>Guide step complete.</strong> Guide completion is now 8 / 8.</span></div>` : '';
 
   const limitBlock = (kind) => `<div class="banner red" role="alert"><div class="grow"><strong>You’ve reached your ${fmt(CFG.limit)} validation limit</strong><div class="drop-sub">Upgrade your plan to keep validating this billing period. Billing period ends ${CFG.billingEnd}.</div></div>${btn('Upgrade plan', 'upgrade')}</div>
     ${kind === 'list' ? '<div class="drop off">Uploads are paused until you add validations</div>' : `<div class="field-row"><input class="input" disabled aria-label="Email address" placeholder="name@example.com"><button class="btn" disabled>Validate</button></div>`}`;
@@ -321,19 +327,21 @@ function mount(root) {
     const showStrip = S.strip && ((S.tab === 'list' && S.stage === 'results') || (S.tab === 'single' && S.single.result));
     const promo = (S.tab === 'list' && S.stage === 'idle' && !isFull()) ? '<p class="promo">Customers who use email validation see <strong>+65% average open rate</strong> and <strong>2× average click-through rate</strong>.</p>' : '';
     return `${showStrip ? stripHTML() : ''}
-      <div><h2 id="card-title" tabindex="-1">Validate your email list</h2><p class="desc">Find invalid and high-risk addresses before you send. A cleaner list means fewer bounces, better delivery rates, and a healthier sender reputation.</p></div>
+      <div class="gs-panel__header"><div class="gs-panel__titles"><h2 class="gs-panel__title" id="card-title" tabindex="-1">Validate your email list</h2><p class="gs-panel__desc">Find invalid and high-risk addresses before you send. A cleaner list means fewer bounces, better delivery rates, and a healthier sender reputation.</p></div>${S.completed ? '' : '<span class="gs-badge">2 mins</span>'}</div>
       ${promo}${tabs()}
       <div role="tabpanel" aria-labelledby="tab-${S.tab}" style="display:flex;flex-direction:column;gap:20px">${S.tab === 'list' ? listBody() : singleBody()}</div>
       <input class="hidden-input" id="file" type="file" accept=".csv,.gz,.gzip,text/csv,application/gzip" tabindex="-1" aria-hidden="true">`;
   }
 
   function stepsHTML() {
-    const item = (l) => `<li>${ICON.check}<span>${l}</span></li>`;
-    $('#steps-send').innerHTML = ['Activate your account', 'Invite a teammate', 'Send a test email', 'Set up a custom domain', 'Send a production email'].map(item).join('');
-    $('#steps-opt').innerHTML = ['Conduct a placement test', 'Review your email health score'].map(item).join('')
-      + `<li class="current" aria-current="step">${S.completed ? ICON.check : ICON.shield}<span>Validate your email list</span></li>`;
-    $('#progress-text').textContent = S.completed ? '7 / 7' : '6 / 7';
-    $('#progress-fill').style.width = S.completed ? '100%' : '86%';
+    const done = `<svg class="gs-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="var(--gs-success)"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const shield = '<svg class="gs-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
+    const row = (label, isDone, current, badge) => `<li><button type="button" class="gs-step"${current ? ' aria-current="true"' : ''}><span class="gs-step__icon">${isDone ? done : shield}</span><span class="gs-step__label">${label}${isDone ? '<span class="gs-sr"> (completed)</span>' : ''}</span>${badge ? `<span class="gs-badge gs-step__duration">${badge}</span>` : ''}</button></li>`;
+    $('#steps-list').innerHTML = row('Conduct a placement test', true, false, '') + row('Review your email health score', true, false, '') + row('Validate your email list', S.completed, true, S.completed ? '' : '2 mins');
+    $('#gs-tab-optimize').textContent = `Optimize (${S.completed ? 3 : 2}/3)`;
+    $('#progress-text').textContent = S.completed ? '8 / 8' : '7 / 8';
+    $('#progress-fill').style.width = S.completed ? '100%' : '88%';
+    $('.gs-progress__bar').setAttribute('aria-valuenow', S.completed ? '100' : '88');
   }
 
   function protoHTML() {
